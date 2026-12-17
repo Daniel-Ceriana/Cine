@@ -1,0 +1,251 @@
+/* Las 3 más vendidas, arriba del listado con buscador */
+.mas-vendidas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto var(--spacing-36);
+    padding: 0 var(--spacing-16);
+}
+
+.mas-vendidas__ayuda {
+    text-align: center;
+    font-size: var(--font-xsmall);
+    color: var(--tinta-suave);
+}
+
+/* ---- Carrusel ---- */
+.carrusel {
+    position: relative;
+    margin-top: var(--spacing-16);
+}
+
+/* La ventana recorta: solo se ve el cartel actual. Marco bordó con una fila de foquitos arriba, como la marquesina */
+.carrusel__ventana {
+    overflow: hidden;
+    border: 4px solid var(--bordo);
+    border-radius: var(--radio);
+    background-color: var(--crema-superficie);
+    box-shadow: var(--sombra);
+    touch-action: pan-y; /* el dedo puede seguir bajando la página; el deslizamiento lateral lo maneja el carrusel */
+}
+
+.carrusel__ventana::before {
+    content: '';
+    display: block;
+    height: 14px;
+    background: var(--bordo) radial-gradient(circle, var(--mostaza) 3px, transparent 4px) 0 50% / 22px 14px repeat-x;
+}
+
+/* La tira tiene todos los carteles en fila; correrla un 100 % muestra el siguiente */
+.carrusel__tira {
+    display: flex;
+    transition: transform .45s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carrusel__tira {
+        transition: none;
+    }
+}
+
+/* ---- Cartel ---- */
+.cartel {
+    flex: 0 0 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-24);
+    padding: var(--spacing-24) var(--spacing-68); /* lugar a los costados para las flechas */
+}
+
+.cartel__poster {
+    flex-shrink: 0;
+    width: 220px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 4px solid var(--bordo);
+    outline: 2px solid var(--mostaza);
+    outline-offset: -8px;
+    border-radius: 4px;
+}
+
+.cartel__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+    min-width: 0;
+}
+
+.cartel__puesto {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-8);
+    font-size: var(--font-xsmall);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--tinta-suave);
+}
+
+.cartel__numero {
+    font-family: var(--font-titulo);
+    font-size: var(--font-large);
+    letter-spacing: 0;
+    color: var(--mostaza);
+    text-shadow: 0 0 1px var(--bordo), 1px 1px 0 var(--bordo);
+}
+
+.cartel__nombre {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: var(--font-medium);
+    line-height: 1.2;
+    color: var(--bordo);
+}
+
+.cartel__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cartel__puntuacion {
+    font-size: var(--font-xsmall);
+    font-weight: 700;
+}
+
+.cartel__estrella {
+    color: var(--mostaza);
+}
+
+.cartel__cantidad {
+    font-weight: 400;
+    color: var(--tinta-suave);
+}
+
+.cartel__sinopsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    max-width: 55ch;
+    color: var(--tinta-suave);
+}
+
+/* ---- Flechas: círculos bordó a los costados, centrados en el alto ---- */
+.carrusel__flecha {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: 2.8rem;
+    line-height: 1;
+    color: var(--mostaza);
+    background-color: var(--bordo);
+    border: 2px solid var(--mostaza);
+    border-radius: 50%;
+    box-shadow: var(--sombra);
+}
+
+.carrusel__flecha:hover {
+    background-color: var(--bordo-claro);
+}
+
+.carrusel__flecha:active {
+    transform: translateY(-50%);
+}
+
+.carrusel__flecha--anterior {
+    left: var(--spacing-12);
+}
+
+.carrusel__flecha--siguiente {
+    right: var(--spacing-12);
+}
+
+/* ---- Pausa y foquitos ---- */
+.carrusel__controles {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.carrusel__pausa {
+    width: 44px;
+    padding: 0;
+    color: var(--bordo);
+    background-color: var(--crema-superficie);
+    border: 2px solid var(--crema-borde);
+    border-radius: 50%;
+    box-shadow: none;
+}
+
+.carrusel__pausa:hover {
+    background-color: var(--mostaza-suave);
+}
+
+.carrusel__foquitos {
+    display: flex;
+}
+
+/* El botón mide 44 px para tocarlo cómodo; el foquito que se ve es el círculo de adentro */
+.foquito {
+    width: 44px;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.foquito::before {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+    border: 2px solid var(--mostaza);
+    border-radius: 50%;
+    background-color: var(--crema-superficie);
+}
+
+.foquito:hover {
+    background-color: transparent;
+}
+
+.foquito--encendido::before {
+    background-color: var(--mostaza);
+    box-shadow: 0 0 8px var(--mostaza);
+}
+
+/* ---- Celular: póster arriba y datos abajo; las flechas quedan a la altura del póster ---- */
+@media (max-width: 640px) {
+    .cartel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spacing-16);
+        padding: var(--spacing-16);
+    }
+
+    .cartel__poster {
+        align-self: center;
+        width: min(60%, 200px);
+    }
+
+    /* A la mitad del póster: marco de foquitos (14 px) + relleno (16 px) + medio alto del póster.
+       El póster mide el 60 % del ancho del cartel (ventana menos 72 px de márgenes y bordes), con tope de 200 px,
+       y su alto es 1,5 veces el ancho: la mitad del alto es 0,45 × el ancho disponible, con tope de 150 px. */
+    .carrusel__flecha {
+        top: calc(30px + min((100vw - 72px) * 0.45, 150px));
+    }
+
+    .cartel__boton {
+        align-self: stretch;
+    }
+}

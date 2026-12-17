@@ -7,12 +7,6 @@
     @if (enPreventa()) {
       <span class="pelicula__preventa chip chip--preventa">Preventa</span>
     }
-    @if (posicion(); as lugar) {
-      <span class="pelicula__posicion">
-        <span aria-hidden="true">{{ lugar }}</span>
-        <span class="solo-lectores">Puesto {{ lugar }}</span>
-      </span>
-    }
   </div>
 
   <div class="pelicula__info">

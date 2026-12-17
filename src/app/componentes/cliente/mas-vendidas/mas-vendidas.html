@@ -1,0 +1,88 @@
+<section class="mas-vendidas" aria-roledescription="carrusel" aria-labelledby="mas-vendidas-titulo">
+  <h2 id="mas-vendidas-titulo" class="seccion-titulo">Las más vendidas</h2>
+  <p class="mas-vendidas__ayuda">Las películas con más entradas vendidas en los últimos {{ dias() }} días.</p>
+
+  <div class="carrusel">
+    <!-- Ventana: muestra un cartel; la tira de carteles se corre hacia el costado -->
+    <div class="carrusel__ventana" (pointerdown)="alApoyar($event)" (pointerup)="alSoltar($event)" (pointercancel)="alSoltar($event)">
+      <!-- Mientras avanza solo no se anuncia cada cambio (interrumpiría al lector); en pausa, sí -->
+      <div
+        class="carrusel__tira"
+        [style.transform]="'translateX(-' + actual() * 100 + '%)'"
+        [attr.aria-live]="reproduciendo() && !enUso() ? 'off' : 'polite'">
+        @for (p of peliculas(); track p.id; let i = $index) {
+          <article
+            class="cartel"
+            role="group"
+            aria-roledescription="película"
+            [attr.aria-label]="(i + 1) + ' de ' + peliculas().length"
+            [inert]="i !== actual()">
+            <img class="cartel__poster" [src]="p.imagen_url" [alt]="p.nombre" />
+
+            <div class="cartel__info">
+              <p class="cartel__puesto">
+                <span class="cartel__numero" aria-hidden="true">#{{ i + 1 }}</span>
+                {{ etiquetaPuesto(i) }}
+              </p>
+              <h3 class="cartel__nombre" [title]="p.nombre">{{ p.nombre }}</h3>
+
+              <div class="cartel__chips">
+                <span class="chip">{{ p.duracion_minutos | duracion }}</span>
+                <span class="chip" [class.chip--rojo]="p.restriccion_edad > 0">{{ p.restriccion_edad | restriccionEdad }}</span>
+                @if (enPreventa().has(p.id)) {
+                  <span class="chip chip--preventa">Preventa</span>
+                }
+              </div>
+
+              @if (puntuaciones().get(p.id); as punt) {
+                <p class="cartel__puntuacion" [attr.aria-label]="'Puntuación ' + (punt.promedio | puntuacion) + ' de 5, ' + punt.cantidad + ' reseñas'">
+                  <span class="cartel__estrella" aria-hidden="true">★</span> {{ punt.promedio | puntuacion }}
+                  <span class="cartel__cantidad">({{ punt.cantidad }})</span>
+                </p>
+              }
+
+              <p class="cartel__sinopsis">{{ p.sinopsis }}</p>
+
+              <a class="btn btn--secundario cartel__boton" [routerLink]="['/peliculas', p.id]">Ver funciones</a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+
+    @if (peliculas().length > 1) {
+      <button type="button" class="carrusel__flecha carrusel__flecha--anterior" aria-label="Película anterior" (click)="anterior()">
+        <span aria-hidden="true">‹</span>
+      </button>
+      <button type="button" class="carrusel__flecha carrusel__flecha--siguiente" aria-label="Película siguiente" (click)="siguiente()">
+        <span aria-hidden="true">›</span>
+      </button>
+    }
+  </div>
+
+  @if (peliculas().length > 1) {
+    <div class="carrusel__controles">
+      <button
+        type="button"
+        class="carrusel__pausa"
+        [attr.aria-label]="reproduciendo() ? 'Pausar el carrusel' : 'Reanudar el carrusel'"
+        (click)="alternarReproduccion()">
+        <span aria-hidden="true">{{ reproduciendo() ? '⏸' : '▶' }}</span>
+      </button>
+
+      <!-- Foquitos de marquesina: uno por película, el encendido es el que se ve -->
+      <div class="carrusel__foquitos" role="group" aria-label="Elegí una película">
+        @for (p of peliculas(); track p.id; let i = $index) {
+          <button
+            type="button"
+            class="foquito"
+            [class.foquito--encendido]="i === actual()"
+            [attr.aria-label]="'Ver puesto ' + (i + 1) + ': ' + p.nombre"
+            [attr.aria-current]="i === actual() ? 'true' : null"
+            (click)="irA(i)">
+          </button>
+        }
+      </div>
+    </div>
+  }
+</section>

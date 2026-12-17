@@ -66,16 +66,12 @@
 }
 
 .pelicula__acciones {
-    display: flex;
-    justify-content: center;
     margin-top: auto;
 }
 
-/* --ancho-boton la puede definir quien contiene la tarjeta (el podio la usa para que los 3 botones midan igual);
-   las variables CSS se heredan aunque crucen de un componente a otro. Si nadie la define, el botón ocupa todo el ancho. */
 .pelicula__acciones .btn,
 .pelicula__acciones button {
-    width: var(--ancho-boton, 100%);
+    width: 100%;
 }
 
 .pelicula__puntuacion {
@@ -97,21 +93,4 @@
     color: var(--tinta-suave);
 }
 
-/* Puesto del ranking: un disco mostaza abajo a la izquierda del póster */
-.pelicula__posicion {
-    position: absolute;
-    bottom: var(--spacing-12);
-    left: var(--spacing-12);
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    background-color: var(--mostaza);
-    border: 3px solid var(--bordo);
-    border-radius: 50%;
-    color: var(--bordo);
-    font-family: var(--font-titulo);
-    font-size: var(--font-medium);
-    line-height: 1;
-}
 

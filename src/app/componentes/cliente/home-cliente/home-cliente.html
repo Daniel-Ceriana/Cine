@@ -1,19 +1,7 @@
 <h1 class="titulo-pagina">Cartelera</h1>
 
 @if (masVendidas().length > 0) {
-  <section class="mas-vendidas">
-    <h2 class="seccion-titulo">Las más vendidas</h2>
-    <p class="mas-vendidas__ayuda">Las películas con más entradas vendidas en los últimos {{ dias }} días.</p>
-
-    <!-- Podio: la primera al centro y más grande, la segunda a su izquierda y la tercera a su derecha -->
-    <div class="podio">
-      @for (pelicula of masVendidas(); track pelicula.id; let i = $index) {
-        <div class="podio__lugar">
-          <app-item-pelicula [pelicula]="pelicula" [posicion]="i + 1" [enPreventa]="enPreventa().has(pelicula.id)" />
-        </div>
-      }
-    </div>
-  </section>
+  <app-mas-vendidas [peliculas]="masVendidas()" [enPreventa]="enPreventa()" [puntuaciones]="puntuaciones()" [dias]="dias" />
 }
 
 <app-listado-peliculas></app-listado-peliculas>
