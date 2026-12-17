@@ -30,18 +30,12 @@ export class Register implements ConfirmarSalida {
 
   errorMsg = signal('');
 
-  tiposSangre = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-  coloresOjos = ['Marrón', 'Azul', 'Verde', 'Celeste', 'Gris', 'Negro', 'Avellana'];
-
   private model = signal({
     nombre: '',
     apellido: '',
     fecha_nacimiento: '',
-    tipo_sangre: '',
-    color_ojos: '',
     email: '',
     password: '',
-    dias_vacaciones:0,
     confirmPassword: '',
   });
 
@@ -73,11 +67,6 @@ export class Register implements ConfirmarSalida {
       }
       return null;
     });
-
-    // Selects
-    required(p.tipo_sangre, { message: 'Seleccioná un tipo de sangre' });
-    required(p.color_ojos, { message: 'Seleccioná un color de ojos' });
-    required(p.dias_vacaciones, { message: 'Indicá la cantidad de días de vacaciones' });
 
     // Credenciales
     required(p.email, { message: 'El email es obligatorio' });

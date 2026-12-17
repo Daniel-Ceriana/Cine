@@ -1,15 +1,34 @@
-/* Los selects toman su estilo de styles.css; acá solo el armado en tres columnas */
+/* Los selects toman su estilo de styles.css; acá solo el armado en tres columnas.
+   container-type: el armado depende del ancho que le dejan al selector (no de la ventana), porque se usa en lugares
+   distintos: el registro, el formulario de películas y los filtros de fechas del admin. */
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .selector-fecha {
   display: grid;
   grid-template-columns: 1fr 2fr 1.3fr;
+  grid-template-areas: 'dia mes anio';
   gap: var(--spacing-8);
 }
+
+.dia  { grid-area: dia; }
+.mes  { grid-area: mes; }
+.anio { grid-area: anio; }
 
 .selector-fecha select {
   width: 100%;
   min-width: 0;
+}
+
+/* Angosto (celular): cada select tiene ~52 px de relleno y flecha, así que en tres columnas no entran "Día" ni el año.
+   Día y mes van arriba y el año abajo a todo el ancho: el orden visual sigue siendo el del teclado (día, mes, año). */
+@container (max-width: 460px) {
+  .selector-fecha {
+    grid-template-columns: 1fr 2fr;
+    grid-template-areas:
+      'dia  mes'
+      'anio anio';
+  }
 }
