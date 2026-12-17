@@ -2,10 +2,21 @@
     <nav class="navbar">
         <a class="navbar__logo" routerLink="/home">Picture House</a>
 
-        <ul class="navbar__menu">
+        <!-- Solo se ve en el celular: abre y cierra la lista de enlaces -->
+        <button
+            type="button"
+            class="navbar__boton"
+            aria-controls="menu-principal"
+            [attr.aria-expanded]="abierto()"
+            (click)="alternar()">
+            <span aria-hidden="true">{{ abierto() ? '✕' : '☰' }}</span>
+            <span class="solo-lectores">{{ abierto() ? 'Cerrar menú' : 'Abrir menú' }}</span>
+        </button>
+
+        <ul id="menu-principal" class="navbar__menu" [class.navbar__menu--abierto]="abierto()">
             @for (ruta of navService.rutas(); track ruta.url) {
                 <li>
-                    <a class="navbar__link" [routerLink]="ruta.url" routerLinkActive="navbar__link--activo">{{ ruta.nombre }}</a>
+                    <a class="navbar__link" [routerLink]="ruta.url" routerLinkActive="navbar__link--activo" (click)="cerrar()">{{ ruta.nombre }}</a>
                 </li>
             }
         </ul>

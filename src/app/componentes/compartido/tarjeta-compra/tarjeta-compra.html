@@ -4,7 +4,7 @@
   <img class="compra__poster" [src]="c.funciones.peliculas.imagen_url" [alt]="c.funciones.peliculas.nombre" />
 
   <div class="compra__info">
-    <h3 class="compra__titulo">{{ c.funciones.peliculas.nombre }}</h3>
+    <h3 class="compra__titulo" [title]="c.funciones.peliculas.nombre">{{ c.funciones.peliculas.nombre }}</h3>
     <p class="texto-ticket">{{ c.funciones.inicio | diaAr }} · {{ c.funciones.inicio | horaAr }} · Sala {{ c.funciones.salas.numero }}</p>
     <div class="compra__chips">
       <span class="chip">{{ c.funciones.salas.formato | formatoSala }}</span>

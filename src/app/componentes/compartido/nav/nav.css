@@ -58,8 +58,52 @@
     background-color: var(--mostaza);
 }
 
+/* Botón ☰ del celular: en escritorio no se ve */
+.navbar__boton {
+    display: none;
+    min-width: 44px;
+    padding: 0 var(--spacing-12);
+    font-size: var(--font-medium);
+    color: var(--mostaza);
+    background-color: var(--bordo);
+    border: 2px solid var(--mostaza);
+    box-shadow: none;
+}
+
+.navbar__boton:hover {
+    background-color: var(--bordo-claro);
+}
+
+/* Celular: logo a la izquierda, ☰ a la derecha y los enlaces solo cuando el menú está abierto.
+   El menú abierto empuja la pantalla hacia abajo (no flota encima). */
 @media (max-width: 600px) {
-    .navbar {
-        justify-content: center;
+    /* El logo ocupa lo que sobra y, si no entra, parte su texto en dos renglones: así nunca empuja al botón abajo */
+    .navbar__logo {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .navbar__boton {
+        display: inline-flex;
+        flex-shrink: 0;
+    }
+
+    .navbar__menu {
+        display: none;
+    }
+
+    .navbar__menu--abierto {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 4px;
+        padding-top: var(--spacing-8);
+        border-top: 1px solid var(--bordo-claro);
+    }
+
+    .navbar__menu--abierto .navbar__link {
+        display: flex;
+        width: 100%;
     }
 }

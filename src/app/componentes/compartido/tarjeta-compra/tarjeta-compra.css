@@ -29,7 +29,12 @@
     min-width: 0;
 }
 
+/* Como máximo 2 renglones y "…" (el título completo sigue para el lector de pantalla y en el title) */
 .compra__titulo {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
     font-size: var(--font-medium);
 }
 
