@@ -343,6 +343,11 @@ button:not([class*='mat-']):disabled {
     padding: var(--spacing-24) var(--spacing-16) var(--spacing-36);
 }
 
+/* Para las pantallas con el mapa de butacas: la sala mide ~860 px y necesita lugar al lado del panel lateral */
+.pagina--ancha {
+    max-width: 1320px;
+}
+
 /* Título de página con subrayado de "foquitos" de marquesina */
 .titulo-pagina {
     text-align: center;

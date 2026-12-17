@@ -79,7 +79,8 @@
     overflow-wrap: anywhere;
 }
 
-@media (max-width: 900px) {
+/* Debajo de este ancho la sala (~860 px) no entra al lado del panel: el mapa ocupa todo el ancho y el panel va abajo */
+@media (max-width: 1250px) {
     .contenido {
         grid-template-columns: minmax(0, 1fr);
     }
