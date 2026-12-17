@@ -33,8 +33,8 @@
 
     <div class="item">
       <section>
-        <label>Productos que incluye</label>
-        <ul class="renglones">
+        <label id="combo-productos-etiqueta">Productos que incluye</label>
+        <ul class="renglones" role="group" aria-labelledby="combo-productos-etiqueta">
           @for (r of renglones(); track $index) {
             <li class="renglon">
               <select

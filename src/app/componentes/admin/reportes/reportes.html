@@ -10,12 +10,12 @@
   <form class="periodo ticket" (submit)="verReporte($event)" novalidate>
     <div class="periodo__campos">
       <div class="campo">
-        <label>Desde</label>
-        <app-selector-fecha [formField]="rangoForm.desde" [aniosAtras]="10" [aniosAdelante]="0" />
+        <label id="reporte-desde-etiqueta">Desde</label>
+        <app-selector-fecha role="group" aria-labelledby="reporte-desde-etiqueta" [formField]="rangoForm.desde" [aniosAtras]="10" [aniosAdelante]="0" />
       </div>
       <div class="campo">
-        <label>Hasta</label>
-        <app-selector-fecha [formField]="rangoForm.hasta" [aniosAtras]="10" [aniosAdelante]="0" />
+        <label id="reporte-hasta-etiqueta">Hasta</label>
+        <app-selector-fecha role="group" aria-labelledby="reporte-hasta-etiqueta" [formField]="rangoForm.hasta" [aniosAtras]="10" [aniosAdelante]="0" />
       </div>
     </div>
 

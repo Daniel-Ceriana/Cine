@@ -42,12 +42,12 @@
 
     <div class="filtros__fila">
       <div class="campo">
-        <label>Desde</label>
-        <app-selector-fecha [formField]="filtrosForm.desde" [aniosAtras]="10" [aniosAdelante]="0" />
+        <label id="log-desde-etiqueta">Desde</label>
+        <app-selector-fecha role="group" aria-labelledby="log-desde-etiqueta" [formField]="filtrosForm.desde" [aniosAtras]="10" [aniosAdelante]="0" />
       </div>
       <div class="campo">
-        <label>Hasta</label>
-        <app-selector-fecha [formField]="filtrosForm.hasta" [aniosAtras]="10" [aniosAdelante]="0" />
+        <label id="log-hasta-etiqueta">Hasta</label>
+        <app-selector-fecha role="group" aria-labelledby="log-hasta-etiqueta" [formField]="filtrosForm.hasta" [aniosAtras]="10" [aniosAdelante]="0" />
       </div>
     </div>
 

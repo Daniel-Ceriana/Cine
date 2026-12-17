@@ -7,10 +7,10 @@
   <form (submit)="onSubmit($event)" novalidate>
     <div class="item">
       <section>
-        <label>
+        <label for="registro-nombre">
           Nombre
         </label>
-        <input type="text" [formField]="registerForm.nombre" [attr.aria-describedby]="registerForm.nombre().touched() && registerForm.nombre().invalid() ? 'error-nombre' : null" />
+        <input id="registro-nombre" type="text" [formField]="registerForm.nombre" [attr.aria-describedby]="registerForm.nombre().touched() && registerForm.nombre().invalid() ? 'error-nombre' : null" />
       </section>
       @if (registerForm.nombre().touched() && registerForm.nombre().invalid()) {
       <small class="error" role="alert" id="error-nombre">{{ registerForm.nombre().errors()[0].message }}</small>
@@ -19,10 +19,10 @@
 
     <div class="item">
       <section>
-        <label>
+        <label for="registro-apellido">
           Apellido
         </label>
-        <input type="text" [formField]="registerForm.apellido" [attr.aria-describedby]="registerForm.apellido().touched() && registerForm.apellido().invalid() ? 'error-apellido' : null" />
+        <input id="registro-apellido" type="text" [formField]="registerForm.apellido" [attr.aria-describedby]="registerForm.apellido().touched() && registerForm.apellido().invalid() ? 'error-apellido' : null" />
       </section>
       @if (registerForm.apellido().touched() && registerForm.apellido().invalid()) {
       <small class="error" role="alert" id="error-apellido">{{ registerForm.apellido().errors()[0].message }}</small>
@@ -32,10 +32,10 @@
 
 <section>
 
-  <label>
+  <label id="registro-fecha_nacimiento-etiqueta">
     Fecha de nacimiento
   </label>
-  <app-selector-fecha [formField]="registerForm.fecha_nacimiento" [attr.aria-describedby]="registerForm.fecha_nacimiento().touched() && registerForm.fecha_nacimiento().invalid() ? 'error-fecha_nacimiento' : null" [aniosAtras]="100" [aniosAdelante]="0" />
+  <app-selector-fecha role="group" aria-labelledby="registro-fecha_nacimiento-etiqueta" [formField]="registerForm.fecha_nacimiento" [attr.aria-describedby]="registerForm.fecha_nacimiento().touched() && registerForm.fecha_nacimiento().invalid() ? 'error-fecha_nacimiento' : null" [aniosAtras]="100" [aniosAdelante]="0" />
 </section>
       @if (registerForm.fecha_nacimiento().touched() && registerForm.fecha_nacimiento().invalid()) {
       <small class="error" role="alert" id="error-fecha_nacimiento">{{ registerForm.fecha_nacimiento().errors()[0].message }}</small>
@@ -48,10 +48,10 @@
       <section>
 
 
-        <label>
+        <label for="registro-email">
           Email
         </label>
-        <input type="email" [formField]="registerForm.email" [attr.aria-describedby]="registerForm.email().touched() && registerForm.email().invalid() ? 'error-email' : null" autocomplete="email" />
+        <input id="registro-email" type="email" [formField]="registerForm.email" [attr.aria-describedby]="registerForm.email().touched() && registerForm.email().invalid() ? 'error-email' : null" autocomplete="email" />
       </section>
 
       @if (registerForm.email().touched() && registerForm.email().invalid()) {
@@ -65,10 +65,10 @@
 
       <section>
 
-        <label>
+        <label for="registro-password">
           Contraseña
         </label>
-        <input type="password" [formField]="registerForm.password" [attr.aria-describedby]="registerForm.password().touched() && registerForm.password().invalid() ? 'error-password' : null" autocomplete="new-password" />
+        <input id="registro-password" type="password" [formField]="registerForm.password" [attr.aria-describedby]="registerForm.password().touched() && registerForm.password().invalid() ? 'error-password' : null" autocomplete="new-password" />
       </section>
         
       @if (registerForm.password().touched() && registerForm.password().invalid()) {
@@ -81,10 +81,10 @@
 
       <section>
 
-        <label>
+        <label for="registro-confirmPassword">
           Repetir contraseña
         </label>
-        <input type="password" [formField]="registerForm.confirmPassword" [attr.aria-describedby]="registerForm.confirmPassword().touched() && registerForm.confirmPassword().invalid() ? 'error-confirmPassword' : null" autocomplete="new-password" />
+        <input id="registro-confirmPassword" type="password" [formField]="registerForm.confirmPassword" [attr.aria-describedby]="registerForm.confirmPassword().touched() && registerForm.confirmPassword().invalid() ? 'error-confirmPassword' : null" autocomplete="new-password" />
       </section>
         
       @if (registerForm.confirmPassword().touched() && registerForm.confirmPassword().invalid()) {

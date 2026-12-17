@@ -10,10 +10,10 @@
     
     <div class="item">
       <section>
-        <label>
+        <label for="login-email">
           Email
         </label>
-        <input type="email" [formField]="loginForm.email" [attr.aria-describedby]="loginForm.email().touched() && loginForm.email().invalid() ? 'error-email' : null" autocomplete="email" [class.campo-error]="errorMsg()" />
+        <input id="login-email" type="email" [formField]="loginForm.email" [attr.aria-describedby]="loginForm.email().touched() && loginForm.email().invalid() ? 'error-email' : null" autocomplete="email" [class.campo-error]="errorMsg()" />
       </section>
 
       @if (loginForm.email().touched() && loginForm.email().invalid()) {
@@ -27,10 +27,10 @@
 
       <section>
 
-        <label>
+        <label for="login-password">
           Contraseña
         </label>
-        <input type="password" [formField]="loginForm.password" [attr.aria-describedby]="loginForm.password().touched() && loginForm.password().invalid() ? 'error-password' : null" autocomplete="current-password" [class.campo-error]="errorMsg()" />
+        <input id="login-password" type="password" [formField]="loginForm.password" [attr.aria-describedby]="loginForm.password().touched() && loginForm.password().invalid() ? 'error-password' : null" autocomplete="current-password" [class.campo-error]="errorMsg()" />
       </section>
         
       @if (loginForm.password().touched() && loginForm.password().invalid()) {
