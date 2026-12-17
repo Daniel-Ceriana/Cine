@@ -45,10 +45,29 @@
     border-radius: var(--radio);
 }
 
+/* nowrap: el pipe de pesos devuelve "$ 5.000" con un espacio; sin esto, en una caja angosta el "$" quedaba en un
+   renglón y el número en otro */
 .saldo__valor {
     font-size: var(--font-large);
     color: var(--rojo-oscuro);
     line-height: 1.1;
+    white-space: nowrap;
+}
+
+/* Celular: las cajas lado a lado no alcanzan para "$ 15.000" a este tamaño de letra. Cada saldo pasa a ser un
+   renglón a todo el ancho, con el nombre a la izquierda y el valor a la derecha: entra cualquier monto. */
+@media (max-width: 480px) {
+    .saldos {
+        flex-direction: column;
+        gap: var(--spacing-8);
+        width: 100%;
+    }
+
+    .saldo {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        align-items: center;
+    }
 }
 
 .saldo__nombre {

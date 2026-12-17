@@ -1,0 +1,23 @@
+/* Acceso rápido (solo desarrollo): separado del formulario por una línea de puntos, como el talón de una entrada */
+.acceso-rapido {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-16);
+    border-top: 2px dashed var(--crema-borde);
+}
+
+.acceso-rapido__titulo {
+    font-size: var(--font-xsmall);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--tinta-suave);
+}
+
+/* dos por renglón; en un celular angosto, uno por renglón */
+.acceso-rapido__botones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: var(--spacing-8);
+}

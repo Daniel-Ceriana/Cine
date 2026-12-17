@@ -48,5 +48,19 @@
         {{ loginForm().submitting() ? 'Iniciando sesión...' : 'Iniciar sesión' }}
       </button>
     </div>
+
+    <!-- Solo en desarrollo (ng serve): entrar con una cuenta de prueba de cada rol -->
+    @if (accesosRapidos.length > 0) {
+      <section class="acceso-rapido" aria-labelledby="acceso-rapido-titulo">
+        <h2 id="acceso-rapido-titulo" class="acceso-rapido__titulo">Acceso rápido · solo desarrollo</h2>
+        <div class="acceso-rapido__botones">
+          @for (a of accesosRapidos; track a.email) {
+            <button type="button" class="btn--secundario" [disabled]="loginForm().submitting()" (click)="entrarComo(a.email)">
+              {{ a.etiqueta }}
+            </button>
+          }
+        </div>
+      </section>
+    }
   </form>
 </div>
