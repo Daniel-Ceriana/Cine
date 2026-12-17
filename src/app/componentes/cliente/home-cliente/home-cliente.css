@@ -16,7 +16,12 @@
 }
 
 /* Podio: los lugares se alinean por abajo y el primero es más ancho (y por lo tanto más alto) */
+/* --ancho-boton: los 3 botones "Ver funciones" miden lo mismo que una tarjeta de los costados (la del centro es más
+   ancha, pero su botón no). La tarjeta la lee aunque sea otro componente, porque las variables CSS se heredan.
+   container-type permite medir en "cqi" (% del ancho del podio), que se usa en el celular. */
 .podio {
+    --ancho-boton: 200px;
+    container-type: inline-size;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -45,6 +50,7 @@
 /* Celular: el primero solo arriba y el segundo y el tercero abajo, lado a lado */
 @media (max-width: 640px) {
     .podio {
+        --ancho-boton: calc(50cqi - 6px); /* el ancho de las tarjetas de abajo */
         gap: var(--spacing-16) var(--spacing-12);
     }
 

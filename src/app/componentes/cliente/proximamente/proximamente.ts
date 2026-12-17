@@ -4,13 +4,16 @@ import { FuncionService } from '../../../services/funcion-service';
 import { AlertaService } from '../../../services/alerta-service';
 import { PeliculaConGeneros } from '../../../modelos/pelicula-model';
 import { esProxima } from '../../../utilidades/proximamente';
-import { ItemPelicula } from '../../compartido/item-pelicula/item-pelicula';
+import { RouterLink } from '@angular/router';
+import { DuracionPipe } from '../../../pipes/comunes/duracion.pipe';
+import { RestriccionEdadPipe } from '../../../pipes/pelicula/restriccion-edad.pipe';
+import { EstrenoPipe } from '../../../pipes/pelicula/estreno.pipe';
 import { BotonAlerta } from '../boton-alerta/boton-alerta';
 
 // "Próximamente": las películas que se estrenan más adelante y todavía no se pueden comprar, de la más cercana a la más
 // lejana, cada una con su botón "Avisarme". Cuando abre la venta pasan solas a la cartelera.
 @Component({
-  imports: [ItemPelicula, BotonAlerta],
+  imports: [RouterLink, BotonAlerta, DuracionPipe, RestriccionEdadPipe, EstrenoPipe],
   selector: 'app-proximamente',
   styleUrl: './proximamente.css',
   templateUrl: './proximamente.html',

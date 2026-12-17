@@ -3,14 +3,25 @@
     <h2 class="seccion-titulo">Próximamente</h2>
     <p class="proximamente__ayuda">Estrenos que todavía no están a la venta. Pedí el aviso y te contamos cuando abra.</p>
 
+    <!-- Tarjetas horizontales: póster a la izquierda y datos a la derecha. Se estiran para ocupar todo el ancho. -->
     <div class="proximamente__grilla">
       @for (pelicula of proximas(); track pelicula.id) {
         <article class="proxima">
-          <app-item-pelicula [pelicula]="pelicula" [proxima]="true" />
+          <img class="proxima__poster" [src]="pelicula.imagen_url" [alt]="pelicula.nombre" />
 
-          <!-- talón de la entrada: el aviso de estreno -->
-          <div class="proxima__talon">
-            <app-boton-alerta class="boton-ancho" [peliculaId]="pelicula.id" />
+          <div class="proxima__info">
+            <h3 class="proxima__nombre" [title]="pelicula.nombre">{{ pelicula.nombre }}</h3>
+            <p class="proxima__meta texto-ticket">
+              {{ pelicula.duracion_minutos | duracion }}
+              <span class="chip" [class.chip--rojo]="pelicula.restriccion_edad > 0">{{ pelicula.restriccion_edad | restriccionEdad }}</span>
+            </p>
+            <p class="proxima__estreno texto-ticket">Estreno <strong>{{ pelicula.fecha_estreno | estreno }}</strong></p>
+
+            <!-- talón de la entrada: ver el detalle y pedir el aviso de estreno -->
+            <div class="proxima__talon">
+              <a class="btn btn--secundario" [routerLink]="['/peliculas', pelicula.id]">Ver detalle</a>
+              <app-boton-alerta class="boton-ancho" [peliculaId]="pelicula.id" />
+            </div>
           </div>
         </article>
       }
