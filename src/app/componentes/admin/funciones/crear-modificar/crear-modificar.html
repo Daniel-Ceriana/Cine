@@ -1,172 +1,170 @@
-<h1 class="titulo-pagina">{{ esEdicion() ? 'Modificar función' : 'Crear funciones' }}</h1>
+<div class="pagina funcion-form">
+  <a class="btn btn--secundario volver" [routerLink]="rutaVolver()">← Volver</a>
+  <h1>{{ esEdicion() ? 'Modificar función' : 'Crear funciones' }}</h1>
 
-<div class="contenedor">
   @if (cargando()) {
     <p>Cargando...</p>
-  }
+  } @else {
+    <form (submit)="guardar($event)" novalidate>
+      <div class="eleccion">
+        <section class="bloque">
+          <h2>Qué se proyecta</h2>
 
-  <form (submit)="onSubmit($event)" novalidate>
-
-    <!-- Columna 1: qué se proyecta -->
-    <fieldset class="bloque">
-      <legend>Qué se proyecta</legend>
-
-      <mat-form-field>
-        <mat-label>Película</mat-label>
-        <mat-select [value]="funcionForm.pelicula_id().value()" (selectionChange)="setPelicula($event.value)">
-          @for (p of peliculas(); track p.id) {
-            <mat-option [value]="p.id">{{ p.nombre }} ({{ p.duracion_minutos | duracion }})</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <div class="opcion">
-        <span class="opcion__titulo">Formato</span>
-        <mat-button-toggle-group [value]="funcionForm.formato().value()" (change)="setFormato($event.value)">
-          @for (f of formatos; track f) {
-            <mat-button-toggle [value]="f">{{ f }}</mat-button-toggle>
-          }
-        </mat-button-toggle-group>
-      </div>
-
-      <div class="opcion">
-        <span class="opcion__titulo">Idioma</span>
-        <mat-button-toggle-group [value]="funcionForm.idioma().value()" (change)="setIdioma($event.value)">
-          <mat-button-toggle value="castellano">Castellano</mat-button-toggle>
-          <mat-button-toggle value="subtitulada">Subtitulada</mat-button-toggle>
-        </mat-button-toggle-group>
-      </div>
-    </fieldset>
-
-    <!-- Columna 2: cuándo -->
-    <fieldset class="bloque">
-      <legend>Cuándo</legend>
-
-      @if (tieneSerie()) {
-        <div class="opcion">
-          <span class="opcion__titulo">Modificar</span>
-          <mat-button-toggle-group [value]="alcance()" (change)="alcance.set($event.value)">
-            <mat-button-toggle value="una">Solo esta función</mat-button-toggle>
-            <mat-button-toggle value="siguientes">Esta y las siguientes</mat-button-toggle>
-          </mat-button-toggle-group>
-        </div>
-      }
-
-      @if (modoVarias()) {
-        @if (!esEdicion()) {
-          <div class="opcion">
-            <span class="opcion__titulo">Empezar</span>
-            <mat-button-toggle-group [value]="inicioSemana()" (change)="inicioSemana.set($event.value)">
-              <mat-button-toggle value="esta">Esta semana</mat-button-toggle>
-              <mat-button-toggle value="proxima">Próxima semana</mat-button-toggle>
-            </mat-button-toggle-group>
+          <div class="pelicula">
+            @if (pelicula(); as p) {
+              <img class="pelicula__poster" [src]="p.imagen_url" alt="" />
+            }
+            <div class="campo">
+              <label for="funcion-pelicula">Película</label>
+              <select id="funcion-pelicula" (change)="elegirPelicula($any($event.target).value)">
+                <option value="" disabled [selected]="!pelicula()">Elegí una película</option>
+                @for (p of peliculas(); track p.id) {
+                  <option [value]="p.id" [selected]="p.id === pelicula()?.id">{{ p.nombre }} ({{ p.duracion_minutos | duracion }})</option>
+                }
+              </select>
+            </div>
           </div>
-        } @else {
-          <p class="resumen">Desde {{ diaUnico() | diaAr }} en adelante.</p>
-        }
 
-        <div class="opcion">
-          <span class="opcion__titulo">Días de la semana</span>
-          <mat-button-toggle-group multiple [value]="diasElegidos()" (change)="diasElegidos.set($event.value)">
-            @for (d of diasSemana; track d.valor) {
-              <mat-button-toggle [value]="d.valor">{{ d.corto }}</mat-button-toggle>
-            }
-          </mat-button-toggle-group>
-        </div>
+          <div class="linea">
+            <div role="group" aria-labelledby="funcion-formato">
+              <span id="funcion-formato" class="etiqueta">Formato</span>
+              <div class="opciones">
+                @for (f of formatos; track f) {
+                  @let elegido = funcionForm.formato().value() === f;
+                  <button type="button" class="opcion" [class.opcion--elegida]="elegido" [attr.aria-pressed]="elegido" (click)="elegirFormato(f)">{{ f }}</button>
+                }
+              </div>
+            </div>
 
-        <div class="opcion">
-          <span class="opcion__titulo">Durante cuántas semanas</span>
-          <mat-button-toggle-group [value]="semanas()" (change)="semanas.set($event.value)">
-            @for (s of opcionesSemanas(); track s) {
-              <mat-button-toggle [value]="s">{{ s }}</mat-button-toggle>
-            }
-          </mat-button-toggle-group>
-        </div>
-      } @else {
-        <mat-form-field>
-          <mat-label>Día</mat-label>
-          <mat-select [value]="diaUnico()" (selectionChange)="diaUnico.set($event.value)">
-            @for (d of opcionesDia(); track d) {
-              <mat-option [value]="d">{{ d | diaAr }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      }
+            <div role="group" aria-labelledby="funcion-idioma">
+              <span id="funcion-idioma" class="etiqueta">Idioma</span>
+              <div class="opciones">
+                @for (i of idiomas; track i) {
+                  @let elegido = funcionForm.idioma().value() === i;
+                  <button type="button" class="opcion" [class.opcion--elegida]="elegido" [attr.aria-pressed]="elegido" (click)="elegirIdioma(i)">{{ i | idiomaFuncion }}</button>
+                }
+              </div>
+            </div>
 
-      <mat-form-field>
-        <mat-label>Horario de inicio</mat-label>
-        <input matInput [matTimepicker]="pickerHora" [value]="hora()" (valueChange)="hora.set($event)" />
-        <mat-timepicker-toggle matIconSuffix [for]="pickerHora" />
-        <mat-timepicker #pickerHora interval="5m" />
-      </mat-form-field>
+            <div class="campo">
+              <label for="funcion-precio">Precio ($)</label>
+              <input id="funcion-precio" type="number" step="0.01" inputmode="decimal" [formField]="funcionForm.precio_base" />
+            </div>
+          </div>
 
-      @if (peliculaElegida(); as pelicula) {
-        <p class="resumen">
-          Estreno: {{ pelicula.fecha_estreno | fechaCortaAr }}. Las funciones se pueden crear desde esa fecha.
-        </p>
-      }
-
-      @if (modoVarias() && fechasGeneradas().length > 0) {
-        <div class="resumen">
-          <p>
-            {{ esEdicion() ? 'Quedarán' : 'Se crearán' }} <strong>{{ fechasGeneradas().length }}</strong>
-            {{ fechasGeneradas().length === 1 ? 'función' : 'funciones' }}; la sala se asigna automáticamente:
-          </p>
-          <ul class="fechas">
-            @for (f of fechasGeneradas(); track f) {
-              <li class="fechas__item">{{ f | fechaCortaAr }}</li>
-            }
-          </ul>
-          @if (esEdicion()) {
-            <p>Las funciones siguientes de la serie que no estén en esta lista se cancelan.</p>
+          @if (preventa(); as pre) {
+            <label class="preventa">
+              <input type="checkbox" [formField]="funcionForm.con_preventa" />
+              <span>
+                <strong>Con preventa</strong>
+                @if (funcionForm.con_preventa().value()) {
+                  Se vende desde el {{ pre.desde | fechaCortaAr }} a {{ pre.precio | pesos }}. Desde el estreno
+                  ({{ pelicula()!.fecha_estreno | fechaCortaAr }}), al precio de arriba.
+                } @else {
+                  Se vende recién desde el estreno ({{ pelicula()!.fecha_estreno | fechaCortaAr }}).
+                }
+              </span>
+            </label>
           }
-        </div>
-      }
-    </fieldset>
+        </section>
 
-    <!-- Columna 3: precios -->
-    <fieldset class="bloque">
-      <legend>Precios</legend>
+        <section class="bloque">
+          <h2>{{ modoVarios() ? 'Qué días' : 'Qué día' }}</h2>
 
-      <mat-form-field>
-        <mat-label>Precio base ($)</mat-label>
-        <input matInput type="number" step="0.01" [formField]="funcionForm.precio_base" />
-      </mat-form-field>
+          @if (tieneSerie()) {
+            <div role="group" aria-label="Qué se modifica" class="opciones">
+              <button type="button" class="opcion" [class.opcion--elegida]="alcance() === 'una'" [attr.aria-pressed]="alcance() === 'una'" (click)="alcance.set('una')">Solo esta función</button>
+              <button type="button" class="opcion" [class.opcion--elegida]="alcance() === 'siguientes'" [attr.aria-pressed]="alcance() === 'siguientes'" (click)="alcance.set('siguientes')">Esta y las siguientes</button>
+            </div>
+          }
+          @if (esEdicion() && modoVarios()) {
+            <p class="ayuda">Los días marcados son los de la serie. Si destildás uno, esa función se cancela.</p>
+          }
+          @if (sinEstrenar()) {
+            <p class="ayuda">Se estrena el {{ pelicula()!.fecha_estreno | fechaCortaAr }}: las funciones pueden empezar desde ese día.</p>
+          }
 
-      @if (peliculaElegida(); as pelicula) {
-        @if (peliculaTienePreventa()) {
-          <label class="check">
-            <input type="checkbox" [formField]="funcionForm.con_preventa" />
-            Con preventa
-          </label>
-          <p class="resumen">
-            Una función con preventa se vende desde {{ pelicula.dias_preventa }} días antes del estreno, a
-            {{ pelicula.precio_preventa | pesos }}; desde el estreno vale el precio base. Las funciones sin preventa se
-            venden recién desde el estreno.
-          </p>
-        } @else {
-          <p class="resumen">Esta película no tiene preventa (se configura en la película).</p>
+          <app-calendario-dias [elegidas]="fechas()" (elegidasChange)="elegirDias($event)" [minima]="fechaMinima()" [multiple]="modoVarios()" />
+        </section>
+
+        <section class="bloque">
+          <h2>A qué hora</h2>
+
+          @if (esEdicion()) {
+            <div class="campo campo--hora">
+              <label for="funcion-hora">Horario de inicio</label>
+              <input id="funcion-hora" type="time" step="300" [value]="horas()[0] ?? ''" (input)="horas.set($any($event.target).value ? [$any($event.target).value] : [])" />
+            </div>
+          } @else {
+            @if (horas().length > 0) {
+              <ul class="opciones">
+                @for (h of horas(); track h) {
+                  <li class="hora">
+                    {{ h }}
+                    <button type="button" class="hora__quitar" [attr.aria-label]="'Quitar las ' + h" (click)="quitarHora(h)">✕</button>
+                  </li>
+                }
+              </ul>
+            }
+            <div class="linea">
+              <div class="campo campo--hora">
+                <label for="funcion-hora">Horario de inicio</label>
+                <!-- Enter agrega el horario en vez de enviar el formulario -->
+                <input id="funcion-hora" type="time" step="300" [value]="nuevaHora()" (input)="nuevaHora.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); agregarHora()" />
+              </div>
+              <button type="button" class="btn btn--secundario" [disabled]="!nuevaHora()" (click)="agregarHora()">+ Agregar</button>
+            </div>
+            <p class="ayuda">Podés agregar varios: se crea una función por cada día y horario.</p>
+          }
+        </section>
+      </div>
+
+      <aside class="bloque resumen" aria-label="Resumen">
+        <h2>{{ !esEdicion() ? 'Vas a crear' : modoVarios() ? 'Van a quedar' : 'Va a quedar' }}</h2>
+        <p class="resumen__total" aria-live="polite">
+          <strong>{{ cantidad() }}</strong> {{ cantidad() === 1 ? 'función' : 'funciones' }}
+        </p>
+
+        @if (pelicula(); as p) {
+          <p>{{ p.nombre }}</p>
         }
-      }
-    </fieldset>
+        <p class="ayuda">
+          {{ funcionForm.formato().value() }} · {{ funcionForm.idioma().value() | idiomaFuncion }}
+          @if (funcionForm.precio_base().value(); as precio) { · {{ precio | pesos }} }
+        </p>
+        @if (preventa(); as pre) {
+          @if (funcionForm.con_preventa().value()) {
+            <span class="chip chip--preventa">Preventa {{ pre.precio | pesos }} desde el {{ pre.desde | fechaCortaAr }}</span>
+          }
+        }
 
-    <div class="mensajes">
-      @if (intentoEnvio() && faltantes().length > 0) {
-        <div class="faltantes" role="alert">
-          <p class="faltantes__titulo">Falta completar para poder {{ esEdicion() ? 'modificar' : 'crear' }}:</p>
-          <ul class="faltantes__lista">
-            @for (e of faltantes(); track e) {
-              <li>{{ e }}</li>
+        @if (fechas().length > 0) {
+          <ul class="resumen__dias">
+            @for (d of fechas(); track d) {
+              <li><span>{{ d | fechaCortaAr }}</span> <strong>{{ horas().join(' · ') }}</strong></li>
             }
           </ul>
-        </div>
-      }
-      @if (errorMsg()) {
-        <p class="error" role="alert">{{ errorMsg() }}</p>
-      }
-      <button type="submit" [disabled]="funcionForm().submitting()">
-        {{ funcionForm().submitting() ? 'Guardando...' : (esEdicion() ? 'Modificar' : 'Crear') }}
-      </button>
-    </div>
-  </form>
+        }
+
+        @if (faltantes().length > 0) {
+          <ul class="faltantes" [class.faltantes--error]="intentoEnvio()">
+            @for (f of faltantes(); track f) {
+              <li>{{ f }}</li>
+            }
+          </ul>
+        }
+        @if (intentoEnvio() && faltantes().length > 0) {
+          <p class="solo-lectores" role="alert">No se guardó. Falta: {{ faltantes().join('. ') }}</p>
+        }
+        @if (errorMsg()) {
+          <p class="error" role="alert">{{ errorMsg() }}</p>
+        }
+
+        <button type="submit" class="btn" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : esEdicion() ? 'Guardar cambios' : 'Crear ' + (cantidad() || '') + (cantidad() === 1 ? ' función' : ' funciones') }}
+        </button>
+        <p class="ayuda">La sala se asigna sola entre las libres de ese formato.</p>
+      </aside>
+    </form>
+  }
 </div>

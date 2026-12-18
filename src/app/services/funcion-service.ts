@@ -113,13 +113,13 @@ export class FuncionService {
     return data as unknown as FuncionConRelaciones[];
   }
 
-  // Llama a la función SQL crear_funciones, que asigna sala automáticamente.
-  // Si alguna fecha no tiene sala libre el error trae el mensaje con los días.
+  // Una función por cada fecha y hora; la base (script 020) asigna la sala. Es todo o nada: si alguna no tiene
+  // sala libre no se crea ninguna y el error dice cuáles fueron.
   async crearVarias(params: CrearFuncionesParams): Promise<number> {
-    const { data, error } = await this.supabase.client.rpc('crear_funciones', {
+    const { data, error } = await this.supabase.client.rpc('crear_funciones_horarios', {
       p_pelicula_id: params.pelicula_id,
       p_fechas: params.fechas,
-      p_hora: params.hora,
+      p_horas: params.horas,
       p_formato: params.formato,
       p_idioma: params.idioma,
       p_precio_base: params.precio_base,

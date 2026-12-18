@@ -78,17 +78,6 @@ export function aIsoAr(fecha: string, hora: string): string {
   return `${fecha}T${hora}:00${OFFSET_AR}`;
 }
 
-// 'HH:mm' -> Date (solo importa la hora) para el timepicker de Material
-export function horaADate(hora: string): Date {
-  const [h, m] = hora.split(':').map(Number);
-  return new Date(2000, 0, 1, h, m);
-}
-
-// Date del timepicker -> 'HH:mm'
-export function dateAHora(d: Date): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
 // ¿La hora 'HH:mm' está entre las dos (inclusive)? Un extremo vacío no limita. Si "desde" es mayor que "hasta",
 // el rango cruza la medianoche: de 22:00 a 02:00 incluye 23:30 y 01:00.
 export function enRangoHorario(hora: string, desde: string, hasta: string): boolean {

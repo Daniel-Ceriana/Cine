@@ -1,0 +1,86 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+}
+
+.mes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mes__titulo {
+    font-family: var(--font-titulo);
+    font-size: 1.8rem;
+    font-weight: 400;
+    text-transform: capitalize;
+    color: var(--bordo);
+}
+
+.mes__flecha,
+.columna--boton,
+.dia {
+    padding: 0;
+    color: var(--tinta);
+    background-color: transparent;
+    border: 2px solid var(--crema-borde);
+    box-shadow: none;
+}
+
+.mes__flecha {
+    width: 44px;
+    font-size: 2.4rem;
+}
+
+.grilla {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.columna {
+    align-self: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--rojo-oscuro);
+}
+
+/* subrayado: se nota que el nombre del día también se toca */
+.columna--boton {
+    border-color: transparent;
+    letter-spacing: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.dia {
+    font-size: 1.6rem;
+    font-weight: 500;
+}
+
+.mes__flecha:hover,
+.columna--boton:hover,
+.dia:hover {
+    background-color: var(--mostaza-suave);
+}
+
+.dia:disabled {
+    opacity: .35;
+    background-color: transparent;
+}
+
+.dia--elegido,
+.dia--elegido:hover {
+    font-weight: 700;
+    color: var(--mostaza);
+    background-color: var(--bordo);
+    border-color: var(--mostaza);
+}
+
+.ayuda {
+    font-size: 1.4rem;
+    color: var(--tinta-suave);
+}

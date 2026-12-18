@@ -14,6 +14,7 @@
 
 .encabezado {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-16);
 }
@@ -25,6 +26,16 @@
     object-fit: cover;
     border: 3px solid var(--bordo);
     border-radius: 4px;
+}
+
+/* el título ocupa lo que sobra; si el botón no entra al lado, baja a su propio renglón */
+.encabezado__titulo {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.encabezado__crear {
+    font-size: 1.5rem;
 }
 
 /* ---- Filtros: la barra bordó de las otras búsquedas, con un grupo por rango ---- */

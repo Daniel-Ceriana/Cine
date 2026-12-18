@@ -1,0 +1,39 @@
+<div class="mes">
+  <button type="button" class="mes__flecha" aria-label="Mes anterior" [disabled]="!hayAnterior()" (click)="cambiarMes(-1)">‹</button>
+  <strong class="mes__titulo" aria-live="polite">{{ titulo() }}</strong>
+  <button type="button" class="mes__flecha" aria-label="Mes siguiente" (click)="cambiarMes(1)">›</button>
+</div>
+
+<div class="grilla">
+  @for (c of columnas; track c.valor) {
+    @if (multiple()) {
+      <button type="button" class="columna columna--boton" [attr.aria-label]="'Marcar todos los ' + c.plural + ' del mes'" (click)="alternarColumna(c.valor)">
+        {{ c.corto }}
+      </button>
+    } @else {
+      <span class="columna">{{ c.corto }}</span>
+    }
+  }
+
+  @for (v of vacios(); track $index) {
+    <span></span>
+  }
+
+  <!-- por posición: al cambiar de mes se reutilizan los mismos botones -->
+  @for (d of dias(); track $index) {
+    <button
+      type="button"
+      class="dia"
+      [class.dia--elegido]="elegidas().includes(d)"
+      [attr.aria-pressed]="elegidas().includes(d)"
+      [attr.aria-label]="d | diaAr"
+      [disabled]="d < minima() && !elegidas().includes(d)"
+      (click)="alternar(d)">
+      {{ numero(d) }}
+    </button>
+  }
+</div>
+
+@if (multiple()) {
+  <p class="ayuda">Tocá un día para marcarlo, o el nombre del día (lun, mar…) para marcar todos los del mes.</p>
+}

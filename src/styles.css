@@ -64,51 +64,6 @@
 
     --radio: 6px;
     --sombra: 0 2px 0 var(--crema-borde), 0 6px 14px rgba(58, 21, 25, 0.12);
-
-    /* -----------------------------------------------------------------
-       Angular Material: se pisan sus variables para que use nuestra paleta.
-       (el html está en 62.5%, por eso los tamaños de texto van explícitos)
-       ----------------------------------------------------------------- */
-    --mat-sys-primary: var(--rojo);
-    --mat-sys-on-primary: #ffffff;
-    --mat-sys-primary-container: var(--mostaza-suave);
-    --mat-sys-on-primary-container: var(--tinta);
-    --mat-sys-secondary: var(--petroleo);
-    --mat-sys-on-secondary: #ffffff;
-    --mat-sys-secondary-container: var(--mostaza-suave);
-    --mat-sys-on-secondary-container: var(--tinta);
-    --mat-sys-background: var(--crema-fondo);
-    --mat-sys-on-background: var(--tinta);
-    --mat-sys-surface: var(--crema-superficie);
-    --mat-sys-on-surface: var(--tinta);
-    --mat-sys-on-surface-variant: var(--tinta-suave);
-    --mat-sys-surface-variant: var(--crema-fondo);
-    --mat-sys-surface-container-lowest: var(--crema-superficie);
-    --mat-sys-surface-container-low: var(--crema-superficie);
-    --mat-sys-surface-container: var(--crema-superficie);
-    --mat-sys-surface-container-high: var(--crema-superficie);
-    --mat-sys-surface-container-highest: var(--crema-fondo);
-    --mat-sys-outline: #8C7A5B;
-    --mat-sys-outline-variant: var(--crema-borde);
-    --mat-sys-error: var(--error);
-    --mat-sys-body-large-font: var(--base-font);
-    --mat-sys-body-medium-font: var(--base-font);
-    --mat-sys-body-small-font: var(--base-font);
-    --mat-sys-label-large-font: var(--base-font);
-    --mat-sys-label-medium-font: var(--base-font);
-    --mat-sys-title-medium-font: var(--base-font);
-    --mat-sys-title-small-font: var(--base-font);
-    --mat-sys-body-large-size: 1.6rem;
-    --mat-sys-body-medium-size: 1.4rem;
-    --mat-sys-body-small-size: 1.2rem;
-    --mat-sys-label-large-size: 1.4rem;
-    --mat-sys-label-medium-size: 1.2rem;
-    --mat-sys-title-medium-size: 1.6rem;
-    --mat-sys-title-small-size: 1.4rem;
-    --mat-sys-body-large-line-height: 2.4rem;
-    --mat-sys-body-medium-line-height: 2rem;
-    --mat-sys-body-small-line-height: 1.6rem;
-    --mat-sys-label-large-line-height: 2rem;
 }
 
 /* =====================================================================
@@ -196,14 +151,14 @@ small {
 }
 
 /* =====================================================================
-   FORMULARIOS (los controles de Material se excluyen: tienen su propio estilo)
+   FORMULARIOS
    ===================================================================== */
 label {
     font-size: var(--font-xsmall);
     font-weight: 600;
 }
 
-input:not([type='checkbox']):not([type='radio']):not(.mat-mdc-input-element),
+input:not([type='checkbox']):not([type='radio']),
 select,
 textarea {
     width: 100%;
@@ -217,7 +172,7 @@ textarea {
     transition: border-color .2s ease-in-out;
 }
 
-input:not([type='checkbox']):not([type='radio']):not(.mat-mdc-input-element):hover,
+input:not([type='checkbox']):not([type='radio']):hover,
 select:hover,
 textarea:hover {
     border-color: #8C7A5B;
@@ -265,8 +220,8 @@ input[type='number'] {
 }
 
 /* Campo marcado como incorrecto (borde rojo); se repite el selector largo para ganarle en especificidad a la regla base */
-input.campo-error:not([type='checkbox']):not([type='radio']):not(.mat-mdc-input-element),
-input.campo-error:not([type='checkbox']):not([type='radio']):not(.mat-mdc-input-element):hover {
+input.campo-error:not([type='checkbox']):not([type='radio']),
+input.campo-error:not([type='checkbox']):not([type='radio']):hover {
     border-color: var(--error);
     background-color: #FFF1EE;
 }
@@ -275,7 +230,7 @@ input.campo-error:not([type='checkbox']):not([type='radio']):not(.mat-mdc-input-
    BOTONES
    ===================================================================== */
 /* :where() deja la especificidad en 0 para que .btn--secundario y compañía puedan pisarla */
-:where(button:not([class*='mat-'])),
+:where(button),
 .btn {
     display: inline-flex;
     align-items: center;
@@ -298,20 +253,20 @@ input.campo-error:not([type='checkbox']):not([type='radio']):not(.mat-mdc-input-
 }
 
 
-:where(button:not([class*='mat-'])):hover,
+:where(button):hover,
 .btn:hover {
     background-color: var(--rojo-oscuro);
 }
 
 /* al apretar, el botón "se hunde" como una tecla */
 
-:where(button:not([class*='mat-'])):active,
+:where(button):active,
 .btn:active {
     transform: translateY(3px);
     box-shadow: 0 0 0 var(--rojo-oscuro);
 }
 
-button:not([class*='mat-']):disabled {
+button:disabled {
     opacity: .55;
     cursor: not-allowed;
 }
@@ -428,27 +383,6 @@ button:not([class*='mat-']):disabled {
 .texto-ticket {
     font-family: var(--font-ticket);
     letter-spacing: 0.02em;
-}
-
-/* Botones de opción de Material: ocupan todo el ancho y se reparten por igual,
-   así se tocan fácil en el celular y no se desbordan */
-.mat-button-toggle-group {
-    width: 100%;
-}
-
-.mat-button-toggle {
-    flex: 1 1 0;
-    min-width: 0;
-}
-
-.mat-button-toggle-label-content {
-    padding: 0 6px !important;
-}
-
-/* el seleccionado se destaca con borde mostaza */
-.mat-button-toggle-checked {
-    outline: 2px solid var(--mostaza);
-    outline-offset: -2px;
 }
 
 /* =====================================================================

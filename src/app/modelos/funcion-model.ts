@@ -33,16 +33,16 @@ export interface FuncionConRelaciones extends FuncionModel {
 // Campos comunes a crear y modificar
 interface FuncionParams {
   pelicula_id: string;
-  hora: string; // 'HH:mm'
   formato: FormatoSala; // sirve para elegir entre las salas de ese tipo
   idioma: IdiomaFuncion;
   precio_base: number;
   con_preventa: boolean;
 }
 
-// Lo que se manda al RPC crear_funciones (varias fechas, una sola hora)
+// Lo que se manda al RPC crear_funciones_horarios: una función por cada fecha y cada hora
 export interface CrearFuncionesParams extends FuncionParams {
   fechas: string[]; // 'YYYY-MM-DD'
+  horas: string[]; // 'HH:mm'
 }
 
 export type AlcanceModificar = 'una' | 'siguientes';
@@ -52,6 +52,7 @@ export interface ModificarFuncionesParams extends FuncionParams {
   funcion_id: string;
   alcance: AlcanceModificar;
   fechas: string[]; // con alcance 'una' se usa solo la primera
+  hora: string; // 'HH:mm'
 }
 
 // Qué pasa si se cancelan una o más funciones (lo calcula resumen_cancelacion en la base).

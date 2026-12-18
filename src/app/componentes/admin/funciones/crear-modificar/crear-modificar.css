@@ -1,118 +1,246 @@
-.contenedor {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 var(--spacing-16) var(--spacing-36);
+.funcion-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
 }
 
-/* Tres bloques lado a lado en pantallas grandes (poco scroll); uno debajo del otro en el celular */
+.volver {
+    align-self: flex-start;
+}
+
+h1 {
+    text-align: center;
+}
+
+/* Lo que se elige a la izquierda y el resumen a la derecha; en pantallas angostas, abajo */
 form {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: var(--spacing-20);
+    grid-template-columns: minmax(0, 1fr) 320px;
     align-items: start;
+    gap: var(--spacing-20);
 }
 
-/* Resumen de lo que falta completar */
-.faltantes {
-    padding: var(--spacing-12) var(--spacing-16);
-    background-color: #FBE3DF;
-    border: 2px solid var(--error);
-    border-radius: var(--radio);
+.eleccion,
+.bloque,
+.campo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
-.faltantes__titulo {
-    font-size: var(--font-xsmall);
-    font-weight: 700;
-    color: var(--error);
-}
-
-.faltantes__lista {
-    margin: var(--spacing-8) 0 0 var(--spacing-20);
-    list-style: disc;
-    font-size: var(--font-xsmall);
+.eleccion {
+    gap: var(--spacing-20);
 }
 
 .bloque {
-    /* los fieldset no se achican por defecto (min-width: min-content): sin esto, un bloque
-       con contenido ancho se estira y se pisa con el de al lado */
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-12);
-    padding: var(--spacing-16) var(--spacing-20) var(--spacing-20);
+    gap: var(--spacing-16);
+    padding: var(--spacing-20);
     background-color: var(--crema-superficie);
     border: 2px solid var(--crema-borde);
     border-radius: var(--radio);
     box-shadow: var(--sombra);
 }
 
-.bloque legend {
-    font-family: var(--font-titulo);
-    font-size: var(--font-small);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--crema-superficie);
-    background-color: var(--bordo);
-    padding: var(--spacing-8) var(--spacing-16);
-    border-radius: var(--radio);
+h2 {
+    font-size: 1.9rem;
 }
 
+p,
+.bloque input,
+.bloque select {
+    font-size: 1.6rem;
+}
+
+label,
+.etiqueta,
+.bloque .btn,
 .opcion {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
+    font-size: 1.5rem;
 }
 
-.opcion__titulo {
-    font-size: var(--font-xsmall);
-    font-weight: 600;
+.bloque .ayuda,
+.resumen .chip {
+    font-size: 1.4rem;
 }
 
-.resumen {
-    font-size: var(--font-xsmall);
+.ayuda {
     color: var(--tinta-suave);
 }
 
-.fechas {
+.campo {
+    flex: 1 1 160px;
+    gap: 6px;
+}
+
+.campo--hora {
+    flex: 0 0 auto;
+    width: 150px;
+}
+
+.campo input,
+.campo select {
+    min-height: 44px;
+}
+
+.pelicula {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.pelicula__poster {
+    flex-shrink: 0;
+    width: 56px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 2px solid var(--bordo);
+    border-radius: 4px;
+}
+
+.linea {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-12) var(--spacing-16);
+}
+
+.etiqueta {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.opciones {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: var(--spacing-8) 0;
 }
 
-.fechas__item {
-    font-family: var(--font-ticket);
-    font-size: var(--font-xsmall);
-    padding: 2px var(--spacing-8);
-    border-radius: 4px;
-    background-color: var(--mostaza-suave);
-    border: 1px solid var(--mostaza);
+.opcion {
+    min-width: 56px;
+    padding: 0 var(--spacing-12);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--tinta);
+    background-color: transparent;
+    border: 2px solid var(--crema-borde);
+    box-shadow: none;
 }
 
-.mensajes {
-    grid-column: 1 / -1;
+.opcion:hover {
+    background-color: var(--mostaza-suave);
+}
+
+.opcion--elegida,
+.opcion--elegida:hover {
+    font-weight: 700;
+    color: var(--mostaza);
+    background-color: var(--bordo);
+    border-color: var(--mostaza);
+}
+
+.preventa {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--spacing-8);
+    gap: var(--spacing-12);
+    padding: var(--spacing-12);
+    font-weight: 400;
+    background-color: var(--mostaza-suave);
+    border: 2px solid var(--mostaza);
+    border-radius: var(--radio);
+    cursor: pointer;
 }
 
-.mensajes button[type='submit'] {
-    align-self: center;
-    min-width: min(100%, 280px);
-    padding: var(--spacing-12) var(--spacing-24);
-    font-size: var(--font-small);
+.preventa input {
+    flex-shrink: 0;
 }
 
-.mensajes .error {
-    text-align: center;
+.preventa strong {
+    display: block;
 }
 
-.check {
+.hora {
     display: flex;
     align-items: center;
-    gap: var(--spacing-8);
+    padding-left: var(--spacing-12);
+    font-family: var(--font-titulo);
+    font-size: 2rem;
+    color: var(--mostaza);
+    background-color: var(--bordo);
+    border-radius: var(--radio);
+}
+
+.hora__quitar {
+    width: 44px;
+    padding: 0;
+    font-size: 1.6rem;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+/* ---- Resumen: acompaña al bajar por el formulario ---- */
+.resumen {
+    position: sticky;
+    top: var(--spacing-12);
+    gap: var(--spacing-12);
+    border-top: 8px solid var(--bordo);
+}
+
+.resumen .chip {
+    align-self: flex-start;
+}
+
+.resumen__total strong {
+    font-family: var(--font-titulo);
+    font-size: 4rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--rojo-oscuro);
+}
+
+.resumen__dias {
+    max-height: 240px;
+    overflow-y: auto;
+    font-size: 1.5rem;
+}
+
+.resumen__dias li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--crema-borde);
+}
+
+.resumen__dias strong {
+    text-align: right;
+}
+
+.faltantes {
+    padding-left: var(--spacing-20);
+    font-size: 1.5rem;
+    list-style: disc;
+    color: var(--tinta-suave);
+}
+
+.faltantes--error {
     font-weight: 600;
-    cursor: pointer;
+    color: var(--error);
+}
+
+@media (max-width: 900px) {
+    form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resumen {
+        position: static;
+    }
+}
+
+@media (max-width: 480px) {
+    .bloque {
+        padding: var(--spacing-12);
+    }
 }

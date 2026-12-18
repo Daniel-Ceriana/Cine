@@ -38,6 +38,7 @@ export class FuncionesPelicula implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
+  readonly peliculaId = this.route.snapshot.paramMap.get('id') ?? '';
   funciones = signal<FuncionConRelaciones[]>([]);
   cargando = signal(false);
   errorMsg = signal('');
@@ -99,7 +100,7 @@ export class FuncionesPelicula implements OnInit {
   async ngOnInit() {
     this.cargando.set(true);
     try {
-      this.funciones.set(await this.funcionService.getDePelicula(this.route.snapshot.paramMap.get('id') ?? ''));
+      this.funciones.set(await this.funcionService.getDePelicula(this.peliculaId));
 
       // ?pasadas=1 (viene del listado o de las butacas de una función que ya pasó): desde la primera función
       const primera = this.funciones()[0];
