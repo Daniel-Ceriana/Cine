@@ -38,6 +38,18 @@ export class FuncionService {
     return data as unknown as FuncionConRelaciones[];
   }
 
+  // Todas las funciones de una película, también las pasadas y las canceladas (para el admin)
+  async getDePelicula(peliculaId: string): Promise<FuncionConRelaciones[]> {
+    const { data, error } = await this.supabase.client
+      .from(this.tabla)
+      .select(SELECT_CON_RELACIONES)
+      .eq('pelicula_id', peliculaId)
+      .order('inicio');
+
+    if (error) throw error;
+    return data as unknown as FuncionConRelaciones[];
+  }
+
   // Funciones activas de una película que todavía no empezaron (para la cartelera del cliente)
   async getProximasDePelicula(peliculaId: string): Promise<FuncionConRelaciones[]> {
     const { data, error } = await this.supabase.client

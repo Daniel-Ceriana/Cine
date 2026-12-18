@@ -6,6 +6,7 @@ import { FuncionConRelaciones } from '../../../../modelos/funcion-model';
 import { OcupacionButaca } from '../../../../modelos/compra-model';
 import { BUTACAS, TOTAL_BUTACAS } from '../../../../modelos/sala-plantilla';
 import { MapaButacas } from '../../../compartido/mapa-butacas/mapa-butacas';
+import { partesAr } from '../../../../utilidades/fechas-ar';
 import { PesosPipe } from '../../../../pipes/comunes/pesos.pipe';
 import { DiaArPipe, HoraArPipe } from '../../../../pipes/comunes/fechas-ar.pipes';
 import { FormatoSalaPipe } from '../../../../pipes/sala/sala.pipes';
@@ -51,6 +52,17 @@ export class ButacasFuncion implements OnInit, OnDestroy {
     );
     return [...totales.values()].reduce((suma, total) => suma + total, 0);
   });
+
+  // Si la función no se pudo cargar no se sabe su película: se vuelve al listado
+  rutaVolver = computed(() => {
+    const f = this.funcion();
+    return f ? ['/admin/funciones/pelicula', f.pelicula_id] : ['/admin/funciones'];
+  });
+  diaFuncion = computed(() => {
+    const f = this.funcion();
+    return f ? partesAr(f.inicio).fecha : null;
+  });
+  yaPaso = computed(() => new Date(this.funcion()?.inicio ?? Date.now()).getTime() < Date.now());
 
   // Datos de la butaca que se tocó en el mapa
   detalle = computed(() => {

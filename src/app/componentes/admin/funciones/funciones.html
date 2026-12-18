@@ -6,107 +6,44 @@
     etiquetaVer="Ver funciones"></app-menu-crear-ver>
 
 <div class="pagina funciones">
-  <form class="funciones__filtros" (submit)="$event.preventDefault()">
-    <label class="funciones__check">
+  @let filtradas = peliculas() | filtrar: filtrosForm.nombre().value() : ['nombre'];
+
+  <form class="filtros" (submit)="$event.preventDefault()">
+    <div class="filtros__campo">
+      <label for="funciones-buscar">Buscar</label>
+      <input id="funciones-buscar" type="text" [formField]="filtrosForm.nombre" placeholder="Nombre de la película" />
+    </div>
+
+    <label class="filtros__check">
       <input type="checkbox" [formField]="filtrosForm.incluirPasadas" />
       Incluir funciones pasadas
     </label>
   </form>
 
   @if (cargando()) {
-    <p>Cargando funciones...</p>
-  }
-  @if (errorMsg()) {
+    <p class="funciones__mensaje">Cargando funciones...</p>
+  } @else if (errorMsg()) {
     <p class="error" role="alert">{{ errorMsg() }}</p>
+  } @else if (peliculas().length === 0) {
+    <p class="funciones__mensaje">No hay películas con funciones disponibles.</p>
+  } @else if (filtradas.length === 0) {
+    <p class="funciones__mensaje">Ninguna película coincide con la búsqueda.</p>
   }
 
-  @if (ultimaCancelacion(); as r) {
-    <section class="cancelacion ticket" role="status">
-      <h2>Función cancelada</h2>
-      @if (r.compras_con_cuenta + r.compras_anonimas === 0) {
-        <p>No había compras: no hubo que compensar a nadie.</p>
-      }
-      @if (r.compras_con_cuenta > 0) {
-        <p>
-          {{ r.compras_con_cuenta }} compra(s) con cuenta: se acreditaron {{ r.credito_total | pesos }} de crédito y se
-          les avisó en su perfil.
-        </p>
-      }
-      @if (r.compras_anonimas > 0) {
-        <p>
-          {{ r.compras_anonimas }} compra(s) sin cuenta ({{ r.total_anonimas | pesos }}): se cancelaron, pero hay que
-          avisarles por fuera.
-        </p>
-        <ul class="cancelacion__lista">
-          @for (a of r.anonimas; track a.codigo) {
-            <li>
-              <strong>{{ a.nombre }}</strong> · {{ a.email }} · código {{ a.codigo }} · {{ a.total | pesos }}
-            </li>
-          }
-        </ul>
-      }
-      <button type="button" class="btn--secundario" (click)="ultimaCancelacion.set(null)">Cerrar</button>
-    </section>
-  }
-
-  @if (peliculaElegida(); as pelicula) {
-    <!-- Detalle: días y horarios de la película elegida -->
-    <button type="button" class="btn--secundario funciones__volver" (click)="peliculaId.set(null)">← Volver a las películas</button>
-    <h2 class="funciones__titulo">{{ pelicula.nombre }}</h2>
-
-    @for (dia of dias(); track dia.fecha) {
-      <section class="dia">
-        <h3 class="dia__titulo">{{ dia.etiqueta }}</h3>
-
-        <div class="dia__funciones">
-          @for (f of dia.funciones; track f.id) {
-            <article class="funcion ticket" [class.funcion--cancelada]="!f.activa">
-              <div class="funcion__info">
-                <p class="funcion__horario texto-ticket">{{ f.inicio | horaAr }} <span>a {{ finPelicula(f) | horaAr }}</span></p>
-                <div class="funcion__chips">
-                  <span class="chip">{{ f.salas.formato | formatoSala }}</span>
-                  <span class="chip">{{ f.idioma | idiomaFuncion }}</span>
-                  @if (!f.activa) {
-                    <span class="chip chip--rojo">Cancelada</span>
-                  }
-                </div>
-                <p class="funcion__meta texto-ticket">Sala {{ f.salas.numero }} · {{ f.precio_base | pesos }}</p>
-                @if (f.con_preventa) {
-                  <p class="funcion__meta texto-ticket">Con preventa: {{ f.peliculas.precio_preventa | pesos }} ({{ f.peliculas.dias_preventa }} días antes del estreno)</p>
-                }
-              </div>
-
-              <div class="funcion__acciones">
-                <a class="btn btn--secundario" [routerLink]="['/admin/funciones', f.id, 'butacas']">Butacas</a>
-                @if (f.activa) {
-                  <button type="button" (click)="onClickModificar(f)">Modificar</button>
-                  <button type="button" class="btn--secundario" (click)="cancelar(f)">Cancelar</button>
-                }
-              </div>
-            </article>
-          }
-        </div>
-      </section>
+  <!-- Una tarjeta por película con funciones; los días y horarios están en la pantalla siguiente -->
+  <section class="peliculas">
+    @for (p of filtradas; track p.id) {
+      <article class="pelicula">
+        <img class="pelicula__imagen" [src]="p.imagen_url" [alt]="p.nombre" />
+        <h2 class="pelicula__nombre" [title]="p.nombre">{{ p.nombre }}</h2>
+        <a
+          class="btn pelicula__boton"
+          [routerLink]="['/admin/funciones/pelicula', p.id]"
+          [queryParams]="{ pasadas: filtrosForm.incluirPasadas().value() ? 1 : null }"
+          [attr.aria-label]="'Ver funciones de ' + p.nombre">
+          Ver funciones
+        </a>
+      </article>
     }
-  } @else {
-    <!-- Listado: una tarjeta por película con funciones -->
-    @if (!cargando() && peliculas().length === 0) {
-      <p>No hay funciones para mostrar.</p>
-    }
-
-    <section class="peliculas">
-      @for (p of peliculas(); track p.id) {
-        <button type="button" class="pelicula" (click)="peliculaId.set(p.id)">
-          <span class="pelicula__cartel">
-            <img class="pelicula__imagen" [src]="p.imagen_url" [alt]="p.nombre" />
-          </span>
-          <span class="pelicula__nombre">{{ p.nombre }}</span>
-          <span class="pelicula__meta texto-ticket">
-            {{ p.cantidad }} {{ p.cantidad === 1 ? 'función' : 'funciones' }} · {{ p.formatos.join(' / ') }}
-          </span>
-          <span class="pelicula__meta texto-ticket">Próxima: {{ p.proxima | diaAr }} {{ p.proxima | horaAr }}</span>
-        </button>
-      }
-    </section>
-  }
+  </section>
 </div>

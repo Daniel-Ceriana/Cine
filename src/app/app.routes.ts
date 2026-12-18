@@ -63,6 +63,7 @@ export const routes: Routes = [
       children: [
         { path: '', loadComponent: () => import('./componentes/admin/funciones/funciones').then(m => m.Funciones) },
         { path: 'crear', canDeactivate: [confirmarSalidaGuard], loadComponent: () => import('./componentes/admin/funciones/crear-modificar/crear-modificar').then(m => m.CrearModificarFuncion) },
+        { path: 'pelicula/:id', loadComponent: () => import('./componentes/admin/funciones/funciones-pelicula/funciones-pelicula').then(m => m.FuncionesPelicula) },
         { path: ':id/butacas', loadComponent: () => import('./componentes/admin/funciones/butacas-funcion/butacas-funcion').then(m => m.ButacasFuncion) },
       ],
     },

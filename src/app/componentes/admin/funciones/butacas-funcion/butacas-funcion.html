@@ -1,5 +1,8 @@
 <div class="pagina pagina--ancha">
-  <a class="btn btn--secundario volver" routerLink="/admin/funciones">← Volver a las funciones</a>
+  <!-- vuelve a la película de esta función, en su mismo día; si ya pasó, con las pasadas a la vista para encontrarla -->
+  <a class="btn btn--secundario volver" [routerLink]="rutaVolver()" [queryParams]="{ pasadas: yaPaso() ? 1 : null, dia: diaFuncion() }">
+    ← Volver a las funciones
+  </a>
 
   @if (cargando()) {
     <p>Cargando...</p>

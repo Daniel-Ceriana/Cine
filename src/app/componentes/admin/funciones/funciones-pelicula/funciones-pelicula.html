@@ -1,0 +1,153 @@
+<div class="pagina funciones">
+  <a
+    class="btn btn--secundario funciones__volver"
+    routerLink="/admin/funciones"
+    [queryParams]="{ pasadas: incluyePasadas() ? 1 : null }">
+    ← Volver a las películas
+  </a>
+
+  @if (pelicula(); as p) {
+    <header class="encabezado">
+      <img class="encabezado__poster" [src]="p.imagen_url" alt="" />
+      <h1>{{ p.nombre }}</h1>
+    </header>
+  } @else {
+    <h1>Funciones</h1>
+  }
+
+  @if (cargando()) {
+    <p>Cargando funciones...</p>
+  }
+  @if (errorMsg()) {
+    <p class="error" role="alert">{{ errorMsg() }}</p>
+  }
+
+  @if (ultimaCancelacion(); as r) {
+    <section class="cancelacion ticket" role="status">
+      <h2>Función cancelada</h2>
+      @if (r.compras_con_cuenta + r.compras_anonimas === 0) {
+        <p>No había compras: no hubo que compensar a nadie.</p>
+      }
+      @if (r.compras_con_cuenta > 0) {
+        <p>
+          {{ r.compras_con_cuenta }} compra(s) con cuenta: se acreditaron {{ r.credito_total | pesos }} de crédito y se
+          les avisó en su perfil.
+        </p>
+      }
+      @if (r.compras_anonimas > 0) {
+        <p>
+          {{ r.compras_anonimas }} compra(s) sin cuenta ({{ r.total_anonimas | pesos }}): se cancelaron, pero hay que
+          avisarles por fuera.
+        </p>
+        <ul class="cancelacion__lista">
+          @for (a of r.anonimas; track a.codigo) {
+            <li>
+              <strong>{{ a.nombre }}</strong> · {{ a.email }} · código {{ a.codigo }} · {{ a.total | pesos }}
+            </li>
+          }
+        </ul>
+      }
+      <button type="button" class="btn--secundario" (click)="ultimaCancelacion.set(null)">Cerrar</button>
+    </section>
+  }
+
+  @if (pelicula()) {
+    <!-- Los dos rangos se combinan; un campo vacío no limita -->
+    <form class="filtros" (submit)="$event.preventDefault()">
+      <fieldset class="filtros__rango">
+        <legend>Fechas</legend>
+        <div class="filtros__campo">
+          <label for="filtro-desde">Desde</label>
+          <input id="filtro-desde" type="date" [formField]="filtrosForm.desde" />
+        </div>
+        <div class="filtros__campo">
+          <label for="filtro-hasta">Hasta</label>
+          <input id="filtro-hasta" type="date" [formField]="filtrosForm.hasta" />
+        </div>
+      </fieldset>
+
+      <fieldset class="filtros__rango">
+        <legend>Horario de inicio</legend>
+        <div class="filtros__campo">
+          <label for="filtro-hora-desde">Desde</label>
+          <input id="filtro-hora-desde" type="time" [formField]="filtrosForm.horaDesde" />
+        </div>
+        <div class="filtros__campo">
+          <label for="filtro-hora-hasta">Hasta</label>
+          <input id="filtro-hora-hasta" type="time" [formField]="filtrosForm.horaHasta" />
+        </div>
+      </fieldset>
+
+      @if (filtrosCambiados()) {
+        <button type="button" class="filtros__restablecer" (click)="restablecerFiltros()">Restablecer</button>
+      }
+    </form>
+
+    @if (fechasInvertidas()) {
+      <p class="error" role="alert">La fecha "desde" es posterior a la fecha "hasta".</p>
+    } @else if (dias().length === 0) {
+      <p class="funciones__vacio" role="status">No hay funciones en ese rango.</p>
+    }
+  } @else if (!cargando() && !errorMsg()) {
+    <p class="funciones__vacio">Esta película no tiene funciones.</p>
+  }
+
+  @if (diaActual(); as dia) {
+    <!-- Un botón por día con funciones: se ve un solo día a la vez -->
+    <div class="dias" role="group" aria-label="Elegí un día">
+      @for (d of dias(); track d.fecha) {
+        @let partes = (d.fecha | fechaCortaAr).split(' ');
+        <button
+          type="button"
+          class="dias__boton"
+          [class.dias__boton--activo]="d.fecha === dia.fecha"
+          [attr.aria-pressed]="d.fecha === dia.fecha"
+          (click)="elegirDia(d.fecha)">
+          <span>{{ partes[0] }}</span>
+          <strong>{{ partes[1] }}</strong>
+          <span>{{ d.funciones.length }} {{ d.funciones.length === 1 ? 'función' : 'funciones' }}</span>
+        </button>
+      }
+    </div>
+
+    <section class="dia">
+      <h2 class="dia__titulo">{{ dia.etiqueta }}</h2>
+
+      @for (f of dia.funciones; track f.id) {
+        <article class="funcion" [class.funcion--cancelada]="!f.activa">
+          <p class="funcion__horario">
+            <strong>{{ f.inicio | horaAr }}</strong>
+            <span>hasta {{ finPelicula(f) | horaAr }}</span>
+          </p>
+
+          <div class="funcion__info">
+            <div class="funcion__chips">
+              <span class="chip">Sala {{ f.salas.numero }}</span>
+              <span class="chip">{{ f.salas.formato | formatoSala }}</span>
+              <span class="chip">{{ f.idioma | idiomaFuncion }}</span>
+              @if (!f.activa) {
+                <span class="chip chip--rojo">Cancelada</span>
+              } @else if (yaPaso(f)) {
+                <span class="chip funcion__pasada">Ya empezó</span>
+              }
+            </div>
+            <p class="funcion__precio texto-ticket">{{ f.precio_base | pesos }}</p>
+            @if (f.con_preventa) {
+              <p class="funcion__preventa">
+                Con preventa: {{ f.peliculas.precio_preventa | pesos }} ({{ f.peliculas.dias_preventa }} días antes del estreno)
+              </p>
+            }
+          </div>
+
+          <div class="funcion__acciones">
+            <a class="btn btn--secundario" [routerLink]="['/admin/funciones', f.id, 'butacas']">Butacas</a>
+            @if (f.activa) {
+              <button type="button" class="btn" (click)="onClickModificar(f)">Modificar</button>
+              <button type="button" class="funcion__cancelar" (click)="cancelar(f)">Cancelar</button>
+            }
+          </div>
+        </article>
+      }
+    </section>
+  }
+</div>

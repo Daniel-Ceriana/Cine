@@ -89,6 +89,13 @@ export function dateAHora(d: Date): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+// ¿La hora 'HH:mm' está entre las dos (inclusive)? Un extremo vacío no limita. Si "desde" es mayor que "hasta",
+// el rango cruza la medianoche: de 22:00 a 02:00 incluye 23:30 y 01:00.
+export function enRangoHorario(hora: string, desde: string, hasta: string): boolean {
+  if (desde && hasta && desde > hasta) return hora >= desde || hora <= hasta;
+  return (!desde || hora >= desde) && (!hasta || hora <= hasta);
+}
+
 export function formatearDia(iso: string): string {
   return new Intl.DateTimeFormat('es-AR', {
     timeZone: ZONA_AR,

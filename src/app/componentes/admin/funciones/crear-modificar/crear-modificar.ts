@@ -316,7 +316,7 @@ ${textoResumenCancelacion(resumen)}
         }
 
         this.funcionForm().reset();
-        this.router.navigate(['/admin/funciones']);
+        this.router.navigate(['/admin/funciones/pelicula', m.pelicula_id]);
       } catch (e: any) {
         this.errorMsg.set(e?.message ?? 'No se pudo guardar la función');
       } finally {
