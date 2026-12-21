@@ -54,3 +54,8 @@ docs
 skills-lock.json
 CLAUDE.md
 
+
+# Variables de entorno con secretos (claves, contraseñas). Solo se sube el .env.example
+.env
+.env.*
+!.env.example
