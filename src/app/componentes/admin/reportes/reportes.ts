@@ -1,25 +1,30 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { ReporteService } from '../../../services/reporte-service';
-import { FilaReporte, TotalesReporte } from '../../../modelos/reporte-model';
-import { SelectorFecha } from '../../compartido/selector-fecha/selector-fecha';
+import { FilaReporte } from '../../../modelos/reporte-model';
 import { PesosPipe } from '../../../pipes/comunes/pesos.pipe';
 import { hoyAr, sumarDias } from '../../../utilidades/fechas-ar';
-import { COLUMNAS_REPORTE, fechaCompleta, formatoPesos, totalizar } from '../../../utilidades/reporte';
+import { COLUMNAS_REPORTE, fechaCompleta, totalizar } from '../../../utilidades/reporte';
+
+// Las columnas que alcanzan para el día a día; las demás se ven con "Ver todas las columnas"
+const COLUMNAS_PRINCIPALES = ['entradas', 'ventas_total', 'cancelado', 'neto'];
 
 // Reporte de facturación por día, con exportación a PDF y a Excel.
 // Cada compra cuenta el día en que se pagó; las canceladas se restan el día en que se cancelaron.
 @Component({
-  imports: [FormField, SelectorFecha, PesosPipe],
+  imports: [FormField, PesosPipe],
   selector: 'app-reportes',
-  styleUrl: './reportes.css',
+  styleUrls: ['../estilosAdmin/filtros-admin.css', './reportes.css'],
   templateUrl: './reportes.html',
 })
 export class Reportes implements OnInit {
   private reporteService = inject(ReporteService);
 
-  readonly columnas = COLUMNAS_REPORTE;
-  readonly fechaCompleta = fechaCompleta;
+  // Se eligen acá las columnas de la pantalla; el PDF y el Excel siempre llevan todas
+  todasLasColumnas = signal(false);
+  columnas = computed(() =>
+    this.todasLasColumnas() ? COLUMNAS_REPORTE : COLUMNAS_REPORTE.filter((c) => COLUMNAS_PRINCIPALES.includes(c.clave)),
+  );
 
   private model = signal({ desde: '', hasta: '' });
   rangoForm = form(this.model);
@@ -29,18 +34,28 @@ export class Reportes implements OnInit {
   periodo = signal<{ desde: string; hasta: string } | null>(null);
   cargando = signal(false);
   exportando = signal<'pdf' | 'excel' | null>(null);
-  intentoEnvio = signal(false);
   errorMsg = signal('');
 
   totales = computed(() => totalizar(this.filas()));
 
-  faltantes = computed<string[]>(() => {
+  // El atajo que coincide con lo que se está mostrando, para marcarlo
+  atajo = computed<'7' | '30' | 'mes' | null>(() => {
+    const p = this.periodo();
+    const hoy = hoyAr();
+    if (!p || p.hasta !== hoy) return null;
+    if (p.desde === sumarDias(hoy, -6)) return '7';
+    if (p.desde === sumarDias(hoy, -29)) return '30';
+    return p.desde === `${hoy.slice(0, 8)}01` ? 'mes' : null;
+  });
+
+  private consulta = 0; // si se cambia de período mientras se carga, solo vale la última consulta
+
+  // Por qué no se puede consultar con las fechas elegidas ('' = se puede)
+  errorFechas = computed(() => {
     const { desde, hasta } = this.model();
-    const faltan: string[] = [];
-    if (!desde) faltan.push('Elegí la fecha desde la que querés el reporte');
-    if (!hasta) faltan.push('Elegí la fecha hasta la que querés el reporte');
-    if (desde && hasta && desde > hasta) faltan.push('La fecha "desde" no puede ser posterior a la fecha "hasta"');
-    return faltan;
+    if (!desde || !hasta) return 'Elegí las dos fechas para ver el reporte.';
+    if (desde > hasta) return 'La fecha "desde" no puede ser posterior a la fecha "hasta".';
+    return '';
   });
 
   async ngOnInit() {
@@ -58,26 +73,27 @@ export class Reportes implements OnInit {
     await this.consultar(`${hoy.slice(0, 8)}01`, hoy);
   }
 
-  // ---- Consulta con las fechas elegidas a mano ----
-  async verReporte(event: Event) {
-    event.preventDefault();
-    this.intentoEnvio.set(true);
-    if (this.faltantes().length > 0) return;
-    await this.consultar(this.model().desde, this.model().hasta);
+  // ---- Fechas elegidas a mano: se consulta apenas son válidas ----
+  async cambioFecha() {
+    const { desde, hasta } = this.model();
+    if (this.errorFechas() || desde < '2000-01-01') return; // mientras se escribe el año pasa por valores como 0002
+    await this.consultar(desde, hasta);
   }
 
   private async consultar(desde: string, hasta: string) {
+    const consulta = ++this.consulta;
     this.model.set({ desde, hasta });
-    this.intentoEnvio.set(false);
     this.errorMsg.set('');
     this.cargando.set(true);
     try {
-      this.filas.set(await this.reporteService.getFacturacion(desde, hasta));
+      const filas = await this.reporteService.getFacturacion(desde, hasta);
+      if (consulta !== this.consulta) return;
+      this.filas.set(filas);
       this.periodo.set({ desde, hasta });
     } catch (e: any) {
-      this.errorMsg.set(e?.message ?? 'No se pudo generar el reporte');
+      if (consulta === this.consulta) this.errorMsg.set(e?.message ?? 'No se pudo generar el reporte');
     } finally {
-      this.cargando.set(false);
+      if (consulta === this.consulta) this.cargando.set(false);
     }
   }
 
@@ -111,8 +127,10 @@ export class Reportes implements OnInit {
     }
   }
 
-  // Cómo se ve cada celda de la tabla
-  valor(fila: TotalesReporte, clave: keyof TotalesReporte, tipo: 'entero' | 'pesos'): string {
-    return tipo === 'pesos' ? formatoPesos(fila[clave]) : String(fila[clave]);
+  // '15/12', o '15/12/2026' si el período abarca más de un año
+  dia(iso: string): string {
+    const p = this.periodo();
+    const completa = fechaCompleta(iso);
+    return p?.desde.slice(0, 4) === p?.hasta.slice(0, 4) ? completa.slice(0, 5) : completa;
   }
 }

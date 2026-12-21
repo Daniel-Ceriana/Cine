@@ -1,147 +1,181 @@
-.reportes {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-16);
-}
-
-.reportes__intro {
-    font-size: var(--font-xsmall);
-    color: var(--tinta-suave);
-}
-
-.reportes__periodo {
-    font-size: var(--font-medium);
-}
-
-/* ---- Período ---- */
-.periodo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-16);
-    padding: var(--spacing-20);
-}
-
-.periodo::before,
-.periodo::after {
-    display: none;
-}
-
-.periodo__campos {
-    display: flex;
-    flex-wrap: wrap;
+.listado {
     gap: var(--spacing-20);
 }
 
-.campo {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.intro {
+    font-size: 1.4rem;
+    text-align: center;
+    color: var(--tinta-suave);
 }
 
-.periodo__acciones,
-.exportar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-12);
+/* ---- Período ---- */
+.filtros {
+    font-size: 1rem; /* los tamaños de los campos están en em: sin esto salen más grandes */
 }
 
-.faltantes {
-    padding: var(--spacing-12) var(--spacing-16);
-    background-color: #FBE3DF;
-    border: 2px solid var(--error);
-    border-radius: var(--radio);
+.filtros__campo {
+    flex: 0 1 170px;
+    min-width: 0;
 }
 
-.faltantes__titulo {
-    font-size: var(--font-xsmall);
-    font-weight: 700;
-    color: var(--error);
+.filtros__campo input {
+    min-height: 44px;
 }
 
-.faltantes__lista {
-    margin: var(--spacing-8) 0 0 var(--spacing-20);
-    list-style: disc;
-    font-size: var(--font-xsmall);
-}
-
-/* ---- Resumen ---- */
-.resumen {
+/* ---- Resumen: el neto se destaca ---- */
+.datos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: 2fr repeat(3, 1fr);
     gap: var(--spacing-12);
 }
 
 .dato {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    justify-content: center;
     gap: 4px;
-    padding: var(--spacing-16);
-    text-align: center;
-}
-
-.dato::before,
-.dato::after {
-    display: none;
-}
-
-.dato__valor {
-    font-size: var(--font-medium);
-    color: var(--bordo);
+    min-width: 0;
+    padding: var(--spacing-16) var(--spacing-20);
+    background-color: var(--crema-superficie);
+    border: 2px solid var(--crema-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
 }
 
 .dato__nombre {
-    font-size: var(--font-xsmall);
+    font-size: 1.4rem;
     color: var(--tinta-suave);
+}
+
+.dato__valor {
+    font-size: 2.2rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.dato--neto {
+    background-color: var(--bordo);
+    border-color: var(--bordo);
+}
+
+.dato--neto .dato__nombre {
+    color: var(--crema-superficie);
+}
+
+.dato--neto .dato__valor {
+    font-size: 3.4rem;
+    color: var(--mostaza);
+}
+
+/* ---- Acciones ---- */
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.acciones .btn {
+    font-size: 1.5rem;
+}
+
+.ver-columnas {
+    padding: 0 var(--spacing-8);
+    font-size: 1.5rem;
+    letter-spacing: 0;
+    text-transform: none;
+    text-decoration: underline;
+    color: var(--rojo-oscuro);
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.ver-columnas:hover {
+    background-color: var(--mostaza-suave);
 }
 
 /* ---- Tabla ---- */
 .tabla-contenedor {
     overflow-x: auto;
+    background-color: var(--crema-superficie);
     border: 2px solid var(--crema-borde);
     border-radius: var(--radio);
-    background-color: var(--crema-superficie);
-}
-
-.tabla-contenedor:focus-visible {
-    outline: 3px solid var(--rojo);
-    outline-offset: 2px;
 }
 
 .tabla {
     width: 100%;
-    min-width: 1100px;
     border-collapse: collapse;
-    font-size: var(--font-xsmall);
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums; /* las cifras quedan una debajo de la otra */
 }
 
 .tabla th,
 .tabla td {
-    padding: var(--spacing-8) var(--spacing-12);
-    border-bottom: 1px dashed var(--crema-borde);
+    padding: 10px 12px;
+    text-align: right;
     white-space: nowrap;
 }
 
+.tabla th:first-child {
+    text-align: left;
+}
+
 .tabla thead th {
-    background-color: var(--bordo);
     color: var(--crema-superficie);
+    background-color: var(--bordo);
+}
+
+.tabla tbody tr + tr > * {
+    border-top: 1px dashed var(--crema-borde);
+}
+
+.tabla tfoot > tr > * {
     font-weight: 700;
-    text-align: left;
-    white-space: normal;
-}
-
-.tabla .num {
-    text-align: right;
-}
-
-.tabla tbody th {
-    text-align: left;
-    font-weight: 600;
-}
-
-.tabla tfoot th,
-.tabla tfoot td {
     background-color: var(--mostaza-suave);
+}
+
+.col-neto {
     font-weight: 700;
-    border-bottom: none;
+}
+
+@media (max-width: 760px) {
+    .filtros__campo {
+        flex: 1 1 100%;
+    }
+
+    .datos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .dato {
+        padding: 10px;
+    }
+
+    .dato--neto {
+        grid-column: 1 / -1;
+    }
+
+    .dato:not(.dato--neto) .dato__valor {
+        font-size: 1.4rem;
+        white-space: nowrap;
+    }
+
+    /* Sin las entradas (ya están en el resumen), la tabla corta entra sin deslizar */
+    .tabla--corta {
+        font-size: 1.3rem;
+    }
+
+    .tabla--corta .col-entradas {
+        display: none;
+    }
+
+    .tabla--corta th,
+    .tabla--corta td {
+        padding: 10px 6px;
+    }
+
+    .tabla--corta thead th {
+        white-space: normal;
+    }
 }

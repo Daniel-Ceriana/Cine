@@ -40,3 +40,36 @@
     text-align: center;
     color: var(--tinta-suave);
 }
+
+/* Botones dentro de la barra bordó (7 días, Mes, flechas...) */
+.atajos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+}
+
+.atajo {
+    padding: 0 var(--spacing-12);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--crema-superficie);
+    background-color: transparent;
+    border: 2px solid var(--mostaza);
+    box-shadow: none;
+}
+
+.atajo:hover {
+    background-color: var(--bordo-claro);
+}
+
+.atajo--activo,
+.atajo--activo:hover {
+    color: var(--bordo);
+    background-color: var(--mostaza);
+}
+
+.atajo:focus-visible {
+    outline-color: var(--mostaza-suave);
+}

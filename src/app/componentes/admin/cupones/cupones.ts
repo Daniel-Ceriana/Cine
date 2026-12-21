@@ -50,9 +50,9 @@ export class Cupones implements OnInit, ConfirmarSalida {
     if (this.esPrimera()) return faltan;
 
     if (!m.nombre.trim()) faltan.push('Ingresá un nombre');
-    if (!esEdad(m.edad_min)) faltan.push('Edad desde: un número entero');
+    if (!esEdad(m.edad_min)) faltan.push(`Edad desde: un número entero entre 0 y ${EDAD_MAXIMA}`);
     if (m.edad_max !== null) {
-      if (!esEdad(m.edad_max)) faltan.push('Edad hasta: un número entero, o vacío si no tiene tope');
+      if (!esEdad(m.edad_max)) faltan.push(`Edad hasta: un número entero entre 0 y ${EDAD_MAXIMA}, o vacío si no tiene tope`);
       else if (m.edad_max < (m.edad_min ?? 0)) faltan.push('La edad "hasta" no puede ser menor que "desde"');
     }
     return faltan;
@@ -163,6 +163,8 @@ export class Cupones implements OnInit, ConfirmarSalida {
   }
 }
 
+const EDAD_MAXIMA = 120;
+
 function esEdad(n: number | null): boolean {
-  return Number.isInteger(n) && n! >= 0;
+  return Number.isInteger(n) && n! >= 0 && n! <= EDAD_MAXIMA;
 }

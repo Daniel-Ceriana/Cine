@@ -1,40 +1,22 @@
-<div class="pagina reportes">
+<div class="pagina listado">
   <h1 class="titulo-pagina">Reporte de facturación</h1>
 
-  <p class="reportes__intro">
-    Cada compra cuenta el día en que se pagó. Las canceladas (por el cliente o por el cine) se restan el día en que se
-    cancelaron. El crédito usado como medio de pago no es dinero nuevo, por eso se muestra aparte.
-  </p>
+  <p class="intro">Cada compra cuenta el día en que se pagó, y cada cancelación, el día en que se hizo.</p>
 
-  <!-- Período -->
-  <form class="periodo ticket" (submit)="verReporte($event)" novalidate>
-    <div class="periodo__campos">
-      <div class="campo">
-        <label id="reporte-desde-etiqueta">Desde</label>
-        <app-selector-fecha role="group" aria-labelledby="reporte-desde-etiqueta" [formField]="rangoForm.desde" [aniosAtras]="10" [aniosAdelante]="0" />
-      </div>
-      <div class="campo">
-        <label id="reporte-hasta-etiqueta">Hasta</label>
-        <app-selector-fecha role="group" aria-labelledby="reporte-hasta-etiqueta" [formField]="rangoForm.hasta" [aniosAtras]="10" [aniosAdelante]="0" />
-      </div>
+  <!-- El reporte se actualiza al cambiar una fecha -->
+  <form class="filtros" (submit)="$event.preventDefault()">
+    <div class="filtros__campo">
+      <label for="reporte-desde">Desde</label>
+      <input id="reporte-desde" type="date" [formField]="rangoForm.desde" (change)="cambioFecha()" />
     </div>
-
-    @if (intentoEnvio() && faltantes().length > 0) {
-      <div class="faltantes" role="alert">
-        <p class="faltantes__titulo">Falta completar:</p>
-        <ul class="faltantes__lista">
-          @for (m of faltantes(); track m) {
-            <li>{{ m }}</li>
-          }
-        </ul>
-      </div>
-    }
-
-    <div class="periodo__acciones">
-      <button type="submit" [disabled]="cargando()">{{ cargando() ? 'Buscando...' : 'Ver reporte' }}</button>
-      <button type="button" class="btn--secundario" (click)="ultimosDias(7)" [disabled]="cargando()">Últimos 7 días</button>
-      <button type="button" class="btn--secundario" (click)="ultimosDias(30)" [disabled]="cargando()">Últimos 30 días</button>
-      <button type="button" class="btn--secundario" (click)="esteMes()" [disabled]="cargando()">Este mes</button>
+    <div class="filtros__campo">
+      <label for="reporte-hasta">Hasta</label>
+      <input id="reporte-hasta" type="date" [formField]="rangoForm.hasta" (change)="cambioFecha()" />
+    </div>
+    <div class="atajos" role="group" aria-label="Períodos rápidos">
+      <button type="button" class="atajo" [class.atajo--activo]="atajo() === '7'" [attr.aria-pressed]="atajo() === '7'" (click)="ultimosDias(7)">7 días</button>
+      <button type="button" class="atajo" [class.atajo--activo]="atajo() === '30'" [attr.aria-pressed]="atajo() === '30'" (click)="ultimosDias(30)">30 días</button>
+      <button type="button" class="atajo" [class.atajo--activo]="atajo() === 'mes'" [attr.aria-pressed]="atajo() === 'mes'" (click)="esteMes()">Este mes</button>
     </div>
   </form>
 
@@ -42,64 +24,66 @@
     <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
   }
 
-  @if (periodo(); as p) {
-    <h2 class="reportes__periodo">
-      {{ p.desde === p.hasta ? fechaCompleta(p.desde) : fechaCompleta(p.desde) + ' al ' + fechaCompleta(p.hasta) }}
-    </h2>
-
-    <!-- Resumen del período -->
-    <section class="resumen">
-      <div class="dato ticket">
-        <span class="dato__valor texto-ticket">{{ totales().ventas_total | pesos }}</span>
-        <span class="dato__nombre">Ventas totales</span>
-      </div>
-      <div class="dato ticket">
-        <span class="dato__valor texto-ticket">{{ totales().cobrado_dinero | pesos }}</span>
-        <span class="dato__nombre">Cobrado en dinero</span>
-      </div>
-      <div class="dato ticket">
-        <span class="dato__valor texto-ticket">{{ totales().entradas }}</span>
-        <span class="dato__nombre">Entradas vendidas</span>
-      </div>
-      <div class="dato ticket">
-        <span class="dato__valor texto-ticket">{{ totales().cancelado | pesos }}</span>
-        <span class="dato__nombre">Cancelado</span>
-      </div>
-      <div class="dato ticket">
-        <span class="dato__valor texto-ticket">{{ totales().neto | pesos }}</span>
+  @if (errorFechas() && !cargando()) {
+    <p class="error aviso-error" role="alert">{{ errorFechas() }}</p>
+  } @else if (periodo()) {
+    <section class="datos" aria-label="Resumen del período" [attr.aria-busy]="cargando()">
+      <div class="dato dato--neto">
         <span class="dato__nombre">Neto</span>
+        <span class="dato__valor">{{ totales().neto | pesos }}</span>
+      </div>
+      <div class="dato">
+        <span class="dato__nombre">Ventas</span>
+        <span class="dato__valor">{{ totales().ventas_total | pesos }}</span>
+      </div>
+      <div class="dato">
+        <span class="dato__nombre">Cancelado</span>
+        <span class="dato__valor">{{ totales().cancelado | pesos }}</span>
+      </div>
+      <div class="dato">
+        <span class="dato__nombre">Entradas</span>
+        <span class="dato__valor">{{ totales().entradas }}</span>
       </div>
     </section>
 
-    <div class="exportar">
-      <button type="button" (click)="exportarPdf()" [disabled]="exportando() !== null || cargando()">
-        {{ exportando() === 'pdf' ? 'Generando PDF...' : 'Exportar a PDF' }}
-      </button>
-      <button type="button" class="btn--secundario" (click)="exportarExcel()" [disabled]="exportando() !== null || cargando()">
-        {{ exportando() === 'excel' ? 'Generando Excel...' : 'Exportar a Excel' }}
-      </button>
-    </div>
-
-    <!-- Tabla por día (en tablet se desliza hacia el costado) -->
-    @if (!cargando() && filas().length === 0) {
-      <p class="vacio">No hubo ventas ni cancelaciones en este período.</p>
+    @if (filas().length === 0) {
+      <p class="listado__mensaje">No hubo ventas ni cancelaciones en este período.</p>
     } @else {
+      <div class="acciones">
+        <button type="button" class="btn" (click)="exportarPdf()" [disabled]="exportando() !== null || cargando()">
+          {{ exportando() === 'pdf' ? 'Generando PDF...' : 'Exportar PDF' }}
+        </button>
+        <button type="button" class="btn btn--secundario" (click)="exportarExcel()" [disabled]="exportando() !== null || cargando()">
+          {{ exportando() === 'excel' ? 'Generando Excel...' : 'Exportar Excel' }}
+        </button>
+        <button type="button" class="ver-columnas" (click)="todasLasColumnas.set(!todasLasColumnas())">
+          {{ todasLasColumnas() ? 'Ver menos columnas' : 'Ver todas las columnas' }}
+        </button>
+      </div>
+
+      @if (todasLasColumnas()) {
+        <p class="intro">El crédito usado como medio de pago no es dinero nuevo: por eso va aparte de lo cobrado en dinero.</p>
+      }
+
+      <!-- Con todas las columnas, la tabla se desliza hacia el costado -->
       <div class="tabla-contenedor" tabindex="0" role="region" aria-label="Facturación por día">
-        <table class="tabla">
+        <table class="tabla" [class.tabla--corta]="!todasLasColumnas()">
           <thead>
             <tr>
               <th scope="col">Día</th>
-              @for (c of columnas; track c.clave) {
-                <th scope="col" class="num">{{ c.titulo }}</th>
+              @for (c of columnas(); track c.clave) {
+                <th scope="col" [class.col-entradas]="c.clave === 'entradas'">{{ c.corto }}</th>
               }
             </tr>
           </thead>
           <tbody>
             @for (f of filas(); track f.dia) {
               <tr>
-                <th scope="row">{{ fechaCompleta(f.dia) }}</th>
-                @for (c of columnas; track c.clave) {
-                  <td class="num texto-ticket">{{ valor(f, c.clave, c.tipo) }}</td>
+                <th scope="row">{{ dia(f.dia) }}</th>
+                @for (c of columnas(); track c.clave) {
+                  <td [class.col-entradas]="c.clave === 'entradas'" [class.col-neto]="c.clave === 'neto'">
+                    {{ c.tipo === 'pesos' ? (f[c.clave] | pesos) : f[c.clave] }}
+                  </td>
                 }
               </tr>
             }
@@ -107,8 +91,10 @@
           <tfoot>
             <tr>
               <th scope="row">Total</th>
-              @for (c of columnas; track c.clave) {
-                <td class="num texto-ticket">{{ valor(totales(), c.clave, c.tipo) }}</td>
+              @for (c of columnas(); track c.clave) {
+                <td [class.col-entradas]="c.clave === 'entradas'">
+                  {{ c.tipo === 'pesos' ? (totales()[c.clave] | pesos) : totales()[c.clave] }}
+                </td>
               }
             </tr>
           </tfoot>

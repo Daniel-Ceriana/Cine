@@ -1,183 +1,148 @@
-<div class="pagina log">
+<div class="pagina listado">
   <h1 class="titulo-pagina">Log de actividad</h1>
 
-  <p class="log__intro">
-    Qué hicieron el administrador y los empleados, y cuándo. Lo escribe la base de datos sola. Las acciones de los clientes
-    no se registran. Una serie de funciones creada de una vez aparece en un solo renglón.
-  </p>
+  <p class="intro">Lo que hicieron el administrador y los empleados. La base de datos lo registra sola.</p>
 
-  <!-- Filtros -->
-  <form class="filtros ticket" (submit)="buscar($event)" novalidate>
-    <div class="filtros__fila">
-      <div class="campo">
-        <label for="usuario">Usuario</label>
-        <select id="usuario" [formField]="filtrosForm.usuarioId">
-          <option value="">Todos</option>
-          @for (u of usuarios(); track u.usuario_id) {
-            <option [value]="u.usuario_id">{{ u.usuario_nombre }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="campo">
-        <label for="accion">Acción</label>
-        <select id="accion" [formField]="filtrosForm.accion">
-          <option value="">Todas</option>
-          @for (a of acciones; track a.valor) {
-            <option [value]="a.valor">{{ a.nombre }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="campo">
-        <label for="entidad">Sobre qué</label>
-        <select id="entidad" [formField]="filtrosForm.entidad">
-          <option value="">Todo</option>
-          @for (e of entidades; track e.valor) {
-            <option [value]="e.valor">{{ e.nombre }}</option>
-          }
-        </select>
-      </div>
+  <!-- La lista se actualiza al cambiar cualquier filtro -->
+  <form class="filtros" (submit)="$event.preventDefault()" (change)="cambioFiltro()">
+    <div class="filtros__campo">
+      <label for="log-usuario">Usuario</label>
+      <select id="log-usuario" [formField]="filtrosForm.usuarioId">
+        <option value="">Todos</option>
+        @for (u of usuarios(); track u.usuario_id) {
+          <option [value]="u.usuario_id">{{ u.usuario_nombre }}</option>
+        }
+      </select>
     </div>
-
-    <div class="filtros__fila">
-      <div class="campo">
-        <label id="log-desde-etiqueta">Desde</label>
-        <app-selector-fecha role="group" aria-labelledby="log-desde-etiqueta" [formField]="filtrosForm.desde" [aniosAtras]="10" [aniosAdelante]="0" />
-      </div>
-      <div class="campo">
-        <label id="log-hasta-etiqueta">Hasta</label>
-        <app-selector-fecha role="group" aria-labelledby="log-hasta-etiqueta" [formField]="filtrosForm.hasta" [aniosAtras]="10" [aniosAdelante]="0" />
-      </div>
+    <div class="filtros__campo">
+      <label for="log-accion">Acción</label>
+      <select id="log-accion" [formField]="filtrosForm.accion">
+        <option value="">Todas</option>
+        @for (a of acciones; track a.valor) {
+          <option [value]="a.valor">{{ a.nombre }}</option>
+        }
+      </select>
     </div>
-
-    @if (intentoEnvio() && faltantes().length > 0) {
-      <div class="faltantes" role="alert">
-        <p class="faltantes__titulo">Falta completar:</p>
-        <ul class="faltantes__lista">
-          @for (m of faltantes(); track m) {
-            <li>{{ m }}</li>
-          }
-        </ul>
-      </div>
-    }
-
-    <div class="filtros__acciones">
-      <button type="submit" [disabled]="cargando()">{{ cargando() ? 'Buscando...' : 'Buscar' }}</button>
-      <button type="button" class="btn--secundario" (click)="limpiar()" [disabled]="cargando()">Última semana</button>
+    <div class="filtros__campo">
+      <label for="log-entidad">Sobre qué</label>
+      <select id="log-entidad" [formField]="filtrosForm.entidad">
+        <option value="">Todo</option>
+        @for (e of entidades; track e.valor) {
+          <option [value]="e.valor">{{ e.nombre }}</option>
+        }
+      </select>
     </div>
+    <div class="filtros__campo">
+      <label for="log-desde">Desde</label>
+      <input id="log-desde" type="date" [formField]="filtrosForm.desde" />
+    </div>
+    <div class="filtros__campo">
+      <label for="log-hasta">Hasta</label>
+      <input id="log-hasta" type="date" [formField]="filtrosForm.hasta" />
+    </div>
+    <button type="button" class="atajo" (click)="limpiar()">Limpiar filtros</button>
   </form>
 
   @if (errorMsg()) {
     <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
   }
 
-  @if (!cargando() && registros().length === 0 && !errorMsg()) {
-    <p class="vacio">No hay actividad para estos filtros.</p>
-  }
+  @if (errorFechas()) {
+    <p class="error aviso-error" role="alert">{{ errorFechas() }}</p>
+  } @else if (cargando() && registros().length === 0) {
+    <p class="listado__mensaje">Cargando...</p>
+  } @else if (registros().length === 0 && !errorMsg()) {
+    <p class="listado__mensaje">No hay actividad para estos filtros.</p>
+  } @else {
+    <!-- Del día más nuevo al más viejo -->
+    @for (dia of dias(); track dia.fecha) {
+      <section class="dia" [attr.aria-busy]="cargando()">
+        <h2 class="dia__titulo">{{ dia.fecha | diaAr }}</h2>
+        <ul class="lista">
+          @for (r of dia.registros; track r.id) {
+            @let texto = textoDescripcion(r);
+            <li class="mov">
+              <span class="mov__hora texto-ticket">{{ r.created_at | horaAr }}</span>
+              <p class="mov__texto"><strong [class.mov__baja]="esBaja(r)">{{ texto.accion }}</strong> {{ texto.resto }}</p>
+              <p class="mov__quien">{{ r.usuario_nombre }}<span class="mov__rol"> · {{ r.usuario_rol | rolUsuario }}</span></p>
 
-  <!-- Lista: del renglón más nuevo al más viejo -->
-  <ul class="lista">
-    @for (r of registros(); track r.id) {
-      <li class="renglon ticket">
-        <div class="renglon__cabecera">
-          <div class="renglon__cuando texto-ticket">
-            <span>{{ r.created_at | diaAr }}</span>
-            <span>{{ r.created_at | horaAr }} hs</span>
-          </div>
+              @if (tieneDetalle(r.detalle)) {
+                <button type="button" class="mov__ver" [attr.aria-expanded]="estaAbierto(r.id)" (click)="alternar(r.id)">
+                  {{ estaAbierto(r.id) ? 'Ocultar' : 'Ver detalle' }}
+                </button>
+              }
 
-          <div class="renglon__texto">
-            <p class="renglon__descripcion">{{ r.descripcion }}</p>
-            <p class="renglon__usuario">
-              {{ r.usuario_nombre }} · {{ r.usuario_rol | rolUsuario }}
-            </p>
-            <div class="renglon__chips">
-              <span class="chip" [class.chip--rojo]="r.accion === 'eliminar' || r.accion === 'cancelar' || r.accion === 'desactivar'">
-                {{ r.accion | accionLog }}
-              </span>
-              <span class="chip">{{ r.entidad | entidadLog }}</span>
-            </div>
-          </div>
+              @if (estaAbierto(r.id) && r.detalle; as d) {
+                <div class="detalle">
+                  <!-- Modificaciones: qué cambió, con el antes y el después -->
+                  @if (d.cambios) {
+                    <table class="detalle__tabla">
+                      <thead>
+                        <tr><th scope="col">Campo</th><th scope="col">Antes</th><th scope="col">Después</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (f of filasCambios(d.cambios); track f.campo) {
+                          <tr>
+                            <th scope="row">{{ f.campo }}</th>
+                            <td>{{ f.antes }}</td>
+                            <td>{{ f.despues }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
 
-          @if (tieneDetalle(r.detalle)) {
-            <button
-              type="button"
-              class="btn--secundario renglon__ver"
-              [attr.aria-expanded]="estaAbierto(r.id)"
-              (click)="alternar(r.id)">
-              {{ estaAbierto(r.id) ? 'Ocultar detalle' : 'Ver detalle' }}
-            </button>
+                  <!-- Altas, bajas y validaciones: los datos -->
+                  @if (d.datos) {
+                    <table class="detalle__tabla">
+                      <thead>
+                        <tr><th scope="col">Campo</th><th scope="col">Valor</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (f of filasDatos(d.datos); track f.campo) {
+                          <tr>
+                            <th scope="row">{{ f.campo }}</th>
+                            <td>{{ f.valor }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+
+                  <!-- Funciones que se hicieron juntas -->
+                  @if (d.funciones) {
+                    <ul class="detalle__lista">
+                      @for (f of filasFunciones(d.funciones); track $index) {
+                        <li>
+                          <strong class="texto-ticket">{{ f.cuando }}</strong>
+                          @for (linea of f.lineas; track linea) {
+                            <span> · {{ linea }}</span>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  }
+
+                  <!-- Productos de un combo -->
+                  @if (d.productos) {
+                    <ul class="detalle__lista">
+                      @for (p of d.productos; track $index) {
+                        <li>{{ textoProducto(p) }}</li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </li>
           }
-        </div>
-
-        @if (estaAbierto(r.id) && r.detalle; as d) {
-          <div class="detalle">
-            <!-- Modificaciones: qué cambió, con el antes y el después -->
-            @if (d.cambios) {
-              <table class="detalle__tabla">
-                <thead>
-                  <tr><th scope="col">Campo</th><th scope="col">Antes</th><th scope="col">Después</th></tr>
-                </thead>
-                <tbody>
-                  @for (f of filasCambios(d.cambios); track f.campo) {
-                    <tr>
-                      <th scope="row">{{ f.campo }}</th>
-                      <td>{{ f.antes }}</td>
-                      <td>{{ f.despues }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            }
-
-            <!-- Altas, bajas y validaciones: los datos -->
-            @if (d.datos) {
-              <table class="detalle__tabla">
-                <thead>
-                  <tr><th scope="col">Campo</th><th scope="col">Valor</th></tr>
-                </thead>
-                <tbody>
-                  @for (f of filasDatos(d.datos); track f.campo) {
-                    <tr>
-                      <th scope="row">{{ f.campo }}</th>
-                      <td>{{ f.valor }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            }
-
-            <!-- Funciones que se hicieron juntas -->
-            @if (d.funciones) {
-              <ul class="detalle__lista">
-                @for (f of filasFunciones(d.funciones); track $index) {
-                  <li>
-                    <strong class="texto-ticket">{{ f.cuando }}</strong>
-                    @for (linea of f.lineas; track linea) {
-                      <span> · {{ linea }}</span>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-
-            <!-- Productos de un combo -->
-            @if (d.productos) {
-              <ul class="detalle__lista">
-                @for (p of d.productos; track $index) {
-                  <li>{{ textoProducto(p) }}</li>
-                }
-              </ul>
-            }
-          </div>
-        }
-      </li>
+        </ul>
+      </section>
     }
-  </ul>
 
-  @if (hayMas()) {
-    <button type="button" class="btn--secundario mas" (click)="cargarMas()" [disabled]="cargandoMas()">
-      {{ cargandoMas() ? 'Cargando...' : 'Cargar más' }}
-    </button>
+    @if (hayMas()) {
+      <button type="button" class="btn btn--secundario mas" (click)="cargarMas()" [disabled]="cargandoMas()">
+        {{ cargandoMas() ? 'Cargando...' : 'Cargar más' }}
+      </button>
+    }
   }
 </div>

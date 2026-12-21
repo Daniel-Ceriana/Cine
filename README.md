@@ -11,7 +11,7 @@ PWA hecha con **Angular 22** y **Supabase** (autenticación, PostgreSQL con RLS,
 ```bash
 npm install
 # Crear un proyecto de Supabase, poner la URL y la clave pública en src/environments/environment.ts
-# y ejecutar en orden los scripts de supabase/ (000 a 020) en el SQL Editor.
+# y ejecutar en orden los scripts de supabase/ (000 a 021) en el SQL Editor.
 ng serve        # http://localhost:4200
 ```
 

@@ -2,23 +2,24 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { LogService } from '../../../services/log-service';
 import { FiltrosLog, LogModel, UsuarioLog } from '../../../modelos/log-model';
-import { SelectorFecha } from '../../compartido/selector-fecha/selector-fecha';
-import { AccionLogPipe, EntidadLogPipe, ETIQUETA_ACCION, ETIQUETA_ENTIDAD } from '../../../pipes/log/log.pipes';
+import { ETIQUETA_ACCION, ETIQUETA_ENTIDAD } from '../../../pipes/log/log.pipes';
 import { RolUsuarioPipe } from '../../../pipes/usuario/rol-usuario.pipe';
 import { DiaArPipe, HoraArPipe } from '../../../pipes/comunes/fechas-ar.pipes';
-import { hoyAr, sumarDias } from '../../../utilidades/fechas-ar';
-import { filasCambios, filasDatos, filasFunciones, textoProducto, tieneDetalle } from '../../../utilidades/log-detalle';
+import { hoyAr, partesAr, sumarDias } from '../../../utilidades/fechas-ar';
+import { filasCambios, filasDatos, filasFunciones, textoDescripcion, textoProducto, tieneDetalle } from '../../../utilidades/log-detalle';
 
 // Cuántos renglones se piden por vez
 const POR_PAGINA = 50;
 // Por defecto se ve la última semana
 const DIAS_INICIALES = 7;
+// Las acciones que sacan algo: van en rojo
+const ACCIONES_BAJA = ['eliminar', 'cancelar', 'desactivar'];
 
 // Log de actividad del admin y los empleados. Lo escriben triggers de la base: acá solo se filtra y se lee.
 @Component({
-  imports: [FormField, SelectorFecha, AccionLogPipe, EntidadLogPipe, RolUsuarioPipe, DiaArPipe, HoraArPipe],
+  imports: [FormField, RolUsuarioPipe, DiaArPipe, HoraArPipe],
   selector: 'app-log',
-  styleUrl: './log.css',
+  styleUrls: ['../estilosAdmin/filtros-admin.css', './log.css'],
   templateUrl: './log.html',
 })
 export class Log implements OnInit {
@@ -33,30 +34,40 @@ export class Log implements OnInit {
 
   usuarios = signal<UsuarioLog[]>([]);
   registros = signal<LogModel[]>([]);
+  // Los registros separados por día (hora argentina); ya vienen del más nuevo al más viejo
+  dias = computed(() => {
+    const dias: { fecha: string; registros: LogModel[] }[] = [];
+    for (const r of this.registros()) {
+      const { fecha } = partesAr(r.created_at);
+      const ultimo = dias[dias.length - 1];
+      if (ultimo?.fecha === fecha) ultimo.registros.push(r);
+      else dias.push({ fecha, registros: [r] });
+    }
+    return dias;
+  });
   abiertos = signal<Set<string>>(new Set());
   hayMas = signal(false);
   cargando = signal(false);
   cargandoMas = signal(false);
-  intentoEnvio = signal(false);
   errorMsg = signal('');
 
   // Los filtros con los que se hizo la búsqueda que se está mostrando ("Cargar más" sigue con esos, no con lo que se esté editando)
   private aplicados: FiltrosLog = this.filtrosIniciales();
   private busqueda = 0; // si se busca de nuevo mientras se carga, solo vale la última
 
-  faltantes = computed<string[]>(() => {
+  // Por qué no se puede buscar con las fechas elegidas ('' = se puede)
+  errorFechas = computed(() => {
     const { desde, hasta } = this.model();
-    const faltan: string[] = [];
-    if (!desde) faltan.push('Elegí desde qué fecha querés ver la actividad');
-    if (!hasta) faltan.push('Elegí hasta qué fecha querés ver la actividad');
-    if (desde && hasta && desde > hasta) faltan.push('La fecha "desde" no puede ser posterior a la fecha "hasta"');
-    return faltan;
+    if (!desde || !hasta) return 'Elegí las dos fechas para ver la actividad.';
+    if (desde > hasta) return 'La fecha "desde" no puede ser posterior a la fecha "hasta".';
+    return '';
   });
 
   // Las funciones de formato viven en utilidades/log-detalle.ts; acá solo se exponen a la plantilla
   readonly filasCambios = filasCambios;
   readonly filasDatos = filasDatos;
   readonly filasFunciones = filasFunciones;
+  readonly textoDescripcion = textoDescripcion;
   readonly textoProducto = textoProducto;
   readonly tieneDetalle = tieneDetalle;
 
@@ -70,16 +81,14 @@ export class Log implements OnInit {
     await this.buscarConFiltros();
   }
 
-  async buscar(event: Event) {
-    event.preventDefault();
-    this.intentoEnvio.set(true);
-    if (this.faltantes().length > 0) return;
+  // Se busca de nuevo cada vez que cambia un filtro
+  async cambioFiltro() {
+    if (this.errorFechas() || this.model().desde < '2000-01-01') return; // mientras se escribe el año pasa por valores como 0002
     await this.buscarConFiltros();
   }
 
   async limpiar() {
     this.model.set(this.filtrosIniciales());
-    this.intentoEnvio.set(false);
     await this.buscarConFiltros();
   }
 
@@ -114,6 +123,10 @@ export class Log implements OnInit {
     } finally {
       this.cargandoMas.set(false);
     }
+  }
+
+  esBaja(r: LogModel): boolean {
+    return ACCIONES_BAJA.includes(r.accion);
   }
 
   estaAbierto(id: string): boolean {

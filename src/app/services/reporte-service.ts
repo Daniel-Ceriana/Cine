@@ -2,8 +2,9 @@ import { Service, inject } from '@angular/core';
 import { SupabaseService } from './supabase-service';
 import { FilaReporte } from '../modelos/reporte-model';
 import { FilaRanking, TipoRanking } from '../modelos/ranking-model';
+import { FilaOcupacion } from '../modelos/ocupacion-model';
 
-// Consultas del admin sobre las ventas: el reporte de facturación y los rankings de los gráficos.
+// Consultas del admin sobre las ventas: el reporte de facturación y los datos de los gráficos.
 // Todas son funciones SQL que solo puede usar el admin.
 @Service()
 export class ReporteService {
@@ -49,5 +50,12 @@ export class ReporteService {
       nombre: f.nombre,
       cantidad: Number(f.cantidad),
     }));
+  }
+
+  // Cuánto se llenaron las funciones que ya empezaron, por día de la semana y hora (función SQL ocupacion_horarios)
+  async getOcupacion(desde: string, hasta: string): Promise<FilaOcupacion[]> {
+    const { data, error } = await this.supabase.client.rpc('ocupacion_horarios', { p_desde: desde, p_hasta: hasta });
+    if (error) throw error;
+    return data as FilaOcupacion[];
   }
 }

@@ -1,4 +1,4 @@
-import { CambioLog, DetalleLog, ItemFuncionLog, ItemProductoLog } from '../modelos/log-model';
+import { CambioLog, DetalleLog, ItemFuncionLog, ItemProductoLog, LogModel } from '../modelos/log-model';
 import { ETIQUETA_ROL } from '../pipes/usuario/rol-usuario.pipe';
 import { etiquetaCorta, partesAr } from './fechas-ar';
 
@@ -71,8 +71,24 @@ export function valorLegible(campo: string, valor: unknown): string {
   }
   if (campo === 'idioma') return valor === 'subtitulada' ? 'Subtitulada' : 'Castellano';
   if (campo === 'rol') return ETIQUETA_ROL[valor as keyof typeof ETIQUETA_ROL] ?? String(valor);
+  if (valor === 'rango_edad') return 'Por edad'; // tipo de cupón
   if (typeof valor === 'object') return JSON.stringify(valor);
-  return String(valor);
+  return sinGuiones(String(valor));
+}
+
+// Los nombres internos se leen como texto: 'primera_compra' -> 'Primera compra'. Lo demás queda igual.
+export function sinGuiones(texto: string): string {
+  if (!/^[a-z]+(_[a-z]+)+$/.test(texto)) return texto;
+  return texto.charAt(0).toUpperCase() + texto.slice(1).replaceAll('_', ' ');
+}
+
+// 'Eliminó el cupón "Verano"' -> la acción (primera palabra) y el resto, para destacar la acción en la lista
+export function textoDescripcion(r: LogModel): { accion: string; resto: string } {
+  const [accion, ...palabras] = r.descripcion.split(' ');
+  let resto = palabras.join(' ');
+  // La configuración se guarda con su clave interna: "recargo_vip" -> "Recargo vip"
+  if (r.entidad === 'configuracion') resto = resto.replace(/"([^"]+)"/, (_, clave) => `"${sinGuiones(clave)}"`);
+  return { accion, resto };
 }
 
 export interface FilaCambio {

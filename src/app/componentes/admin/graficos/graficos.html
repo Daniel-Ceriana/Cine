@@ -1,50 +1,72 @@
-<div class="pagina graficos">
+<div class="pagina listado">
   <h1 class="titulo-pagina">Gráficos</h1>
 
-  <p class="graficos__intro">
-    Los 5 más vendidos de la semana o del mes. El período se mide por el día de la función y las compras canceladas no
-    cuentan. Los productos que vienen dentro de un combo no se suman a los productos sueltos: los combos tienen su propio
-    gráfico.
-  </p>
-
-  <!-- Período -->
-  <div class="periodo ticket">
-    <div class="vista" role="group" aria-label="Ver por">
-      <button type="button" class="chip vista__boton" [class.vista__boton--activo]="vista() === 'semana'" [attr.aria-pressed]="vista() === 'semana'" (click)="elegirVista('semana')">Semana</button>
-      <button type="button" class="chip vista__boton" [class.vista__boton--activo]="vista() === 'mes'" [attr.aria-pressed]="vista() === 'mes'" (click)="elegirVista('mes')">Mes</button>
+  <div class="filtros">
+    <div class="atajos" role="group" aria-label="Ver por">
+      <button type="button" class="atajo" [class.atajo--activo]="vista() === 'semana'" [attr.aria-pressed]="vista() === 'semana'" (click)="elegirVista('semana')">Semana</button>
+      <button type="button" class="atajo" [class.atajo--activo]="vista() === 'mes'" [attr.aria-pressed]="vista() === 'mes'" (click)="elegirVista('mes')">Mes</button>
+      <button type="button" class="atajo" (click)="hoy()" [disabled]="esActual()">Hoy</button>
     </div>
 
     <div class="navegar">
-      <button type="button" class="btn--secundario" (click)="mover(-1)" [attr.aria-label]="vista() === 'semana' ? 'Semana anterior' : 'Mes anterior'">&larr;</button>
-      <p class="navegar__etiqueta texto-ticket" aria-live="polite">{{ periodo().etiqueta }}</p>
-      <button type="button" class="btn--secundario" (click)="mover(1)" [attr.aria-label]="vista() === 'semana' ? 'Semana siguiente' : 'Mes siguiente'">&rarr;</button>
-      <button type="button" class="btn--secundario" (click)="hoy()" [disabled]="esActual()">Hoy</button>
+      <button type="button" class="atajo" (click)="mover(-1)" [attr.aria-label]="vista() === 'semana' ? 'Semana anterior' : 'Mes anterior'">&larr;</button>
+      <p class="navegar__etiqueta" aria-live="polite">{{ periodo().etiqueta }}</p>
+      <button type="button" class="atajo" (click)="mover(1)" [attr.aria-label]="vista() === 'semana' ? 'Semana siguiente' : 'Mes siguiente'">&rarr;</button>
     </div>
   </div>
 
   @if (errorMsg()) {
     <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
-  }
+  } @else {
+    <div class="grilla">
+      @let v = ventas();
+      <app-grafico
+        class="grilla__ancho"
+        titulo="Ventas por día"
+        ayuda="Por el día en que se pagó, sin restar las cancelaciones."
+        [armar]="v.armar"
+        [columnas]="v.columnas"
+        [filas]="v.filas"
+        [cargando]="cargando()" />
 
-  <section class="graficos__grilla">
-    <app-grafico-barras
-      class="graficos__ancho"
-      titulo="Películas más vistas"
-      unidad="entradas"
-      color="bordo"
-      [filas]="peliculas()"
-      [cargando]="cargando()" />
-    <app-grafico-barras
-      titulo="Productos más vendidos"
-      unidad="unidades"
-      color="rojo"
-      [filas]="productos()"
-      [cargando]="cargando()" />
-    <app-grafico-barras
-      titulo="Combos más vendidos"
-      unidad="unidades"
-      color="mostaza"
-      [filas]="combos()"
-      [cargando]="cargando()" />
-  </section>
+      @let c = candy();
+      <app-grafico
+        [titulo]="vista() === 'mes' ? 'Entradas y candy por semana' : 'Entradas y candy por día'"
+        ayuda="Por el día en que se pagó, sin restar las cancelaciones."
+        [armar]="c.armar"
+        [columnas]="c.columnas"
+        [filas]="c.filas"
+        [alto]="250"
+        [cargando]="cargando()" />
+
+      @for (r of rankings(); track r.titulo) {
+        <app-grafico
+          [titulo]="r.titulo"
+          [ayuda]="r.ayuda"
+          [armar]="r.armar"
+          [columnas]="r.columnas"
+          [filas]="r.filas"
+          [alto]="250"
+          [cargando]="cargando()" />
+      }
+
+      @let h = horarios();
+      <app-grafico
+        class="grilla__ancho"
+        titulo="Ocupación por día y horario"
+        [ayuda]="h.ayuda"
+        [armar]="h.armar"
+        [columnas]="h.columnas"
+        [filas]="h.filas"
+        [alto]="h.alto"
+        [error]="errorOcupacion()"
+        vacio="Todavía no hubo funciones con entradas vendidas en este período."
+        [cargando]="cargando()" />
+    </div>
+
+    <p class="nota">
+      Los rankings y la ocupación se miden por el día de la función, sin las compras canceladas. La ocupación cuenta solo
+      las funciones que ya empezaron.
+    </p>
+  }
 </div>
