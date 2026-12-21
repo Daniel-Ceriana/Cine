@@ -16,7 +16,7 @@ interface PeliculaConFunciones {
 @Component({
   imports: [MenuCrearVer, FormField, RouterLink, FiltrarPipe],
   selector: 'app-funciones',
-  styleUrl: './funciones.css',
+  styleUrl: '../estilosAdmin/grilla-peliculas.css',
   templateUrl: './funciones.html',
 })
 export class Funciones implements OnInit {

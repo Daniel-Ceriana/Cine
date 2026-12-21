@@ -18,11 +18,12 @@ export interface PeliculaModelForm {
   nombre: string;
   sinopsis: string;
   imagen_url: string;
-  duracion_minutos: number;
+  duracion_minutos: number | null; // null = todavía sin cargar
   restriccion_edad: string;
   fecha_estreno: string;
-  precio_preventa: number;
-  dias_preventa: number;
+  con_preventa: boolean; // solo del formulario: si está destildada se guardan 0 días y $ 0
+  precio_preventa: number | null;
+  dias_preventa: number | null;
   activa: boolean;
   destacada: boolean;
 }

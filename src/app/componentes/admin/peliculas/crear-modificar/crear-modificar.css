@@ -1,14 +1,85 @@
-.generos__lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-8) var(--spacing-16);
+/* Lo común (bloques, campos, opciones, resumen) está en estilosAdmin/form-admin.css */
+
+.linea .campo--corto {
+    flex: 0 1 200px;
 }
 
-.generos__opcion {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-8);
-  font-size: var(--font-xsmall);
-  font-weight: 500;
-  cursor: pointer;
+.contador {
+    text-align: right;
+}
+
+.imagen {
+    position: relative; /* el input oculto (solo-lectores) queda contenido acá */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.imagen__nombre {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* el foco está en el input oculto: se marca en la etiqueta, que es lo que se ve */
+.imagen input:focus-visible + label {
+    outline: 3px solid var(--rojo-oscuro);
+    outline-offset: 2px;
+}
+
+/* El selector de fecha mide en em: con 1rem acá, sus listas quedan del mismo tamaño que los otros campos */
+.fecha app-selector-fecha {
+    max-width: 480px;
+    font-size: 1rem;
+}
+
+.preventa {
+    flex-direction: column;
+}
+
+.preventa p {
+    font-size: 1.5rem;
+}
+
+.preventa__casilla,
+.casilla {
+    display: flex;
+    gap: var(--spacing-12);
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.casilla input {
+    flex-shrink: 0;
+}
+
+.casilla strong {
+    display: block;
+}
+
+/* ---- Vista previa ---- */
+.previa {
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 4px solid var(--bordo);
+    outline: 2px solid var(--mostaza);
+    outline-offset: -8px;
+    border-radius: 4px;
+}
+
+.previa--vacia {
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    color: var(--mostaza);
+    background-color: var(--bordo);
+}
+
+.previa__nombre {
+    font-size: 1.8rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }

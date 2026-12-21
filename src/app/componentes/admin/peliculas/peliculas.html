@@ -4,4 +4,78 @@
     ruta="/admin/peliculas"
     etiquetaCrear="Crear película"
     etiquetaVer="Ver películas"></app-menu-crear-ver>
-<app-listado-peliculas [esAdmin]="true"></app-listado-peliculas>
+
+<div class="pagina listado">
+  @let filtradas = peliculas()
+      | filtrar: filtrosForm.nombre().value() : ['nombre']
+      | filtrar: filtrosForm.genero().value() : ['generos.nombre'] : true
+      | filtrar: filtrosForm.estado().value() : ['estado'] : true;
+
+  <form class="filtros" (submit)="$event.preventDefault()">
+    <div class="filtros__campo filtros__campo--buscar">
+      <label for="peliculas-buscar">Buscar</label>
+      <input id="peliculas-buscar" type="text" [formField]="filtrosForm.nombre" placeholder="Nombre de la película" />
+    </div>
+
+    <div class="filtros__campo">
+      <label for="peliculas-estado">Estado</label>
+      <select id="peliculas-estado" [formField]="filtrosForm.estado">
+        <option value="">Todos</option>
+        @for (e of estados; track e) {
+          <option [value]="e">{{ e }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filtros__campo">
+      <label for="peliculas-genero">Género</label>
+      <select id="peliculas-genero" [formField]="filtrosForm.genero">
+        <option value="">Todos</option>
+        @for (g of generos(); track g.id) {
+          <option [value]="g.nombre">{{ g.nombre }}</option>
+        }
+      </select>
+    </div>
+  </form>
+
+  @if (cargando()) {
+    <p class="listado__mensaje">Cargando películas...</p>
+  } @else if (errorMsg()) {
+    <p class="error" role="alert">{{ errorMsg() }}</p>
+  } @else if (peliculas().length === 0) {
+    <p class="listado__mensaje">Todavía no hay películas.</p>
+  } @else if (filtradas.length === 0) {
+    <p class="listado__mensaje">Ninguna película coincide con la búsqueda.</p>
+  }
+
+  <section class="peliculas">
+    @for (p of filtradas; track p.id) {
+      <article class="pelicula">
+        <img class="pelicula__imagen" [class.pelicula__imagen--inactiva]="!p.activa" [src]="p.imagen_url" [alt]="p.nombre" />
+        <h2 class="pelicula__nombre" [title]="p.nombre">{{ p.nombre }}</h2>
+
+        <div class="pelicula__estado">
+          <span
+            class="chip"
+            [class.chip--preventa]="p.estado === 'En cartel'"
+            [class.chip--apagado]="p.estado === 'Inactiva' || p.estado === 'Sin funciones'">
+            {{ p.estado }}
+          </span>
+          @if (p.destacada) {
+            <span class="chip">★ Destacada</span>
+          }
+        </div>
+
+        <p class="pelicula__datos">{{ p.duracion_minutos | duracion }}<br />Estreno: {{ p.fecha_estreno | fechaNumerica }}</p>
+
+        <a
+          class="btn pelicula__boton"
+          routerLink="/admin/peliculas/crear"
+          [queryParams]="{ id: p.id }"
+          [attr.aria-label]="'Modificar ' + p.nombre">
+          Modificar
+        </a>
+      </article>
+    }
+  </section>
+</div>

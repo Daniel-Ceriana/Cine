@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, input, computed } from '@angular/core';
+import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { ItemPelicula } from '../item-pelicula/item-pelicula';
 import { PeliculaService } from '../../../services/peliculas-service';
 import { FuncionService } from '../../../services/funcion-service';
@@ -21,8 +21,6 @@ import { esProxima } from '../../../utilidades/proximamente';
   styleUrl: './listado-peliculas.css',
 })
 export class ListadoPeliculas implements OnInit {
-  esAdmin = input<boolean>(false);
-
   private peliculasService = inject(PeliculaService);
   private funcionService = inject(FuncionService);
   private reseniaService = inject(ReseniaService);
@@ -73,16 +71,14 @@ hayFiltrosActivos = computed(() => {
   this.cargando.set(true);
   try {
     const [peliculas, generos, enPreventa, puntuaciones, oferta] = await Promise.all([
-      this.peliculasService.getAll(!this.esAdmin()), // no admin -> solo activas
+      this.peliculasService.getAll(true), // solo activas
       this.peliculasService.getGeneros(),
       this.funcionService.getPeliculasEnPreventa(),
       this.reseniaService.getPuntuaciones().catch(() => new Map<string, PuntuacionPelicula>()), // sin puntuación no se corta el listado
       this.funcionService.getOfertaPorPelicula().catch(() => new Map<string, { idiomas: IdiomaFuncion[]; formatos: string[] }>()),
     ]);
-    // console.log(peliculas);
     // Las películas "próximas" (estreno futuro y venta cerrada) se ven en la sección Próximamente, no acá.
-    // El admin las ve todas.
-    this.peliculas.set(this.esAdmin() ? peliculas : peliculas.filter((p) => !esProxima(p, enPreventa)));
+    this.peliculas.set(peliculas.filter((p) => !esProxima(p, enPreventa)));
     this.oferta.set(oferta);
     this.generos.set(generos);
     this.enPreventa.set(enPreventa);

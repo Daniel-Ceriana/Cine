@@ -1,27 +1,25 @@
-// crear-modificar.ts
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import {
-  form,
-  FormField,
-  required,
-  minLength,
-  maxLength,
-  validate,
-  submit,
-} from '@angular/forms/signals';
-import { SupabaseService } from '../../../../services/supabase-service';
-import { PeliculaModel, PeliculaModelForm, Genero } from '../../../../modelos/pelicula-model';
-import{PeliculaService} from '../../../../services/peliculas-service'
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { form, FormField } from '@angular/forms/signals';
+import { PeliculaModelForm, Genero } from '../../../../modelos/pelicula-model';
+import { PeliculaService } from '../../../../services/peliculas-service';
 import { textoResumenCancelacion } from '../../../../utilidades/resumen-cancelacion';
+import { hoyAr, sumarDias } from '../../../../utilidades/fechas-ar';
 import { ConfirmarSalida, confirmarDescartar } from '../../../../guards/salida-guard';
 import { SelectorFecha } from '../../../compartido/selector-fecha/selector-fecha';
+import { DuracionPipe } from '../../../../pipes/comunes/duracion.pipe';
+import { FechaNumericaPipe } from '../../../../pipes/comunes/fecha-numerica.pipe';
+import { PesosPipe } from '../../../../pipes/comunes/pesos.pipe';
+import { RestriccionEdadPipe } from '../../../../pipes/pelicula/restriccion-edad.pipe';
 
+const MAX_SINOPSIS = 1000;
 
+// Crear o modificar una película. A la izquierda se cargan los datos; a la derecha, la vista previa muestra
+// cómo va a quedar la tarjeta y qué falta para guardar.
 @Component({
-  imports: [FormField, SelectorFecha],
+  imports: [FormField, RouterLink, SelectorFecha, DuracionPipe, FechaNumericaPipe, PesosPipe, RestriccionEdadPipe],
   selector: 'app-crear-modificar',
-  styleUrls: ['../../../compartido/stylesCompartidos/forms.css', './crear-modificar.css'],
+  styleUrls: ['../../estilosAdmin/form-admin.css', './crear-modificar.css'],
   templateUrl: './crear-modificar.html',
 })
 export class CrearModificar implements OnInit, ConfirmarSalida {
@@ -29,100 +27,97 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
   private route = inject(ActivatedRoute);
   private peliculasService = inject(PeliculaService);
 
+  readonly edades = ['0', '13', '18'];
+  readonly maxSinopsis = MAX_SINOPSIS;
+
   errorMsg = signal('');
   cargando = signal(false);
+  guardando = signal(false);
+  intentoEnvio = signal(false);
 
   peliculaId = signal<string | null>(null);
-  private estrenoOriginal = '';
   esEdicion = computed(() => this.peliculaId() !== null);
+  private estrenoOriginal = '';
 
-  archivoSeleccionado = signal<File | null>(null);
-  previewUrl = signal<string | null>(null);
+  private archivo = signal<File | null>(null);
+  nombreArchivo = computed(() => this.archivo()?.name ?? '');
+  previewUrl = signal('');
 
   generos = signal<Genero[]>([]);
-  generosSeleccionados = signal<number[]>([]);
+  generosElegidos = signal<number[]>([]);
+  nombresGeneros = computed(() => this.generos().filter((g) => this.generosElegidos().includes(g.id)).map((g) => g.nombre));
 
   private model = signal<PeliculaModelForm>({
     nombre: '',
     sinopsis: '',
     imagen_url: '',
-    duracion_minutos: 0,
+    duracion_minutos: null,
     restriccion_edad: '0',
     fecha_estreno: '',
-    precio_preventa: 0,
-    dias_preventa: 0,
+    con_preventa: false,
+    precio_preventa: null,
+    dias_preventa: null,
     activa: true,
     destacada: false,
-
   });
-  toggleGenero(id: number, event: Event) {
-  const checked = (event.target as HTMLInputElement).checked;
-  this.generosSeleccionados.update((ids) =>
-    checked ? [...ids, id] : ids.filter((g) => g !== id),
+  peliculaForm = form(this.model);
+
+  yaEstrenada = computed(() => !!this.model().fecha_estreno && this.model().fecha_estreno <= hoyAr());
+
+  // Desde qué día se vendería con la preventa cargada; vacío mientras falten datos
+  inicioPreventa = computed(() => {
+    const { fecha_estreno, dias_preventa } = this.model();
+    return fecha_estreno && esEnteroPositivo(dias_preventa) ? sumarDias(fecha_estreno, -dias_preventa!) : '';
+  });
+
+  // Todo lo que impide guardar, en lenguaje claro
+  faltantes = computed<string[]>(() => {
+    const m = this.model();
+    const nombre = m.nombre.trim().length;
+    const sinopsis = m.sinopsis.trim().length;
+    const faltan: string[] = [];
+
+    if (nombre < 2 || nombre > 100) faltan.push('Nombre: entre 2 y 100 caracteres');
+    if (sinopsis < 10) faltan.push('Sinopsis: al menos 10 caracteres');
+    if (sinopsis > MAX_SINOPSIS) faltan.push(`Sinopsis: como máximo ${MAX_SINOPSIS} caracteres`);
+    if (!esEnteroPositivo(m.duracion_minutos)) faltan.push('Duración: minutos enteros, mayor a 0');
+    if (!this.previewUrl()) faltan.push('Elegí la imagen del póster');
+    if (!m.fecha_estreno) faltan.push('Elegí la fecha de estreno');
+    if (m.con_preventa) {
+      if (!esEnteroPositivo(m.dias_preventa)) faltan.push('Preventa: cuántos días antes (número entero)');
+      if (!((m.precio_preventa ?? 0) > 0)) faltan.push('Preventa: un precio mayor a 0');
+    }
+    return faltan;
+  });
+
+  // Cambios sin guardar: se compara todo con una "foto" de cuando se abrió la pantalla (también géneros e imagen)
+  private estado = computed(() =>
+    JSON.stringify([this.model(), [...this.generosElegidos()].sort((a, b) => a - b), this.previewUrl()]),
   );
-}
+  private estadoInicial = signal('');
 
-  peliculaForm = form(this.model, (p) => {
-    required(p.nombre, { message: 'El nombre es obligatorio' });
-    minLength(p.nombre, 2, { message: 'Mínimo 2 caracteres' });
-    maxLength(p.nombre, 100, { message: 'Máximo 100 caracteres' });
+  async ngOnInit() {
+    this.estadoInicial.set(this.estado());
+    this.cargando.set(true);
+    try {
+      this.generos.set(await this.peliculasService.getGeneros());
 
-    required(p.sinopsis, { message: 'La sinopsis es obligatoria' });
-    minLength(p.sinopsis, 10, { message: 'Mínimo 10 caracteres' });
-    maxLength(p.sinopsis, 1000, { message: 'Máximo 1000 caracteres' });
+      const id = this.route.snapshot.queryParamMap.get('id');
+      if (id) await this.cargarPelicula(id);
+    } catch (e: any) {
+      this.errorMsg.set(e?.message ?? 'No se pudo cargar la película');
+    } finally {
+      this.estadoInicial.set(this.estado());
+      this.cargando.set(false);
+    }
+  }
 
-    required(p.duracion_minutos, { message: 'La duración es obligatoria' });
-    validate(p.duracion_minutos, ({ value }) =>
-      value() <= 0 ? { kind: 'min', message: 'Tiene que ser mayor a 0' } : null,
-    );
-
-    // restriccion_edad puede ser 0, por eso no uso required puro (0 es falsy)
-    // sino que valido explícitamente que no sea null/undefined y no sea negativo
-    // validate(p.restriccion_edad, ({ value }) => {
-    //   const v = value();
-    //   if (v === null || v === undefined || Number.isNaN(v)) {
-    //     return { kind: 'required', message: 'Indicá la restricción de edad' };
-    //   }
-    //   if (v < 0) {
-    //     return { kind: 'min', message: 'No puede ser negativo' };
-    //   }
-    //   if (v > 18) {
-    //     return { kind: 'min', message: 'No puede ser mayor a 18' };
-    //   }
-    //   return null;
-    // });
-
-    required(p.fecha_estreno, { message: 'La fecha de estreno es obligatoria' });
-
-    // Preventa: 0 días = sin preventa. Si hay días, tiene que haber un precio.
-    validate(p.dias_preventa, ({ value }) =>
-      value() < 0 || !Number.isInteger(value())
-        ? { kind: 'dias', message: 'Tiene que ser un número entero, 0 o mayor' }
-        : null,
-    );
-    validate(p.precio_preventa, ({ value, valueOf }) => {
-      if (value() < 0) return { kind: 'min', message: 'No puede ser negativo' };
-      if (valueOf(p.dias_preventa) > 0 && !(value() > 0)) {
-        return { kind: 'precio', message: 'Si hay días de preventa, ingresá el precio' };
-      }
-      return null;
-    });
-  });
-
- async ngOnInit() {
-  this.cargando.set(true);
-  try {
-    this.generos.set(await this.peliculasService.getGeneros());
-
-    const id = this.route.snapshot.queryParamMap.get('id');
-    if (!id) return;
-
-    this.peliculaId.set(id);
-
-    const [pelicula, generoIds] = await Promise.all([
+  private async cargarPelicula(id: string) {
+    const [pelicula, generos] = await Promise.all([
       this.peliculasService.getById(id),
       this.peliculasService.getGeneroIdsDePelicula(id),
     ]);
+    const conPreventa = pelicula.dias_preventa > 0;
 
     this.model.set({
       nombre: pelicula.nombre,
@@ -131,33 +126,42 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
       duracion_minutos: pelicula.duracion_minutos,
       restriccion_edad: String(pelicula.restriccion_edad),
       fecha_estreno: pelicula.fecha_estreno,
-      precio_preventa: pelicula.precio_preventa,
-      dias_preventa: pelicula.dias_preventa,
+      con_preventa: conPreventa,
+      precio_preventa: conPreventa ? pelicula.precio_preventa : null,
+      dias_preventa: conPreventa ? pelicula.dias_preventa : null,
       activa: pelicula.activa,
       destacada: pelicula.destacada,
     });
     this.estrenoOriginal = pelicula.fecha_estreno;
-    this.generosSeleccionados.set(generoIds);
-    this.previewUrl.set(pelicula.imagen_url ?? null);
-  } catch (e: any) {
-    this.errorMsg.set(e?.message ?? 'No se pudo cargar la película');
-  } finally {
-    this.cargando.set(false);
+    this.generosElegidos.set(generos);
+    this.previewUrl.set(pelicula.imagen_url);
+    this.peliculaId.set(id);
   }
-}
 
-  // canDeactivate: el formulario o la imagen elegida cuentan como cambios sin guardar
+  // canDeactivate: si hay cambios sin guardar, se pide confirmación antes de salir
   puedeSalir(): boolean {
-    return confirmarDescartar(this.peliculaForm().dirty() || this.archivoSeleccionado() !== null);
+    return confirmarDescartar(this.estado() !== this.estadoInicial());
   }
 
-  onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
+  elegirEdad(restriccion_edad: string) {
+    this.model.update((m) => ({ ...m, restriccion_edad }));
+  }
 
-    this.archivoSeleccionado.set(file);
-    this.previewUrl.set(URL.createObjectURL(file));
+  alternarGenero(id: number) {
+    this.generosElegidos.update((ids) => (ids.includes(id) ? ids.filter((g) => g !== id) : [...ids, id]));
+  }
+
+  elegirImagen(event: Event) {
+    const archivo = (event.target as HTMLInputElement).files?.[0];
+    if (!archivo) return; // cerró el diálogo sin elegir: queda la que estaba
+
+    if (!archivo.type.startsWith('image/')) {
+      this.errorMsg.set('El archivo elegido no es una imagen');
+      return;
+    }
+    this.errorMsg.set('');
+    this.archivo.set(archivo);
+    this.previewUrl.set(URL.createObjectURL(archivo)); // dirección temporal para verla antes de subirla
   }
 
   // Si el estreno se pasa a una fecha posterior, la base cancela (con compensación) las funciones que queden
@@ -176,50 +180,50 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
     );
   }
 
-  async onSubmit(event: Event) {
+  async guardar(event: Event) {
     event.preventDefault();
     this.errorMsg.set('');
+    this.intentoEnvio.set(true);
 
-    await submit(this.peliculaForm, async () => {
-      try {
-        this.cargando.set(true);
+    // Si falta algo no se guarda: la lista lo muestra en rojo
+    if (this.faltantes().length > 0 || this.guardando()) return;
 
-        // Postergar el estreno cancela las funciones que queden antes de la nueva fecha: se confirma con los números
-        if (!(await this.confirmarPostergacion())) return;
+    this.guardando.set(true);
+    try {
+      // Postergar el estreno cancela las funciones que queden antes de la nueva fecha: se confirma con los números
+      if (!(await this.confirmarPostergacion())) return;
 
-        let imagenUrl = this.model().imagen_url;
-        const archivo = this.archivoSeleccionado();
-        if (archivo) {
-          imagenUrl = await this.peliculasService.subirImagen(archivo);
-        }
+      const { con_preventa, ...m } = this.model();
+      const archivo = this.archivo();
+      const datos = {
+        ...m,
+        nombre: m.nombre.trim(),
+        sinopsis: m.sinopsis.trim(),
+        imagen_url: archivo ? await this.peliculasService.subirImagen(archivo) : m.imagen_url,
+        duracion_minutos: m.duracion_minutos!, // faltantes ya controló que esté cargada
+        restriccion_edad: Number(m.restriccion_edad),
+        dias_preventa: con_preventa ? m.dias_preventa! : 0,
+        precio_preventa: con_preventa ? m.precio_preventa! : 0,
+      };
 
-        const payload = {
-          ...this.model(),
-          restriccion_edad: Number(this.model().restriccion_edad),
-          imagen_url: imagenUrl,
-        };
+      const id = this.peliculaId();
+      const guardada = id ? await this.peliculasService.modificar(id, datos) : await this.peliculasService.crear(datos);
 
-       let peliculaId: string;
+      // Si después fallan los géneros, al reintentar se modifica esta película en vez de crear otra igual
+      this.peliculaId.set(guardada.id);
+      this.estrenoOriginal = guardada.fecha_estreno;
+      await this.peliculasService.setGeneros(guardada.id, this.generosElegidos());
 
-      if (this.esEdicion()) {
-        peliculaId = this.peliculaId()!;
-        await this.peliculasService.modificar(peliculaId, payload);
-      } else {
-        const creada = await this.peliculasService.crear(payload);
-        peliculaId = creada.id;
-      }
-      await this.peliculasService.setGeneros(peliculaId, this.generosSeleccionados()); // <- esta faltaba
-
-        this.peliculaForm().reset();
-        this.archivoSeleccionado.set(null);
-        this.router.navigate(['/admin/peliculas']);
-      } catch (e: any) {
-        this.errorMsg.set(e?.message ?? 'No se pudo guardar la película');
-      } finally {
-        this.cargando.set(false);
-      }
-    });
+      this.estadoInicial.set(this.estado()); // ya se guardó: salir no es perder cambios
+      this.router.navigate(['/admin/peliculas']);
+    } catch (e: any) {
+      this.errorMsg.set(e?.message ?? 'No se pudo guardar la película');
+    } finally {
+      this.guardando.set(false);
+    }
   }
+}
 
-
+function esEnteroPositivo(n: number | null): boolean {
+  return Number.isInteger(n) && n! > 0;
 }

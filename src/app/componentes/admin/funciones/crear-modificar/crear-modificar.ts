@@ -28,7 +28,7 @@ interface FuncionFormModel {
 @Component({
   imports: [FormField, RouterLink, CalendarioDias, PesosPipe, DuracionPipe, FechaCortaArPipe, IdiomaFuncionPipe],
   selector: 'app-crear-modificar-funcion',
-  styleUrl: './crear-modificar.css',
+  styleUrls: ['../../estilosAdmin/form-admin.css', './crear-modificar.css'],
   templateUrl: './crear-modificar.html',
 })
 export class CrearModificarFuncion implements OnInit, ConfirmarSalida {

@@ -5,7 +5,7 @@
     etiquetaCrear="Crear funciones"
     etiquetaVer="Ver funciones"></app-menu-crear-ver>
 
-<div class="pagina funciones">
+<div class="pagina listado">
   @let filtradas = peliculas() | filtrar: filtrosForm.nombre().value() : ['nombre'];
 
   <form class="filtros" (submit)="$event.preventDefault()">
@@ -21,13 +21,13 @@
   </form>
 
   @if (cargando()) {
-    <p class="funciones__mensaje">Cargando funciones...</p>
+    <p class="listado__mensaje">Cargando funciones...</p>
   } @else if (errorMsg()) {
     <p class="error" role="alert">{{ errorMsg() }}</p>
   } @else if (peliculas().length === 0) {
-    <p class="funciones__mensaje">No hay películas con funciones disponibles.</p>
+    <p class="listado__mensaje">No hay películas con funciones disponibles.</p>
   } @else if (filtradas.length === 0) {
-    <p class="funciones__mensaje">Ninguna película coincide con la búsqueda.</p>
+    <p class="listado__mensaje">Ninguna película coincide con la búsqueda.</p>
   }
 
   <!-- Una tarjeta por película con funciones; los días y horarios están en la pantalla siguiente -->

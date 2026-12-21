@@ -69,8 +69,7 @@
     margin-top: auto;
 }
 
-.pelicula__acciones .btn,
-.pelicula__acciones button {
+.pelicula__acciones .btn {
     width: 100%;
 }
 

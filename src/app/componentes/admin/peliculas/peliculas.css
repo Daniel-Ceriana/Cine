@@ -1,0 +1,31 @@
+/* Lo común con Funciones (buscador, grilla, tarjeta) está en estilosAdmin/grilla-peliculas.css */
+
+.filtros__campo--buscar {
+    flex: 2;
+}
+
+.pelicula__imagen--inactiva {
+    filter: grayscale(1);
+    opacity: .6;
+}
+
+.pelicula__estado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pelicula__estado .chip {
+    font-size: 1.4rem;
+}
+
+/* sin color: no está a la vista del público, o no hay nada para comprar */
+.chip--apagado {
+    background-color: transparent;
+    border-color: var(--crema-borde);
+}
+
+.pelicula__datos {
+    font-size: 1.4rem;
+    color: var(--tinta-suave);
+}

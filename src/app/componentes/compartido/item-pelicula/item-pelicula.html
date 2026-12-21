@@ -22,10 +22,6 @@
   </div>
 
   <div class="pelicula__acciones">
-    @if (esAdmin()) {
-      <button type="button" (click)="onClickModificar()">Modificar</button>
-    } @else {
-      <a class="btn btn--secundario" [routerLink]="['/peliculas', pelicula().id]">Ver funciones</a>
-    }
+    <a class="btn btn--secundario" [routerLink]="['/peliculas', pelicula().id]">Ver funciones</a>
   </div>
 </article>
