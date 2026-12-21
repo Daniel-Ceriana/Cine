@@ -1,85 +1,80 @@
+/* La barra y los renglones están en estilosAdmin (filtros-admin.css y lista-admin.css) */
 .empleados {
-    display: flex;
-    flex-direction: column;
     gap: var(--spacing-20);
-    max-width: 760px;
+    max-width: 860px;
 }
 
-.bloque {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-12);
-    padding: var(--spacing-20);
+.filtros {
+    font-size: 1rem; /* los tamaños de los campos están en em: sin esto salen más grandes */
 }
 
-.bloque::before,
-.bloque::after {
-    display: none;
+.filtros__campo input {
+    min-height: 44px;
 }
 
-.bloque__ayuda {
-    font-size: var(--font-xsmall);
-    color: var(--tinta-suave);
+.filtros .btn {
+    font-size: 1.5rem;
 }
 
-.busqueda {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-12);
-}
-
-.busqueda input {
-    flex: 1;
-    min-width: 220px;
-}
-
-.cuenta {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    padding: var(--spacing-16);
-    background-color: var(--crema-fondo);
-    border: 2px dashed var(--crema-borde);
-    border-radius: var(--radio);
-}
-
-.cuenta button {
-    align-self: flex-start;
+.ayuda {
+    flex-basis: 100%;
+    margin-top: calc(var(--spacing-8) * -1);
+    font-size: 1.4rem;
 }
 
 .ok {
     padding: var(--spacing-12) var(--spacing-16);
+    font-size: 1.5rem;
+    font-weight: 600;
     background-color: #EAF3E6;
     border: 2px solid #6FA267;
     border-radius: var(--radio);
-    font-size: var(--font-xsmall);
-    font-weight: 600;
 }
 
-.lista {
-    display: flex;
-    flex-direction: column;
+/* datos y rol */
+.fila {
+    grid-template-columns: minmax(0, 1fr) 260px;
 }
 
-.lista__item {
+.fila__nombre {
+    font-family: var(--base-font);
+    letter-spacing: 0;
+    color: var(--tinta);
+}
+
+.fila__detalle {
+    overflow-wrap: anywhere; /* los emails largos pasan al renglón de abajo */
+}
+
+.fila select {
+    min-height: 44px;
+    font-size: 1.6rem;
+}
+
+/* la cuenta recién buscada: también lleva botones */
+.encontrada {
+    border-color: var(--mostaza);
+}
+
+.encontrada .fila {
+    grid-template-columns: minmax(0, 1fr) 260px auto;
+}
+
+.propia {
+    font-size: 1.6rem;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-12);
-    padding: var(--spacing-12) 0;
-    border-bottom: 1px dashed var(--crema-borde);
+    gap: var(--spacing-8);
+    min-height: 44px;
 }
 
-.lista__item > div {
-    flex: 1;
-    min-width: 180px;
+.propia .chip {
+    font-size: 1.4rem;
 }
 
-.lista__nombre {
-    font-weight: 700;
-}
-
-.lista__meta {
-    font-size: var(--font-xsmall);
-    color: var(--tinta-suave);
+@media (max-width: 860px) {
+    .fila,
+    .encontrada .fila {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

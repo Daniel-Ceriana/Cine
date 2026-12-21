@@ -45,11 +45,17 @@ const GRUPOS: GrupoAdmin[] = [
     ],
   },
   {
+    // Las mismas pantallas que usan los empleados
+    titulo: 'En el cine',
+    enlaces: [
+      { url: '/entradas', nombre: 'Validar entradas' },
+      { url: '/candy', nombre: 'Entregar candy' },
+    ],
+  },
+  {
     titulo: 'Sistema',
     enlaces: [
       { url: '/admin/empleados', nombre: 'Empleados' },
-      // "Configuración" no entra en el mosaico con esta tipografía: acá se llama "Opciones" (la pantalla sigue
-      // titulándose "Configuración")
       { url: '/admin/configuracion', nombre: 'Opciones' },
     ],
   },

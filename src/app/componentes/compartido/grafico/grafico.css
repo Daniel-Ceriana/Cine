@@ -1,0 +1,46 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.grafico {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    height: 100%;
+    padding: var(--spacing-20);
+    background-color: var(--crema-superficie);
+    border: 2px solid var(--crema-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+.grafico__titulo {
+    font-size: 1.9rem;
+}
+
+.grafico__ayuda,
+.grafico__mensaje {
+    font-size: 1.4rem;
+    color: var(--tinta-suave);
+}
+
+/* Chart.js necesita un contenedor con altura propia para ajustar el canvas */
+.grafico__lienzo {
+    position: relative;
+    width: 100%;
+    margin-top: auto;
+}
+
+.grafico__mensaje {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    text-align: center;
+}
+
+@media (max-width: 760px) {
+    .grafico {
+        padding: var(--spacing-12);
+    }
+}

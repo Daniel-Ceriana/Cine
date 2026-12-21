@@ -1,38 +1,15 @@
-<div class="pagina empleados">
+<div class="pagina listado empleados">
   <h1 class="titulo-pagina">Empleados</h1>
 
-  <!-- Buscar una cuenta para darle un rol -->
-  <section class="bloque ticket">
-    <h2>Asignar un rol</h2>
-    <p class="bloque__ayuda">
-      Buscá la cuenta por su email. La persona tiene que haberse registrado antes.
-    </p>
-
-    <form class="busqueda" (submit)="buscar($event)" novalidate>
-      <input type="email" [formField]="busquedaForm.email" placeholder="email@ejemplo.com" autocomplete="off" />
-      <button type="submit">Buscar</button>
-    </form>
-
-    @if (encontrada(); as cuenta) {
-      <div class="cuenta">
-        <p>
-          <strong>{{ cuenta.nombre }} {{ cuenta.apellido }}</strong><br />
-          {{ cuenta.email }} · rol actual: {{ cuenta.rol | rolUsuario }}
-        </p>
-
-        <label for="rol">Nuevo rol</label>
-        <select id="rol" [value]="rolElegido()" (change)="rolElegido.set($any($event.target).value)">
-          @for (r of roles; track r.valor) {
-            <option [value]="r.valor" [selected]="r.valor === rolElegido()">{{ r.etiqueta }}</option>
-          }
-        </select>
-
-        <button type="button" (click)="guardar()" [disabled]="guardando()">
-          {{ guardando() ? 'Guardando...' : 'Guardar rol' }}
-        </button>
-      </div>
-    }
-  </section>
+  <!-- Sumar a alguien: se busca su cuenta por email -->
+  <form class="filtros" (submit)="buscar($event)" novalidate>
+    <div class="filtros__campo">
+      <label for="empleado-email">Sumar a alguien por su email</label>
+      <input id="empleado-email" type="email" [formField]="busquedaForm.email" placeholder="email@ejemplo.com" autocomplete="off" aria-describedby="empleado-ayuda" />
+    </div>
+    <button type="submit" class="btn" [disabled]="buscando()">{{ buscando() ? 'Buscando...' : 'Buscar' }}</button>
+    <p id="empleado-ayuda" class="ayuda">La persona tiene que haberse registrado antes.</p>
+  </form>
 
   @if (errorMsg()) {
     <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
@@ -41,28 +18,48 @@
     <p class="ok" role="status">{{ okMsg() }}</p>
   }
 
-  <!-- Personal actual -->
-  <section class="bloque ticket">
-    <h2>Personal actual</h2>
+  @if (encontrada(); as cuenta) {
+    <section class="lista encontrada" aria-label="Cuenta encontrada">
+      <div class="fila">
+        <div class="fila__info">
+          <p class="fila__nombre">{{ cuenta.nombre }} {{ cuenta.apellido }}</p>
+          <p class="fila__detalle">{{ cuenta.email }}</p>
+        </div>
+        <select aria-label="Rol que va a tener" #nuevoRol (change)="rolElegido.set($any(nuevoRol.value))">
+          @for (r of roles; track r.valor) {
+            <option [value]="r.valor" [selected]="r.valor === rolElegido()">{{ r.etiqueta }}</option>
+          }
+        </select>
+        <div class="fila__acciones">
+          <button type="button" class="btn" (click)="sumar(cuenta)" [disabled]="guardando()">{{ guardando() ? 'Guardando...' : 'Dar rol' }}</button>
+          <button type="button" class="fila__secundaria" (click)="cerrarBusqueda()" [disabled]="guardando()">Cancelar</button>
+        </div>
+      </div>
+    </section>
+  }
 
-    @if (cargando()) {
-      <p>Cargando...</p>
-    }
-    @if (!cargando() && personal().length === 0) {
-      <p class="bloque__ayuda">Todavía no hay personal con rol asignado.</p>
-    }
-
+  @if (cargando()) {
+    <p class="listado__mensaje">Cargando...</p>
+  } @else {
     <ul class="lista">
       @for (p of personal(); track p.id) {
-        <li class="lista__item">
-          <div>
-            <p class="lista__nombre">{{ p.nombre }} {{ p.apellido }}</p>
-            <p class="lista__meta">{{ p.email }}</p>
+        <li class="fila">
+          <div class="fila__info">
+            <h2 class="fila__nombre">{{ p.nombre }} {{ p.apellido }}</h2>
+            <p class="fila__detalle">{{ p.email }}</p>
           </div>
-          <span class="chip" [class.chip--rojo]="p.rol === 'admin'">{{ p.rol | rolUsuario }}</span>
-          <button type="button" class="btn--secundario" (click)="quitar(p)" [disabled]="guardando()">Quitar rol</button>
+          @if (esPropia(p)) {
+            <p class="propia"><span class="chip">Vos</span> Administrador</p>
+          } @else {
+            <select #rol [attr.aria-label]="'Rol de ' + p.nombre + ' ' + p.apellido" [disabled]="guardando()" (change)="cambiarRol(p, rol)">
+              @for (r of roles; track r.valor) {
+                <option [value]="r.valor" [selected]="r.valor === p.rol">{{ r.etiqueta }}</option>
+              }
+              <option value="cliente">Quitar acceso</option>
+            </select>
+          }
         </li>
       }
     </ul>
-  </section>
+  }
 </div>

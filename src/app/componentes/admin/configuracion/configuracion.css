@@ -1,75 +1,76 @@
-.configuracion {
+/* Lo común de los renglones está en estilosAdmin/lista-admin.css */
+.opciones,
+.formulario {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-20);
-    max-width: 760px;
 }
 
-.reglas,
-.bloque {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-12);
-    padding: var(--spacing-20);
+.opciones {
+    max-width: 860px;
 }
 
-.reglas::before,
-.reglas::after,
-.bloque::before,
-.bloque::after {
-    display: none;
+.titulo-pagina {
+    margin: 0;
 }
 
-.bloque__ayuda {
-    font-size: var(--font-xsmall);
+.intro {
+    font-size: 1.6rem;
+    text-align: center;
     color: var(--tinta-suave);
+}
+
+/* qué es y cuánto vale */
+.fila {
+    grid-template-columns: minmax(0, 1fr) 330px;
+}
+
+.fila__nombre {
+    font-size: 1.6rem;
+}
+
+.valor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--spacing-12);
+}
+
+.valor input:not([type='checkbox']):not([type='radio']) {
+    width: 95px;
+    min-height: 44px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.valor__unidad {
+    font-size: 1.5rem;
+}
+
+.valor__error {
+    flex-basis: 100%;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--error);
+}
+
+.formulario .btn {
+    align-self: flex-start;
+    font-size: 1.5rem;
 }
 
 .ok {
     padding: var(--spacing-12) var(--spacing-16);
+    font-size: 1.5rem;
+    font-weight: 600;
     background-color: #EAF3E6;
     border: 2px solid #6FA267;
     border-radius: var(--radio);
-    font-size: var(--font-xsmall);
-    font-weight: 600;
 }
 
-.lista__item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-12) var(--spacing-16);
-    padding: var(--spacing-12) 0;
-    border-bottom: 1px dashed var(--crema-borde);
-}
-
-.lista__info {
-    flex: 1;
-    min-width: 160px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-}
-
-.lista__nombre {
-    font-weight: 700;
-}
-
-.campo {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: var(--font-xsmall);
-}
-
-.campo__numero {
-    width: 120px;
-}
-
-.check {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-8);
-    cursor: pointer;
+@media (max-width: 860px) {
+    .fila {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

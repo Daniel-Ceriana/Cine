@@ -3,10 +3,7 @@
   <p class="validar__subtitulo texto-ticket">{{ textos.subtitulo }}</p>
 
   <!-- No hay lector de QR: se avisa y solo se puede ingresar el código a mano -->
-  <div class="lector" role="note">
-    <span class="chip chip--rojo">Lector de QR no disponible</span>
-    <p>El lector de QR no está disponible en este momento. Ingresá el código de la entrada a mano.</p>
-  </div>
+  <p class="lector" role="note">El lector de QR no está disponible: ingresá el código a mano.</p>
 
   <form class="validar__form" (submit)="consultar($event)" novalidate>
     <label for="codigo">Código (ej.: K7Q2-9XMD)</label>
