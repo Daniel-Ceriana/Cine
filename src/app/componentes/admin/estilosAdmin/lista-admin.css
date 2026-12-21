@@ -1,4 +1,5 @@
-/* Listas del admin en renglones (productos, categorías y combos): flechas de orden, foto, datos, precio y acciones */
+/* Listas del admin en renglones (productos, categorías, combos, cupones y puntos): flechas de orden, foto, datos,
+   precio y acciones. Cada pantalla ajusta las columnas si no usa todas */
 .lista {
     background-color: var(--crema-superficie);
     border: 2px solid var(--crema-borde);

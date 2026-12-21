@@ -1,60 +1,79 @@
 <div class="pagina puntos">
   <h1 class="titulo-pagina">Puntos</h1>
-
-  <section class="reglas ticket">
-    <p><strong>Cómo se ganan:</strong> los usuarios registrados suman <strong>1 punto por cada peso pagado</strong>
-      (ya con el descuento aplicado), al confirmar la compra.</p>
-    <p><strong>Cómo se canjean:</strong> al comprar, cada butaca se puede pagar con puntos. Los puntos cubren el precio de
-      la entrada; el recargo de una butaca VIP se paga en dinero. Los puntos no se transfieren entre usuarios.</p>
-  </section>
+  <p class="intro">
+    Las cuentas ganan <strong>1 punto por cada peso que pagan</strong> y los usan al comprar.
+    En una butaca VIP, los puntos cubren la entrada y el recargo se paga aparte.
+  </p>
 
   @if (cargando()) {
     <p>Cargando...</p>
   }
   @if (errorMsg()) {
-    <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
-  }
-  @if (okMsg()) {
-    <p class="ok" role="status">{{ okMsg() }}</p>
+    <p class="error" role="alert">{{ errorMsg() }}</p>
   }
 
-  <section class="bloque ticket">
-    <h2>Recompensas</h2>
-    <p class="bloque__ayuda">Cuántos puntos cuesta canjear cada cosa. Si la desactivás, deja de poder canjearse.</p>
-
-    <ul class="lista">
-      @for (r of recompensas(); track r.id) {
-        <li class="lista__item">
-          <div class="lista__info">
-            <p class="lista__nombre">{{ r.nombre }}</p>
-            <span class="chip">{{ r.tipo === 'entrada' ? 'Entrada' : 'Producto del candy' }}</span>
+  @if (entrada(); as e) {
+    <section class="grupo">
+      <h2>Entrada</h2>
+      <div class="lista">
+        <form class="fila entrada" (submit)="guardarCosto($event)" novalidate>
+          <div class="fila__info">
+            <label for="puntos-entrada" class="fila__nombre">Puntos por una entrada</label>
+            <div class="fila__chips">
+              <span class="chip" [class.chip--rojo]="!e.activa">{{ e.activa ? 'Se puede canjear' : 'No se puede canjear' }}</span>
+            </div>
           </div>
 
-          <label class="campo">
-            Costo (puntos)
-            <input
-              type="text"
-              inputmode="numeric"
-              class="campo__numero"
-              [value]="ediciones()[r.id]?.costo"
-              (input)="editar(r.id, { costo: $any($event.target).value })" />
-          </label>
+          <div class="costo">
+            <input id="puntos-entrada" type="number" inputmode="numeric" [value]="costo() ?? ''" (input)="escribirCosto($any($event.target).value)" />
+            @if (costoValido()) {
+              <p class="fila__detalle">= {{ costo() | pesos }} en compras</p>
+            } @else {
+              <p class="invalido" role="alert">Un número entero mayor a 0</p>
+            }
+          </div>
 
-          <label class="check">
-            <input
-              type="checkbox"
-              [checked]="ediciones()[r.id]?.activa"
-              (change)="editar(r.id, { activa: $any($event.target).checked })" />
-            Activa
-          </label>
+          <div class="fila__acciones">
+            <button type="submit" class="btn" [disabled]="guardando() || !cambio() || !costoValido()">Guardar</button>
+            <button type="button" class="fila__secundaria" [disabled]="guardando()" (click)="alternarActiva(e)">{{ e.activa ? 'Desactivar' : 'Activar' }}</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  }
 
-          <button type="button" (click)="guardar(r)" [disabled]="guardandoId() === r.id">
-            {{ guardandoId() === r.id ? 'Guardando...' : 'Guardar' }}
-          </button>
-        </li>
+  @if (!cargando() && !errorMsg()) {
+    <section class="grupo">
+      <h2>Productos del candy</h2>
+      @if (productos().length === 0) {
+        <p class="fila__detalle">Ningún producto se puede canjear todavía.</p>
+      } @else {
+        <ul class="lista">
+          @for (p of productos(); track p.id) {
+            <li class="fila producto" [class.fila--inactiva]="!p.activo">
+              <img class="fila__foto" [src]="p.imagen_url" alt="" />
+              <div class="fila__info">
+                <h3 class="fila__nombre">{{ p.nombre }}</h3>
+                <p class="fila__detalle">Precio: {{ p.precio | pesos }}</p>
+                @if (!p.activo) {
+                  <div class="fila__chips"><span class="chip chip--rojo">Inactivo</span></div>
+                }
+              </div>
+              <div class="costo">
+                <p class="fila__nombre">{{ p.costo_puntos }} puntos</p>
+                <p class="fila__detalle">= {{ p.costo_puntos | pesos }} en compras</p>
+              </div>
+              <div class="fila__acciones">
+                <a class="btn btn--secundario" routerLink="/admin/productos/crear" [queryParams]="{ id: p.id }" [attr.aria-label]="'Modificar ' + p.nombre">Modificar</a>
+              </div>
+            </li>
+          }
+        </ul>
       }
-    </ul>
-
-    <p class="bloque__ayuda">Los productos del candy se agregan a esta lista cuando esté el candy bar.</p>
-  </section>
+      <p class="fila__detalle">
+        Para que otro producto se pueda canjear, cargale su costo en puntos desde
+        <a class="enlace" routerLink="/admin/productos">Productos</a>.
+      </p>
+    </section>
+  }
 </div>

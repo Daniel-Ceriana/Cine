@@ -12,7 +12,7 @@ export class CuponService {
     const { data, error } = await this.supabase.client
       .from(this.tabla)
       .select('*')
-      .order('tipo', { ascending: false })
+      .order('tipo') // alfabético: 'primera_compra' va antes que 'rango_edad'
       .order('edad_min', { ascending: true, nullsFirst: true });
 
     if (error) throw error;
@@ -40,6 +40,12 @@ export class CuponService {
 
     if (error) throw error;
     return data as CuponModel;
+  }
+
+  // Las compras que ya lo usaron conservan su descuento: cada una guarda el nombre y el porcentaje que se aplicó
+  async eliminar(id: string): Promise<void> {
+    const { error } = await this.supabase.client.from(this.tabla).delete().eq('id', id);
+    if (error) throw error;
   }
 
   // El cupón que le corresponde hoy a quien tiene la sesión iniciada (null si no le corresponde ninguno).
