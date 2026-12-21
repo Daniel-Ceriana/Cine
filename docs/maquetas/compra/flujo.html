@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo de la compra</title>
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="../../../src/app/componentes/compartido/mapa-butacas/mapa-butacas.css">
+<style>
+/* Prototipo descartable: usa los estilos reales de la app y datos inventados */
+[hidden]{display:none!important}
+body{padding-bottom:0}
+p{font-size:1.5rem}
+.btn,button{font-size:1.5rem}
+.compra{display:flex;flex-direction:column;gap:var(--spacing-16);max-width:1320px;padding-bottom:120px}
+.suave{font-size:1.4rem;color:var(--tinta-suave)}
+.cab h1{font-size:2rem}
+.pasos{display:flex;gap:6px;list-style:none}
+.pasos li{flex:1;padding-top:8px;border-top:5px solid var(--crema-borde);font-size:1.4rem;color:var(--tinta-suave)}
+.pasos .hecho{border-color:var(--mostaza)}
+.pasos .actual{border-color:var(--rojo);font-weight:700;color:var(--tinta)}
+.pasos button{display:inline;min-height:0;padding:0;color:inherit;font:inherit;text-transform:none;letter-spacing:0;text-align:left;text-decoration:underline;background:none;border:0;box-shadow:none}
+.aviso{padding:var(--spacing-12) var(--spacing-16);font-size:1.5rem;border:2px solid var(--mostaza);border-radius:var(--radio);background:var(--mostaza-suave)}
+.aviso.mal{border-color:var(--error);background:#FBE3DF}
+.aviso.bien{border-color:#6FA267;background:#EAF3E6}
+.aviso button{margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--spacing-20);align-items:start}
+.caja{padding:var(--spacing-16);background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.caja h2,.tit{font-size:1.9rem}
+.mapa{font-size:1rem}
+.renglon{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px}
+.renglon.sin{grid-template-columns:minmax(0,1fr) auto}
+.renglon+.renglon{border-top:1px dashed var(--crema-borde)}
+.renglon.si{background:#FDF0CF}
+.emoji{display:grid;place-items:center;height:64px;font-size:3.2rem;background:var(--mostaza-suave);border-radius:var(--radio)}
+.renglon b{font-size:1.6rem}
+.sinpad{padding:0;overflow:hidden}
+.cant{display:flex;align-items:center;gap:6px}
+.cant button{width:44px;padding:0;font-size:2rem}
+.cant span{min-width:24px;text-align:center;font-size:1.7rem;font-weight:700}
+.lin{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:1.5rem}
+.lin span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lin.verde{font-weight:600;color:#2F6B2A}
+.lin.tot{margin-top:6px;padding-top:10px;font-size:1.8rem;font-weight:700;border-top:2px dashed var(--crema-borde)}
+.campos{display:grid;gap:10px;margin-top:10px}
+.campos label{display:grid;gap:4px;font-size:1.4rem}
+.campos input:not([type=checkbox]):not([type=radio]){min-height:44px;font-size:1.6rem}
+.chk{display:flex!important;align-items:center;gap:8px!important;min-height:44px;font-size:1.5rem!important}
+/* barra fija: total, tiempo y siguiente paso siempre a mano */
+.barra{position:fixed;inset:auto 0 0;z-index:5;color:var(--crema-superficie);background:var(--bordo);border-top:3px solid var(--mostaza)}
+.barra>div{display:flex;align-items:center;gap:var(--spacing-12);max-width:1320px;margin:0 auto;padding:10px var(--spacing-16)}
+.barra .info{display:grid;flex:1;min-width:0;font-size:1.3rem}
+.barra strong,.barra .btn{white-space:nowrap}.barra strong{font-size:2rem;color:var(--mostaza)}
+.barra .lnk{justify-self:start;min-height:28px;padding:0;color:var(--crema-superficie);font-size:1.4rem;text-transform:none;letter-spacing:0;text-decoration:underline;background:none;border:0;box-shadow:none}
+.reloj{font-family:var(--font-ticket)}.reloj.poco{color:#FFB4A8;font-weight:700}
+.fin{max-width:460px;margin:0 auto;text-align:center;display:grid;gap:10px}
+.qr{width:150px;height:150px;margin:0 auto;border:8px solid #fff;background:repeating-conic-gradient(#2A1B15 0 25%,#fff 0 50%) 0/22px 22px}
+.sim{padding:12px;border:2px dashed var(--rojo);border-radius:var(--radio)}
+.sim summary{min-height:32px;font-size:1.4rem;font-weight:700;cursor:pointer}
+.sim .fila-s{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.sim .btn{min-height:38px;font-size:1.3rem}
+@media(min-width:901px){.barra .lnk,.solo-cel{display:none}}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.lado{display:none}.lado.ver{display:block;position:fixed;inset:auto 0 72px;z-index:4;max-height:60vh;overflow:auto;border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35)}.pasos li{font-size:1.2rem}.solo-esc{display:none}.barra .btn{padding:0 14px}.renglon{grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;padding:10px}.emoji{height:44px;font-size:2.4rem}.cant{gap:2px}.cant button{width:40px}}
+</style>
+</head>
+<body>
+<div class="pagina compra">
+  <header class="cab">
+    <h1>El Último Proyector</h1>
+    <p class="suave">Martes 29 de diciembre · 17:00 · Sala 1 · 2D · Castellano</p>
+  </header>
+  <ol class="pasos" id="pasos" aria-label="Pasos de la compra"></ol>
+  <div id="avisos" role="status"></div>
+  <main class="cols" id="cuerpo"></main>
+  <details class="sim">
+    <summary>Controles del prototipo (no son parte de la pantalla)</summary>
+    <div class="fila-s">
+      <label class="chk"><input type="checkbox" id="s-dos"> Hoy hay 2x1</label>
+      <label class="chk"><input type="checkbox" id="s-cuenta"> Con cuenta (cupón 15 % y $ 5.000 de crédito)</label>
+      <label class="chk"><input type="checkbox" id="s-falla"> Que falle el pago</label>
+      <button class="btn btn--secundario" id="s-vencer" type="button">Vencer la reserva</button>
+      <button class="btn btn--secundario" id="s-recargar" type="button">Recargar la página</button>
+      <button class="btn btn--secundario" id="s-cero" type="button">Empezar de cero</button>
+    </div>
+  </details>
+</div>
+<div class="barra" id="barra"></div>
+
+<script>
+const q = new URLSearchParams(location.search), V = q.get('v') === 'B' ? 'B' : 'A', CLAVE = 'proto-compra-' + V + '-' + (q.get('f') || '');
+const $ = n => '$ ' + Math.round(n).toLocaleString('es-AR'), id = x => document.getElementById(x);
+const ENTRADA = 5000, VIP = 1000, MAX = 8, CUPON = 15, CREDITO = 5000, MINUTOS = 5;
+
+// A: los combos son solo comida. B: los combos traen entradas y se eligen al principio.
+const PASOS = V === 'A' ? ['Butacas', 'Candy', 'Pago'] : ['Entradas', 'Butacas', 'Candy', 'Pago'];
+const P = { ent: V === 'B' ? 0 : -1, but: V === 'A' ? 0 : 1, can: V === 'A' ? 1 : 2, pag: V === 'A' ? 2 : 3, fin: 9 };
+const COMBOS_COMIDA = [
+  { k: 'cp', e: '🍿', n: 'Combo Pareja', d: 'Pochoclos grandes + 2 gaseosas', p: 13000 },
+  { k: 'cc', e: '🥤', n: 'Combo Clásico', d: 'Pochoclos medianos + 1 gaseosa', p: 8000 },
+  { k: 'cd', e: '🍫', n: 'Combo Dulce', d: 'Pochoclos chicos + alfajor + agua', p: 7500 },
+];
+const PRODUCTOS = [
+  { k: 'pg', e: '🍿', n: 'Pochoclos grandes', d: '', p: 8000 },
+  { k: 'ga', e: '🥤', n: 'Gaseosa', d: '500 ml', p: 3000 },
+  { k: 'al', e: '🍫', n: 'Alfajor', d: '', p: 2000 },
+  { k: 'ag', e: '💧', n: 'Agua mineral', d: '500 ml', p: 2000 },
+];
+const TIPOS = () => [
+  { k: 'gen', n: 'General', d: '1 entrada', e: 1, p: ENTRADA },
+  ...(E.dos ? [{ k: 'dos', n: '2x1', d: '2 entradas al precio de 1 · solo hoy', e: 2, p: ENTRADA }] : []),
+  { k: 'par', n: 'Combo Pareja', d: '2 entradas + pochoclos grandes + 2 gaseosas', e: 2, p: 22000 },
+  { k: 'cla', n: 'Combo Clásico', d: '1 entrada + pochoclos medianos + 1 gaseosa', e: 1, p: 12500 },
+];
+const CERO = () => ({ paso: 0, but: [], tipos: {}, candy: {}, nombre: '', email: '', dos: true, cuenta: false, falla: false, credito: false, vence: 0, vencida: false });
+
+// Todo lo elegido se guarda en la pestaña: por eso recargar no pierde nada
+let E = CERO(), msg = null, ver = false;
+try { E = { ...E, ...JSON.parse(sessionStorage.getItem(CLAVE) || '{}') }; } catch {}
+const guardar = () => { try { sessionStorage.setItem(CLAVE, JSON.stringify(E)); } catch {} };
+
+// ---------- cuentas
+const esVip = c => 'RST'.includes(c[0]);
+const nEnt = () => V === 'A' ? E.but.length : TIPOS().reduce((s, t) => s + (E.tipos[t.k] || 0) * t.e, 0);
+function cuenta() {
+  const L = []; let sub = 0, dosDesc = 0;
+  const suma = (t, m) => { L.push([t, m]); sub += m; };
+  if (V === 'A') {
+    if (E.but.length) suma(`${E.but.length} × Entrada (${E.but.join(', ')})`, E.but.length * ENTRADA);
+    dosDesc = E.dos ? Math.floor(E.but.length / 2) * ENTRADA : 0;
+  } else TIPOS().forEach(t => { const n = E.tipos[t.k] || 0; if (n) suma(`${n} × ${t.n}`, n * t.p); });
+  const vip = E.but.filter(esVip).length;
+  if (vip) suma(`${vip} × Recargo VIP`, vip * VIP);
+  [...(V === 'A' ? COMBOS_COMIDA : []), ...PRODUCTOS].forEach(p => { const n = E.candy[p.k] || 0; if (n) suma(`${n} × ${p.n}`, n * p.p); });
+  // El 2x1 y el cupón no se suman: se aplica el que más le conviene al cliente
+  const cup = E.cuenta ? sub * CUPON / 100 : 0;
+  let total = sub, nota = '';
+  if (dosDesc && dosDesc >= cup) { L.push(['2x1 de los martes', -dosDesc]); total -= dosDesc; if (cup) nota = 'Aplicamos el 2x1 porque te conviene más que tu cupón. El cupón te queda para otra compra.'; }
+  else if (cup) { L.push([`Cupón ${CUPON} %`, -cup]); total -= cup; if (dosDesc) nota = 'Aplicamos tu cupón porque te conviene más que el 2x1.'; }
+  const cred = E.cuenta && E.credito ? Math.min(CREDITO, total) : 0;
+  return { L, total, nota, cred, pagar: total - cred };
+}
+
+// ---------- piezas
+const cant = (g, k, n, max, nombre) => `<div class="cant" role="group" aria-label="Cantidad de ${nombre}"><button type="button" data-a="menos" data-g="${g}" data-k="${k}" ${n ? '' : 'disabled'} aria-label="Quitar ${nombre}">−</button><span>${n}</span><button type="button" data-a="mas" data-g="${g}" data-k="${k}" ${max ? 'disabled' : ''} aria-label="Sumar ${nombre}">+</button></div>`;
+const prod = p => { const n = E.candy[p.k] || 0; return `<div class="renglon ${n ? 'si' : ''}"><div class="emoji" aria-hidden="true">${p.e}</div><div><b>${p.n}</b>${p.d ? `<p class="suave">${p.d}</p>` : ''}<p>${$(p.p)}</p></div>${cant('candy', p.k, n, n >= 10, p.n)}</div>`; };
+function resumen() {
+  const c = cuenta();
+  if (!c.L.length) return '<h2>Tu compra</h2><p class="suave">Todavía no elegiste nada.</p>';
+  return `<h2>Tu compra</h2>${c.L.map(([t, m]) => `<div class="lin ${m < 0 ? 'verde' : ''}"><span>${t}</span><span>${m < 0 ? '− ' + $(-m) : $(m)}</span></div>`).join('')}
+  ${c.cred ? `<div class="lin verde"><span>Tu crédito</span><span>− ${$(c.cred)}</span></div>` : ''}<div class="lin tot"><span>Total</span><span>${$(c.pagar)}</span></div>${c.nota ? `<p class="suave">${c.nota}</p>` : ''}`;
+}
+function mapa() {
+  const tope = V === 'A' ? MAX : nEnt(), asientos = [...Array(30).keys()].map(i => i + 1).filter(n => n !== 5 && n !== 26);
+  const fila = f => {
+    if (!f) return '<div class="mapa__hueco"></div>';
+    const ns = f === 'J' ? asientos.filter(n => [2, 3, 28, 29].includes(n) || (n > 10 && n < 21)) : asientos;
+    return `<div class="fila"><span class="fila__letra texto-ticket">${f}</span><div class="fila__butacas" style="grid-template-columns:repeat(30,1fr)">${ns.map(n => {
+      const c = f + n, oc = (f.charCodeAt(0) * 7 + n * 13) % 11 === 0, el = E.but.includes(c);
+      return `<button type="button" class="butaca ${oc ? 'butaca--vendida' : el ? 'butaca--seleccionada' : ''} ${f === 'J' ? 'butaca--accesible' : esVip(c) ? 'butaca--vip' : ''}" style="grid-column:${n}" data-b="${c}" ${oc ? 'disabled' : ''} aria-pressed="${el}" aria-label="Butaca ${c}${oc ? ', ocupada' : ''}">${n}</button>`; }).join('')}</div><span class="fila__letra texto-ticket">${f}</span></div>`;
+  };
+  return `<div class="mapa"><div class="mapa__pantalla texto-ticket">PANTALLA</div><p class="suave" style="text-align:center">${V === 'A' ? `Elegí tus butacas (hasta ${MAX}).` : `Elegí <b>${tope}</b> ${tope === 1 ? 'butaca' : 'butacas'}: llevás ${E.but.length}.`} Azules: VIP, + ${$(VIP)}.</p><div class="mapa__scroll"><div class="mapa__salon">${[...'ABCDEFGHIJ', '', ...'LMNOPQRST'].map(fila).join('')}</div></div></div>`;
+}
+function cuerpo() {
+  if (E.paso === P.ent) return `<section class="caja sinpad">${TIPOS().map(t => { const n = E.tipos[t.k] || 0; return `<div class="renglon sin ${n ? 'si' : ''}"><div><b>${t.n}</b><p class="suave">${t.d}</p><p>${$(t.p)}</p></div>${cant('tipos', t.k, n, nEnt() + t.e > MAX, t.n)}</div>`; }).join('')}</section>`;
+  if (E.paso === P.but) return `<section>${V === 'A' && E.dos ? '<p class="aviso bien" style="margin-bottom:12px"><b>Hoy hay 2x1:</b> cada 2 butacas pagás una sola entrada. Se descuenta solo.</p>' : ''}${mapa()}</section>`;
+  if (E.paso === P.can) return `<section style="display:grid;gap:14px"><p class="suave">Es opcional. Lo retirás con el mismo código de tu entrada.</p>${V === 'A' ? `<h2 class="tit">Combos</h2><div class="caja sinpad">${COMBOS_COMIDA.map(prod).join('')}</div>` : ''}<h2 class="tit">${V === 'A' ? 'Productos sueltos' : '¿Algo más del candy?'}</h2><div class="caja sinpad">${PRODUCTOS.map(prod).join('')}</div></section>`;
+  if (E.paso === P.pag) return `<section style="display:grid;gap:14px"><div class="caja solo-cel">${resumen()}</div><div class="caja"><h2>Tus datos</h2>${E.cuenta ? `<p>Lucía Pérez · lucia@example.com</p><label class="chk"><input type="checkbox" id="cred" ${E.credito ? 'checked' : ''}> Usar mi crédito (${$(CREDITO)})</label>` : `<p class="suave">Te mandamos la entrada por email.</p><div class="campos"><label>Nombre<input id="nombre" value="${E.nombre.replace(/"/g, '&quot;')}" autocomplete="off"></label><label>Email<input id="email" type="email" value="${E.email.replace(/"/g, '&quot;')}" autocomplete="off"></label></div>`}</div><p class="suave">Pago simulado: no se cobra nada.</p></section>`;
+  return `<section class="caja fin"><h2>¡Listo! Nos vemos en el cine</h2><div class="qr" role="img" aria-label="Código QR de ejemplo"></div><p class="texto-ticket" style="font-size:2.4rem">K7Q2-9XMD</p><p>Butacas <b>${E.but.join(', ')}</b></p><p class="suave">Mostralo en la puerta y, si compraste algo, en el candy.</p><button class="btn" type="button" data-a="cero">Hacer otra compra</button></section>`;
+}
+const reservada = () => E.vence > Date.now() && E.paso > P.but && E.paso !== P.fin;
+const reloj = () => { const s = Math.max(0, Math.round((E.vence - Date.now()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+function pintar() {
+  guardar();
+  const sc = document.querySelector('.mapa__scroll')?.scrollLeft;
+  id('pasos').hidden = E.paso === P.fin;
+  id('pasos').innerHTML = PASOS.map((t, i) => `<li class="${i < E.paso ? 'hecho' : i === E.paso ? 'actual' : ''}" ${i === E.paso ? 'aria-current="step"' : ''}>${i < E.paso ? `<button type="button" data-ir="${i}">${i + 1}. ${t}</button>` : `${i + 1}. ${t}`}</li>`).join('');
+  id('avisos').innerHTML = msg ? `<div class="aviso ${msg.c}">${msg.t}${msg.b ? `<br><button class="btn" type="button" data-a="${msg.b[0]}">${msg.b[1]}</button>` : ''}</div>` : '';
+  id('cuerpo').className = E.paso === P.fin ? '' : 'cols';
+  id('cuerpo').innerHTML = cuerpo() + (E.paso === P.fin ? '' : `<aside class="caja lado ${ver ? 'ver' : ''}">${resumen()}</aside>`);
+  const c = cuenta(), sig = E.paso === P.pag ? 'Pagar' : E.paso === P.can && !Object.values(E.candy).some(Boolean) ? 'Seguir sin candy' : 'Continuar';
+  id('barra').hidden = E.paso === P.fin;
+  id('barra').innerHTML = `<div>${E.paso ? '<button class="btn btn--secundario" type="button" data-a="volver" aria-label="Volver">←<span class="solo-esc">&nbsp;Volver</span></button>' : ''}<div class="info"><strong>${$(c.pagar)}</strong>${reservada() ? `<span class="reloj">Reservado ${reloj()}</span>` : ''}${E.paso !== P.pag ? `<button class="lnk" type="button" data-a="ver" aria-expanded="${ver}">${ver ? 'Ocultar detalle' : 'Ver detalle'}</button>` : ''}</div><button class="btn" type="button" data-a="sig">${sig}</button></div>`;
+  id('s-dos').checked = E.dos; id('s-cuenta').checked = E.cuenta; id('s-falla').checked = E.falla;
+  const m = document.querySelector('.mapa__scroll'); if (m) m.scrollLeft = sc ?? 0;
+}
+
+// ---------- acciones
+// Cada paso es una entrada del historial: "Atrás" del navegador vuelve un paso
+function ir(p, nuevo = true) { E.paso = p; ver = false; if (nuevo) history.pushState({ p }, ''); pintar(); scrollTo(0, 0); }
+function siguiente() {
+  msg = null;
+  if (E.paso === P.ent && !nEnt()) msg = { c: 'mal', t: 'Elegí al menos una entrada.' };
+  if (E.paso === P.but) {
+    if (!E.but.length) msg = { c: 'mal', t: 'Elegí al menos una butaca.' };
+    else if (V === 'B' && E.but.length !== nEnt()) msg = { c: 'mal', t: nEnt() - E.but.length === 1 ? 'Te falta elegir 1 butaca.' : `Te faltan elegir ${nEnt() - E.but.length} butacas.` };
+    else if (!(E.vence > Date.now())) E.vence = Date.now() + MINUTOS * 60000;
+  }
+  if (E.paso === P.pag) {
+    if (E.vencida) msg = VENCIDA;
+    else if (!E.cuenta && (!E.nombre.trim() || !/^\S+@\S+\.\S+$/.test(E.email))) msg = { c: 'mal', t: 'Completá tu nombre y un email válido.' };
+    else if (E.falla) msg = { c: 'mal', t: '<b>No pudimos procesar el pago.</b> No se te cobró nada y tu compra sigue acá: podés intentar de nuevo.' };
+    else { E.vence = 0; return ir(P.fin); }
+  }
+  if (msg) { pintar(); return scrollTo(0, 0); }
+  ir(E.paso + 1);
+}
+const VENCIDA = { c: 'mal', t: '<b>Se venció la reserva, pero no perdiste nada.</b> Tus butacas siguen libres: reservalas de nuevo y seguí donde estabas.', b: ['rereservar', 'Reservar de nuevo'] };
+function vencer() { if (E.paso <= P.but || E.paso === P.fin) return; E.vence = 0; E.vencida = true; msg = VENCIDA; pintar(); scrollTo(0, 0); }
+function cero() { const { dos, cuenta } = E; E = { ...CERO(), dos, cuenta }; msg = null; ver = false; history.replaceState({ p: 0 }, ''); pintar(); }
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.b) {
+    const tope = V === 'A' ? MAX : nEnt(); msg = null;
+    if (E.but.includes(d.b)) E.but = E.but.filter(x => x !== d.b);
+    else if (E.but.length < tope) E.but = [...E.but, d.b];
+    else msg = { c: '', t: V === 'A' ? `Podés elegir hasta ${MAX} butacas.` : `Ya elegiste tus ${tope} butacas. Tocá una para cambiarla.` };
+    return pintar();
+  }
+  if (d.ir) { msg = null; return ir(+d.ir); }
+  if (d.g) {
+    E[d.g][d.k] = Math.max(0, (E[d.g][d.k] || 0) + (d.a === 'mas' ? 1 : -1));
+    if (d.g === 'tipos' && E.but.length > nEnt()) { E.but = E.but.slice(0, nEnt()); msg = { c: '', t: 'Bajaste la cantidad de entradas: sacamos las últimas butacas que habías elegido.' }; }
+    return pintar();
+  }
+  ({ sig: siguiente, volver: () => { msg = null; ir(E.paso - 1); }, ver: () => { ver = !ver; pintar(); }, cero,
+    rereservar: () => { E.vence = Date.now() + MINUTOS * 60000; E.vencida = false; msg = { c: 'bien', t: 'Listo, tus butacas están reservadas otra vez.' }; pintar(); } })[d.a]?.();
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'nombre' || ev.target.id === 'email') { E[ev.target.id] = ev.target.value; guardar(); }
+  if (ev.target.id === 'cred') { E.credito = ev.target.checked; pintar(); }
+});
+id('s-dos').onchange = e => { E.dos = e.target.checked; if (!E.dos) { delete E.tipos.dos; E.but = V === 'B' ? E.but.slice(0, nEnt()) : E.but; } pintar(); };
+id('s-cuenta').onchange = e => { E.cuenta = e.target.checked; pintar(); };
+id('s-falla').onchange = e => { E.falla = e.target.checked; guardar(); };
+id('s-vencer').onclick = vencer; id('s-recargar').onclick = () => location.reload(); id('s-cero').onclick = cero;
+addEventListener('popstate', e => { if (E.paso === P.fin) return cero(); msg = null; E.paso = e.state?.p ?? 0; if (E.paso === P.fin) E.paso = 0; ver = false; pintar(); });
+setInterval(() => {
+  if (E.vence && E.vence <= Date.now() && E.paso > P.but && E.paso !== P.fin) return vencer();
+  const r = document.querySelector('.reloj'); if (r) { r.textContent = 'Reservado ' + reloj(); r.classList.toggle('poco', E.vence - Date.now() < 60000); }
+}, 1000);
+if (E.vencida) msg = VENCIDA;
+history.replaceState({ p: E.paso }, '');
+pintar();
+</script>
+</body>
+</html>

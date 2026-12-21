@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opción</title><link rel="stylesheet" href="../../../src/styles.css">
+<style>
+.detalle{display:flex;flex-direction:column;gap:var(--spacing-20)}
+.encabezado{display:flex;align-items:center;gap:var(--spacing-16)}
+.encabezado img{width:80px;aspect-ratio:2/3;object-fit:cover;border:3px solid var(--bordo);border-radius:4px;flex-shrink:0}
+.pasadas{display:flex;align-items:center;gap:var(--spacing-8);margin-top:var(--spacing-8);min-height:44px;font-size:1.6rem;cursor:pointer}
+.volver{align-self:flex-start}
+.btn,button.btn{font-size:1.5rem}
+.btn--texto{color:var(--rojo-oscuro);background:none;border-color:transparent;box-shadow:none;text-decoration:underline}
+.btn--texto:hover{background:var(--mostaza-suave)}
+.dia-titulo{font-family:var(--font-titulo);font-weight:400;font-size:2.2rem;color:var(--bordo);padding-bottom:var(--spacing-8);border-bottom:2px solid var(--mostaza)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:1.4rem}
+.precio{font-size:1.8rem}
+.cancelada{opacity:.6}.cancelada .hora,.cancelada.hora{text-decoration:line-through}
+/* ---- A: un día a la vez ---- */
+.dias{display:flex;gap:var(--spacing-8);overflow-x:auto;padding:4px 4px var(--spacing-8)}
+.dia{flex:0 0 auto;flex-direction:column;gap:0;min-width:84px;padding:var(--spacing-8) var(--spacing-12);color:var(--tinta);background:var(--crema-superficie);border:2px solid var(--crema-borde);box-shadow:none;line-height:1.25}
+.dia:hover{background:var(--mostaza-suave)}
+.dia b{font-family:var(--font-titulo);font-weight:400;font-size:2.4rem}.dia span{font-size:1.3rem}
+.dia[aria-pressed=true]{color:var(--mostaza);background:var(--bordo);border-color:var(--mostaza)}
+.tarjetas{display:flex;flex-direction:column;gap:var(--spacing-12)}
+.tarjeta{display:grid;grid-template-columns:170px minmax(0,1fr) auto;align-items:stretch;background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden}
+.tarjeta .hora{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:var(--spacing-12);color:var(--mostaza);background:var(--bordo);font-family:var(--font-titulo);font-size:3.6rem;line-height:1.1}
+.hora small{font-family:var(--base-font);font-size:1.4rem;color:var(--crema-superficie)}
+.tarjeta .info{display:flex;flex-direction:column;justify-content:center;gap:var(--spacing-8);padding:var(--spacing-16)}
+.tarjeta .acciones{display:flex;align-items:center;gap:var(--spacing-8);padding:var(--spacing-16);border-left:2px dashed var(--crema-borde)}
+/* ---- B: programación completa ---- */
+.filas{border:2px solid var(--crema-borde);border-radius:var(--radio);background:var(--crema-superficie);box-shadow:var(--sombra)}
+.fila{display:grid;grid-template-columns:90px minmax(0,1fr) 90px auto;align-items:center;gap:var(--spacing-16);padding:var(--spacing-8) var(--spacing-16)}
+.fila+.fila{border-top:1px dashed var(--crema-borde)}
+.fila .hora{font-family:var(--font-titulo);font-size:2.4rem;color:var(--rojo-oscuro)}
+.fila .acciones{display:flex;gap:var(--spacing-8)}
+.b-dia{display:flex;flex-direction:column;gap:var(--spacing-12)}
+/* ---- C: agenda ---- */
+.agenda{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--spacing-20);align-items:start}
+.columnas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(120px,1fr);gap:var(--spacing-8);overflow-x:auto;padding:4px 4px var(--spacing-12)}
+.columna{display:flex;flex-direction:column;gap:var(--spacing-8)}
+.columna header{padding:var(--spacing-8);text-align:center;color:var(--mostaza);background:var(--bordo);border-radius:var(--radio);font-size:1.4rem;line-height:1.25}
+.columna header b{display:block;font-family:var(--font-titulo);font-weight:400;font-size:2.2rem}
+.pase{flex-direction:column;gap:2px;width:100%;padding:var(--spacing-8);color:var(--tinta);background:var(--crema-superficie);border:2px solid var(--crema-borde);box-shadow:none;text-transform:none;letter-spacing:0}
+.pase:hover{background:var(--mostaza-suave)}
+.pase .hora{font-family:var(--font-titulo);font-weight:400;font-size:2.2rem;color:var(--rojo-oscuro)}
+.pase small{font-size:1.3rem;font-weight:500}
+.pase[aria-pressed=true]{background:var(--mostaza-suave);border-color:var(--mostaza);outline:2px solid var(--mostaza)}
+.panel{display:flex;flex-direction:column;gap:var(--spacing-12);padding:var(--spacing-20);background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.panel .hora{font-family:var(--font-titulo);font-size:3.6rem;line-height:1.1;color:var(--rojo-oscuro)}.panel .hora small{color:var(--tinta-suave)}
+.panel p{font-size:1.6rem}
+@media(max-width:900px){.agenda{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .tarjeta{grid-template-columns:110px minmax(0,1fr)}.tarjeta .hora{font-size:2.6rem}
+ .tarjeta .acciones{grid-column:1/-1;flex-wrap:wrap;border-left:0;border-top:2px dashed var(--crema-borde);padding:var(--spacing-12)}
+ .tarjeta .acciones .btn{flex:1 1 40%}
+ .fila{grid-template-columns:76px minmax(0,1fr) auto;gap:var(--spacing-8) var(--spacing-12);padding:var(--spacing-12)}
+ .fila .acciones{grid-column:1/-1}.fila .acciones .btn{flex:1;padding-inline:var(--spacing-8);font-size:1.3rem}
+}
+</style></head><body><div class="pagina detalle" id="app"></div>
+<script>
+const op=new URLSearchParams(location.search).get('op')||'a';
+const D=[['vie',18,'viernes 18 de diciembre'],['sáb',19,'sábado 19 de diciembre'],['dom',20,'domingo 20 de diciembre'],['lun',21,'lunes 21 de diciembre'],['mar',22,'martes 22 de diciembre'],['mié',23,'miércoles 23 de diciembre']];
+const f=(h,a,s,fo,i,p,x)=>({h,a,s,fo,i,p,x});
+const F=[[f('17:00','18:58',1,'2D','Castellano','5.000'),f('19:30','21:28',3,'3D','Castellano','7.000'),f('22:00','23:58',1,'2D','Subtitulada','5.000')],
+[f('15:00','16:58',1,'2D','Castellano','5.000'),f('17:30','19:28',1,'2D','Castellano','5.000'),f('20:00','21:58',3,'3D','Subtitulada','7.000','c'),f('22:30','00:28',1,'2D','Subtitulada','5.000')],
+[f('15:00','16:58',1,'2D','Castellano','5.000'),f('19:00','20:58',4,'4D','Castellano','9.000')],
+[f('19:00','20:58',1,'2D','Castellano','5.000')],[f('19:00','20:58',1,'2D','Castellano','5.000'),f('22:00','23:58',1,'2D','Subtitulada','5.000')],[f('19:00','20:58',3,'3D','Castellano','7.000')]];
+let dia=0,sel=[0,1];
+const chips=x=>`<div class="chips"><span class="chip">Sala ${x.s}</span><span class="chip">${x.fo}</span><span class="chip">${x.i}</span>${x.x?'<span class="chip chip--rojo">Cancelada</span>':''}</div>`;
+const acc=x=>`<button class="btn btn--secundario">Butacas</button>`+(x.x?'':`<button class="btn">Modificar</button><button class="btn btn--texto">Cancelar</button>`);
+const A=()=>`<div class="dias" role="group" aria-label="Elegí un día">${D.map((d,i)=>`<button class="dia" aria-pressed="${i==dia}" onclick="dia=${i};pintar()"><span>${d[0]}</span><b>${d[1]}</b><span>${F[i].length} func.</span></button>`).join('')}</div>
+<h2 class="dia-titulo">${D[dia][2]}</h2><div class="tarjetas">${F[dia].map(x=>`<article class="tarjeta ${x.x?'cancelada':''}"><div class="hora">${x.h}<small>hasta ${x.a}</small></div><div class="info">${chips(x)}<p class="precio texto-ticket">$ ${x.p}</p></div><div class="acciones">${acc(x)}</div></article>`).join('')}</div>`;
+const B=()=>D.map((d,i)=>`<section class="b-dia"><h2 class="dia-titulo">${d[2]}</h2><div class="filas">${F[i].map(x=>`<article class="fila ${x.x?'cancelada':''}"><span class="hora">${x.h}</span>${chips(x)}<span class="precio texto-ticket">$ ${x.p}</span><div class="acciones">${acc(x)}</div></article>`).join('')}</div></section>`).join('');
+const C=()=>{const x=F[sel[0]][sel[1]];return `<div class="agenda"><div class="columnas">${D.map((d,i)=>`<section class="columna"><header>${d[0]}<b>${d[1]}</b></header>${F[i].map((y,j)=>`<button class="pase ${y.x?'cancelada':''}" aria-pressed="${i==sel[0]&&j==sel[1]}" onclick="sel=[${i},${j}];pintar()"><span class="hora">${y.h}</span><small>Sala ${y.s} · ${y.fo}</small></button>`).join('')}</section>`).join('')}</div>
+<aside class="panel"><p>${D[sel[0]][2]}</p><div class="hora">${x.h} <small>hasta ${x.a}</small></div>${chips(x)}<p class="precio texto-ticket">$ ${x.p}</p>${acc(x)}</aside></div>`};
+function pintar(){const s=document.querySelector('.dias,.columnas')?.scrollLeft||0;
+app.innerHTML=`<button class="btn btn--secundario volver">← Volver a las películas</button><div class="encabezado"><img src="https://picsum.photos/seed/ph-p1-01/400/600" alt=""><div><h1>El Último Proyector</h1><label class="pasadas"><input type="checkbox"> Incluir funciones pasadas</label></div></div>`+({a:A,b:B,c:C})[op]();
+const t=document.querySelector('.dias,.columnas');if(t)t.scrollLeft=s}
+pintar();
+</script></body></html>

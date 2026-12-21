@@ -47,7 +47,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 #despues se puede subir
-docs
 # Claude / agentes
 .claude/
 .agents/

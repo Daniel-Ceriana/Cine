@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compra: prototipos A y B</title>
+<style>
+body{margin:0;padding:20px;font:16px/1.5 system-ui;color:#2A1B15;background:#EADFC6}
+h1{margin:0 0 4px;color:#3A1519}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+nav button{padding:10px 16px;font:600 16px system-ui;color:#3A1519;background:#FFF8E8;border:2px solid #3A1519;border-radius:6px;cursor:pointer}
+nav button[aria-pressed=true]{color:#FFF8E8;background:#3A1519}
+.marcos{display:flex;gap:20px;align-items:flex-start;overflow-x:auto}
+figure{margin:0}figcaption{margin-bottom:6px;font-weight:700}
+iframe{height:760px;background:#F6EBD4;border:3px solid #3A1519;border-radius:10px}
+#cel{width:366px;flex:none}#esc{width:1366px;flex:none}
+</style>
+</head>
+<body>
+<h1>Prototipo de la compra</h1>
+<p>Flujo elegido: combos solo de comida y 2x1 automático. Se puede usar de punta a punta; los datos son inventados y no se conecta a la base. Las dos versiones son iguales salvo la parte de puntos y crédito, en el paso Pago. Al final de cada pantalla están los controles para probar cada situación.</p>
+<nav>
+  <button type="button" data-v="completo.html?">Pago 1 · Interruptores</button>
+  <button type="button" data-v="completo.html?p=B&amp;">Pago 2 · Elegir por cada cosa</button>
+  
+</nav>
+<div class="marcos">
+  <figure><figcaption>Celular</figcaption><iframe id="cel" title="Compra en celular"></iframe></figure>
+  <figure><figcaption>Escritorio</figcaption><iframe id="esc" title="Compra en escritorio"></iframe></figure>
+</div>
+<script>
+// "replace" para que elegir una versión no quede en el historial: "Atrás" tiene que volver un paso de la compra
+function elegir(v) {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  for (const f of ['cel', 'esc']) document.getElementById(f).contentWindow.location.replace(new URL(`${v}f=${f}`, location.href));
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => elegir(b.dataset.v));
+elegir('completo.html?');
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo completo de la compra</title>
+<link rel="stylesheet" href="../../../src/styles.css">
+<link rel="stylesheet" href="../../../src/app/componentes/compartido/mapa-butacas/mapa-butacas.css">
+<style>
+/* Prototipo descartable: usa los estilos reales de la app y datos inventados */
+[hidden]{display:none!important}
+body{padding-bottom:0}
+p{font-size:1.5rem}
+.btn,button{font-size:1.5rem}
+.compra{display:flex;flex-direction:column;gap:var(--spacing-16);max-width:1320px;padding-bottom:120px}
+.suave{font-size:1.4rem;color:var(--tinta-suave)}
+.cab h1{font-size:2rem}
+.pasos{display:flex;gap:6px;list-style:none}
+.pasos li{flex:1;padding-top:8px;border-top:5px solid var(--crema-borde);font-size:1.4rem;color:var(--tinta-suave)}
+.pasos .hecho{border-color:var(--mostaza)}
+.pasos .actual{border-color:var(--rojo);font-weight:700;color:var(--tinta)}
+.pasos button{display:inline;min-height:0;padding:0;color:inherit;font:inherit;text-transform:none;letter-spacing:0;text-align:left;text-decoration:underline;background:none;border:0;box-shadow:none}
+.aviso{padding:var(--spacing-12) var(--spacing-16);font-size:1.5rem;border:2px solid var(--mostaza);border-radius:var(--radio);background:var(--mostaza-suave)}
+.aviso.mal{border-color:var(--error);background:#FBE3DF}
+.aviso.bien{border-color:#6FA267;background:#EAF3E6}
+.aviso button{margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--spacing-20);align-items:start}
+.caja{padding:var(--spacing-16);background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.caja h2,.tit{font-size:1.9rem}
+.mapa{font-size:1rem}
+.renglon{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px}
+.renglon.sin{grid-template-columns:minmax(0,1fr) auto}
+.renglon+.renglon{border-top:1px dashed var(--crema-borde)}
+.renglon.si{background:#FDF0CF}
+.emoji{display:grid;place-items:center;height:64px;font-size:3.2rem;background:var(--mostaza-suave);border-radius:var(--radio)}
+.renglon b{font-size:1.6rem}
+.sinpad{padding:0;overflow:hidden}
+.cant{display:flex;align-items:center;gap:6px}
+.cant button{width:44px;padding:0;font-size:2rem}
+.cant span{min-width:24px;text-align:center;font-size:1.7rem;font-weight:700}
+.lin{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:1.5rem}
+.lin span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lin.verde{font-weight:600;color:#2F6B2A}
+.lin.tot{margin-top:6px;padding-top:10px;font-size:1.8rem;font-weight:700;border-top:2px dashed var(--crema-borde)}
+.campos{display:grid;gap:10px;margin-top:10px}
+.campos label{display:grid;gap:4px;font-size:1.4rem}
+.campos input:not([type=checkbox]):not([type=radio]){min-height:44px;font-size:1.6rem}
+.chk{display:flex!important;align-items:center;gap:8px!important;min-height:44px;font-size:1.5rem!important}
+/* barra fija: total, tiempo y siguiente paso siempre a mano */
+.barra{position:fixed;inset:auto 0 0;z-index:5;color:var(--crema-superficie);background:var(--bordo);border-top:3px solid var(--mostaza)}
+.barra>div{display:flex;align-items:center;gap:var(--spacing-12);max-width:1320px;margin:0 auto;padding:10px var(--spacing-16)}
+.barra .info{display:grid;flex:1;min-width:0;font-size:1.3rem}
+.barra strong,.barra .btn{white-space:nowrap}.barra strong{font-size:2rem;color:var(--mostaza)}
+.barra .lnk{justify-self:start;min-height:28px;padding:0;color:var(--crema-superficie);font-size:1.4rem;text-transform:none;letter-spacing:0;text-decoration:underline;background:none;border:0;box-shadow:none}
+.reloj{font-family:var(--font-ticket)}.reloj.poco{color:#FFB4A8;font-weight:700}
+.fin{max-width:460px;margin:0 auto;text-align:center;display:grid;gap:10px}
+.qr{width:150px;height:150px;margin:0 auto;border:8px solid #fff;background:repeating-conic-gradient(#2A1B15 0 25%,#fff 0 50%) 0/22px 22px}
+.sim{padding:12px;border:2px dashed var(--rojo);border-radius:var(--radio)}
+.sim summary{min-height:32px;font-size:1.4rem;font-weight:700;cursor:pointer}
+.sim .fila-s{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.sim .btn{min-height:38px;font-size:1.3rem}
+@media(min-width:901px){.barra .lnk,.solo-cel{display:none}}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.lado{display:none}.lado.ver{display:block;position:fixed;inset:auto 0 72px;z-index:4;max-height:60vh;overflow:auto;border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.35)}.pasos li{font-size:1.2rem}.solo-esc{display:none}.barra .btn{padding:0 14px}.renglon{grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;padding:10px}.emoji{height:44px;font-size:2.4rem}.cant{gap:2px}.cant button{width:40px}}
+.cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.chips{display:flex;gap:6px;margin-top:6px}.chip{font-size:1.4rem}
+.lnk2{flex:none;padding:0;color:var(--rojo-oscuro);font-size:1.4rem;text-transform:none;letter-spacing:0;text-decoration:underline;background:none;border:0;box-shadow:none}
+.pila{display:grid;gap:14px}.pad{padding:var(--spacing-16)}.borde{border-top:1px dashed var(--crema-borde)}.arriba{margin-top:10px}.abajo{margin-bottom:12px}.centro{text-align:center}.izq{text-align:left}.cod{font-size:2.4rem}
+.ahorro{font-size:1.4rem;font-weight:700;color:#2F6B2A}.bots{display:flex;flex-wrap:wrap;gap:8px}.lin span:first-child{overflow-wrap:anywhere}.fin .lin span:last-child{white-space:normal;text-align:right}
+@media(max-width:900px){.renglon.sin{grid-template-columns:minmax(0,1fr) auto}}
+.int{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:4px 14px;align-items:center;width:100%;padding:14px var(--spacing-16);text-align:left;text-transform:none;letter-spacing:0;font-weight:400;color:var(--tinta);background:none;border:0;border-top:1px dashed var(--crema-borde);border-radius:0;box-shadow:none}
+.int:hover{background:#FDF0CF}.int:active{transform:none;box-shadow:none}.int:disabled{opacity:1;cursor:default}.int b{display:block;font-size:1.7rem}.int .suave{display:block;line-height:1.4}
+.int i{position:relative;height:32px;background:#B9A98A;border-radius:99px}.int i::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;background:#fff;border-radius:50%;transition:left .15s}
+.int[aria-checked=true]{background:#EAF3E6}.int[aria-checked=true] i{background:#3F7A38}.int[aria-checked=true] i::after{left:28px}.int[aria-checked=true] .suave{color:#2F6B2A;font-weight:600}
+.elige{display:block;min-height:44px;margin:0 var(--spacing-16);padding:0;color:var(--rojo-oscuro);font-size:1.4rem;text-transform:none;letter-spacing:0;text-decoration:underline;background:none;border:0;box-shadow:none}
+.con{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;min-height:60px;padding:8px var(--spacing-16);font-size:1.5rem;border-top:1px dashed var(--crema-borde)}
+.seg{display:flex;border:2px solid var(--bordo);border-radius:var(--radio);overflow:hidden}
+.seg button{min-height:40px;padding:0 7px;font-size:1.4rem;letter-spacing:0;text-transform:none;color:var(--bordo);background:none;border:0;border-radius:0;box-shadow:none}.seg button:active{transform:none}
+.seg [aria-pressed=true]{color:var(--crema-superficie);background:var(--bordo)}.seg .p[aria-pressed=true]{background:#3F7A38}
+.lin.sub{margin-top:6px;padding-top:8px;font-weight:700;border-top:1px dashed var(--crema-borde)}
+@media(prefers-reduced-motion:reduce){.int i::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="pagina compra">
+  <header class="cab">
+    <div><h1>El Último Proyector</h1>
+    <p class="suave">Martes 29 de diciembre · 17:00 · Sala 1 · 2D · Castellano</p>
+    <div id="chips" class="chips"></div></div>
+    <button class="lnk2" type="button" data-a="salir" id="salir">Cancelar compra</button>
+  </header>
+  <ol class="pasos" id="pasos" aria-label="Pasos de la compra"></ol>
+  <div id="avisos" role="status"></div>
+  <main class="cols" id="cuerpo"></main>
+  <details class="sim">
+    <summary>Controles del prototipo (no son parte de la pantalla)</summary>
+    <div class="fila-s">
+      <label class="chk"><input type="checkbox" data-s="cuenta"> Con cuenta</label>
+      <label class="chk"><input type="checkbox" data-s="cupon"> Tiene cupón 15 %</label>
+      <label class="chk"><input type="checkbox" data-s="dos"> Hoy hay 2x1</label>
+      <label class="chk"><input type="checkbox" data-s="pre"> En preventa</label>
+      <label class="chk"><input type="checkbox" data-s="edad"> Película +18</label>
+      <label class="chk"><input type="checkbox" data-s="menor"> La cuenta es de un menor</label>
+      <label class="chk"><input type="checkbox" data-s="falla"> Que falle el pago</label>
+      <button class="btn btn--secundario" data-a="robar" type="button">Que me ganen una butaca</button>
+      <button class="btn btn--secundario" data-a="vencer" type="button">Vencer la reserva</button>
+      <button class="btn btn--secundario" data-a="recargar" type="button">Recargar la página</button>
+      <button class="btn btn--secundario" data-a="cero" type="button">Empezar de cero</button>
+    </div>
+  </details>
+</div>
+<div class="barra" id="barra"></div>
+
+<script>
+const VISTA = new URLSearchParams(location.search).get('p') === 'B' ? 'B' : 'A'; // A: interruptores · B: elegir por cada cosa
+const CLAVE = 'proto-completo-' + VISTA + (new URLSearchParams(location.search).get('f') || '');
+const id = x => document.getElementById(x), num = n => Math.round(n).toLocaleString('es-AR'), $ = n => '$ ' + num(n), pl = (n, u, v) => `${num(n)} ${n === 1 ? u : v}`;
+// ---------- reglas (en la app las aplica el servidor)
+const PRECIO = 5000, PREVENTA = 3500, VIP = 1000, MAX = 8, MAXU = 10, CUPON = 15, MINUTOS = 5;
+const PERFIL = { nombre: 'Lucía Pérez', email: 'lucia@example.com', puntos: 4200, credito: 5000 }, PTS_ENTRADA = 3000;
+const PASOS = ['Butacas', 'Candy', 'Pago'], BUT = 0, CAN = 1, PAG = 2, FIN = 9;
+const COMBOS = [
+  { k: 'cp', e: '🍿', n: 'Combo Pareja', d: 'Pochoclos grandes + 2 gaseosas', p: 13000, antes: 14000 },
+  { k: 'cc', e: '🥤', n: 'Combo Clásico', d: 'Pochoclos medianos + 1 gaseosa', p: 8000, antes: 9000 },
+  { k: 'cd', e: '🍫', n: 'Combo Dulce', d: 'Pochoclos chicos + alfajor + agua', p: 7500, antes: 8500 },
+];
+const PRODUCTOS = [
+  { k: 'pg', e: '🍿', n: 'Pochoclos grandes', d: '', p: 8000 },
+  { k: 'ga', e: '🥤', n: 'Gaseosa', d: '500 ml', p: 3000, pts: 400 },
+  { k: 'al', e: '🍫', n: 'Alfajor', d: '', p: 2000, pts: 300 },
+  { k: 'ag', e: '💧', n: 'Agua mineral', d: '500 ml', p: 2000 },
+];
+const TODO = [...COMBOS, ...PRODUCTOS];
+const OPC = { cuenta: true, cupon: true, dos: true, pre: false, edad: false, menor: false, falla: false };
+const CERO = () => ({ paso: BUT, but: [], robadas: [], candy: {}, usaPts: false, aMano: false, abierto: false, pts: [], credito: false, nombre: '', email: '', mayor: false, vence: 0, vencida: false, compra: null });
+
+// Todo lo elegido se guarda en la pestaña: por eso recargar no pierde nada
+let E = { ...OPC, ...CERO() }, msg = null, ver = false;
+try { E = { ...E, ...JSON.parse(sessionStorage.getItem(CLAVE) || '{}') }; } catch {}
+const guardar = () => { try { sessionStorage.setItem(CLAVE, JSON.stringify(E)); } catch {} };
+const precio = () => E.pre ? PREVENTA : PRECIO, esVip = c => 'RST'.includes(c[0]);
+
+// ---------- cuentas. El 2x1 y el cupón no se suman: se calculan los dos y queda el más barato para el cliente
+function modo(dos) {
+  const n = E.but.length, pe = precio(), gratis = dos ? Math.floor(n / 2) : 0, L = [];
+  let t = 0; const suma = (a, m) => { L.push([a, m]); t += m; };
+  if (n) suma(`${pl(n, 'entrada', 'entradas')}${E.pre ? ' en preventa' : ''} (${E.but.join(', ')})`, n * pe);
+  const vip = E.but.filter(esVip).length; if (vip) suma(`Recargo VIP × ${vip}`, vip * VIP);
+  TODO.forEach(p => { const c = E.candy[p.k] || 0; if (c) suma(`${c} × ${p.n}`, c * p.p); });
+  if (gratis) suma(`2x1: ${pl(gratis, 'entrada', 'entradas')} gratis`, -gratis * pe);
+  const compra = t; // hasta acá, lo que vale la compra; lo que sigue es con qué se paga
+  // Los puntos pagan las entradas que el 2x1 no regaló, y productos sueltos. El recargo VIP va siempre en dinero.
+  // E.pts guarda qué unidades se pagan con puntos: 'ent:C11', 'ga:0' (la primera gaseosa)...
+  const porPagar = n - gratis, F = []; let puntos = 0; const claves = [], conPts = k => E.cuenta && E.pts.includes(k);
+  const cubre = []; const pago = (uno, varios, ks, pts, valor) => { const si = ks.filter(conPts); if (!si.length) return; claves.push(...si); puntos += si.length * pts; t -= si.length * valor; cubre.push(varios ? pl(si.length, uno, varios) : `${si.length} × ${uno}`); };
+  pago('entrada', 'entradas', E.but.slice(0, porPagar).map(c => 'ent:' + c), PTS_ENTRADA, pe);
+  PRODUCTOS.filter(p => p.pts).forEach(p => pago(p.n, '', [...Array(E.candy[p.k] || 0).keys()].map(i => `${p.k}:${i}`), p.pts, p.p));
+  if (puntos) F.push([`Con tus puntos (${num(puntos)}): ${cubre.join(', ')}`, t - compra]);
+  const cup = !dos && E.cuenta && E.cupon ? Math.round(t * CUPON / 100) : 0;
+  if (cup) { F.push([`Cupón ${CUPON} %${puntos ? ' de lo que queda' : ''}`, -cup]); t -= cup; }
+  const cred = E.cuenta && E.credito ? Math.min(PERFIL.credito, t) : 0;
+  if (cred) F.push(['Con tu crédito', -cred]);
+  return { L, F, compra, total: t, gratis, porPagar, claves, cubre, puntos, cred, pagar: t - cred, nota: '' };
+}
+function cuenta() {
+  const conCupon = modo(false); if (!E.dos || E.but.length < 2) return conCupon;
+  const con2x1 = modo(true), cupon = E.cuenta && E.cupon;
+  if (cupon && conCupon.total < con2x1.total) return { ...conCupon, nota: 'Aplicamos tu cupón porque hoy te conviene más que el 2x1.' };
+  return { ...con2x1, nota: cupon ? 'Aplicamos el 2x1 porque te conviene más que tu cupón. El cupón te queda para otra compra.' : '' };
+}
+
+// "Usar mis puntos" sin elegir a mano: la combinación que deja el total más bajo (a igual total, la que gasta menos puntos)
+function mejorUso() {
+  const guardadas = E.pts, por = k => Math.min(E.candy[k] || 0, 10); let mejor = { total: Infinity, puntos: 0, claves: [] };
+  for (let e = 0; e <= E.but.length; e++) for (let g = 0; g <= por('ga'); g++) for (let a = 0; a <= por('al'); a++) {
+    if (e * PTS_ENTRADA + g * 400 + a * 300 > PERFIL.puntos) continue;
+    E.pts = [...E.but.slice(0, e).map(c => 'ent:' + c), ...[...Array(g).keys()].map(i => 'ga:' + i), ...[...Array(a).keys()].map(i => 'al:' + i)];
+    const c = cuenta(); if (c.total < mejor.total || (c.total === mejor.total && c.puntos < mejor.puntos)) mejor = c;
+  }
+  E.pts = guardadas; return mejor;
+}
+
+// ---------- piezas
+const cant = (g, k, n, tope, nombre) => `<div class="cant" role="group" aria-label="${nombre}"><button type="button" data-a="menos" data-g="${g}" data-k="${k}" ${n ? '' : 'disabled'} aria-label="Quitar: ${nombre}">−</button><span aria-live="polite">${n}</span><button type="button" data-a="mas" data-g="${g}" data-k="${k}" ${tope ? 'disabled' : ''} aria-label="Sumar: ${nombre}">+</button></div>`;
+const prod = p => { const n = E.candy[p.k] || 0; return `<div class="renglon ${n ? 'si' : ''}"><div class="emoji" aria-hidden="true">${p.e}</div><div><b>${p.n}</b>${p.d ? `<p class="suave">${p.d}</p>` : ''}<p>${$(p.p)}${p.antes ? ` <span class="ahorro">Ahorrás ${$(p.antes - p.p)}</span>` : ''}${p.pts && E.cuenta ? ` <span class="suave">o ${p.pts} puntos</span>` : ''}</p></div>${cant('candy', p.k, n, n >= MAXU, p.n)}</div>`; };
+function resumen(c = cuenta()) {
+  if (!c.L.length) return '<h2>Tu compra</h2><p class="suave">Todavía no elegiste nada.</p>';
+  const l = (a, m, x = '') => `<div class="lin ${m < 0 ? 'verde' : ''} ${x}"><span>${a}</span><span>${m < 0 ? '− ' + $(-m) : $(m)}</span></div>`;
+  return `<h2>Tu compra</h2>${c.L.map(([a, m]) => l(a, m)).join('')}${c.F.length ? l('Total de la compra', c.compra, 'sub') + c.F.map(([a, m]) => l(a, m)).join('') : ''}${l(E.paso === PAG ? 'Pagás ahora' : 'Total', c.pagar, 'tot')}
+  ${c.nota ? `<p class="suave">${c.nota}</p>` : ''}${E.cuenta && c.pagar ? `<p class="suave">Vas a sumar ${num(c.pagar)} puntos.</p>` : ''}`;
+}
+function mapa() {
+  const asientos = [...Array(30).keys()].map(i => i + 1).filter(n => n !== 5 && n !== 26);
+  const fila = f => {
+    if (!f) return '<div class="mapa__hueco"></div>';
+    const ns = f === 'J' ? asientos.filter(n => [2, 3, 28, 29].includes(n) || (n > 10 && n < 21)) : asientos;
+    return `<div class="fila"><span class="fila__letra texto-ticket">${f}</span><div class="fila__butacas" style="grid-template-columns:repeat(30,1fr)">${ns.map(n => {
+      const c = f + n, oc = E.robadas.includes(c) || (f.charCodeAt(0) * 7 + n * 13) % 11 === 0, el = E.but.includes(c);
+      return `<button type="button" class="butaca ${f === 'J' ? 'butaca--accesible' : esVip(c) ? 'butaca--vip' : ''} ${oc ? 'butaca--vendida' : el ? 'butaca--seleccionada' : ''}" style="grid-column:${n}" data-b="${c}" ${oc ? 'disabled' : ''} aria-pressed="${el}" aria-label="Butaca ${c}${esVip(c) ? ', VIP' : f === 'J' ? ', accesible' : ''}${oc ? ', ocupada' : ''}">${n}</button>`; }).join('')}</div><span class="fila__letra texto-ticket">${f}</span></div>`;
+  };
+  const m = (c, t) => `<li><span class="butaca butaca--muestra ${c}"></span> ${t}</li>`;
+  return `<div class="mapa"><div class="mapa__pantalla texto-ticket">PANTALLA</div><p class="suave centro">Elegí hasta ${MAX} butacas.</p><div class="mapa__scroll"><div class="mapa__salon">${[...'ABCDEFGHIJ', '', ...'LMNOPQRST'].map(fila).join('')}</div></div>
+  <ul class="leyenda">${m('', 'Libre')}${m('butaca--seleccionada', 'Elegida')}${m('butaca--vendida', 'Ocupada')}${m('butaca--accesible', 'Accesible')}${m('butaca--vip', `VIP (+ ${$(VIP)})`)}</ul></div>`;
+}
+function beneficios(c) {
+  if (!E.cuenta) return `<div class="caja"><h2>¿Tenés cuenta?</h2><p>Iniciá sesión y usá tus puntos, tu crédito y tus cupones. No perdés lo que elegiste.</p><button class="btn btn--secundario arriba" type="button" data-a="entrar">Iniciar sesión</button></div>`;
+  const libre = PERFIL.puntos - c.puntos, interruptor = (a, on, tit, txt, no) => `<button type="button" class="int" role="switch" aria-checked="${on}" data-a="${a}" ${no ? 'disabled' : ''}><span><b>${tit}</b><span class="suave">${txt}</span></span>${no ? '' : '<i aria-hidden="true"></i>'}</button>`;
+  const cred = interruptor('credito', E.credito, 'Usar mi crédito', c.cred ? `Cubre ${$(c.cred)} de tu compra.${c.cred < PERFIL.credito ? ` Te quedan ${$(PERFIL.credito - c.cred)}.` : ''}` : E.credito ? 'No hace falta: ya está todo cubierto.' : `Tenés ${$(PERFIL.credito)} a favor`);
+  // Lo que ya está en la compra, y con qué se paga cada cosa
+  const fila = (nombre, valor, k, pts) => { const si = c.claves.includes(k), falta = !si && libre < pts; return `<div class="con"><span>${nombre}</span><div class="seg" role="group" aria-label="Con qué pagás: ${nombre}"><button type="button" data-a="dinero" data-k="${k}" aria-pressed="${!si}">${$(valor)}</button><button type="button" class="p" data-a="puntos" data-k="${k}" aria-pressed="${si}" ${falta ? 'disabled title="No te alcanzan los puntos"' : ''}>${num(pts)} puntos</button></div></div>`; };
+  const fijo = (nombre, t) => `<div class="con"><span>${nombre}</span><span class="suave">${t}</span></div>`, vip = E.but.filter(esVip).length;
+  const lista = [...E.but.map((b, i) => i < c.porPagar ? fila('Entrada ' + b, precio(), 'ent:' + b, PTS_ENTRADA) : fijo('Entrada ' + b, 'Gratis por el 2x1')), vip ? fijo('Recargo VIP', `${$(vip * VIP)} · solo en dinero`) : '',
+    ...TODO.filter(p => E.candy[p.k]).flatMap(p => p.pts ? [...Array(E.candy[p.k]).keys()].map(i => fila(p.n + (E.candy[p.k] > 1 ? ` (${i + 1} de ${E.candy[p.k]})` : ''), p.p, `${p.k}:${i}`, p.pts)) : [fijo(`${E.candy[p.k]} × ${p.n}`, `${$(p.p * E.candy[p.k])} · solo en dinero`)])].join('');
+  if (VISTA === 'B') return `<div class="caja sinpad"><div class="pad"><h2>¿Con qué pagás cada cosa?</h2><p>Tenés <b>${num(PERFIL.puntos)} puntos</b>${c.puntos ? `. Usás ${num(c.puntos)} y te quedan ${num(libre)}` : ''}.</p></div>${lista}${cred}</div>`;
+  const mejor = mejorUso(), nada = !mejor.puntos;
+  const txt = E.usaPts ? (c.puntos ? `Pagás con ${num(c.puntos)} puntos: ${c.cubre.join(', ')}. Te quedan ${num(libre)}.` : 'No elegiste nada para pagar con puntos.') : nada ? `Tenés ${num(PERFIL.puntos)}: no alcanzan para nada de esta compra` : `Tenés ${num(PERFIL.puntos)}. Podés pagar ${mejor.cubre.join(', ')} de tu compra`;
+  return `<div class="caja sinpad"><div class="pad"><h2>Usá lo que tenés a favor</h2><p>Con esto cubrís parte de tu compra y pagás menos ahora.</p></div>${interruptor('usarpts', E.usaPts && !nada, 'Usar mis puntos', txt, nada)}
+  ${E.usaPts && !nada ? `<button class="elige" type="button" data-a="abrir" aria-expanded="${E.abierto}">${E.abierto ? 'Ocultar' : 'Elegir qué pago con puntos'}</button>${E.abierto ? lista : ''}` : ''}${cred}</div>`;
+}
+function datos() {
+  const v = k => E[k].replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  if (E.cuenta) return `<div class="caja"><h2>A nombre de</h2><p>${PERFIL.nombre} · ${PERFIL.email}</p></div>`;
+  return `<div class="caja"><h2>Tus datos</h2><p class="suave">Con tu email y el código vas a poder recuperar la entrada.</p><div class="campos"><label>Nombre<input id="nombre" value="${v('nombre')}" autocomplete="off"></label><label>Email<input id="email" type="email" value="${v('email')}" autocomplete="off"></label>
+  ${E.edad ? `<label class="chk"><input type="checkbox" id="mayor" ${E.mayor ? 'checked' : ''}> Declaro tener 18 años o más</label>` : ''}</div></div>`;
+}
+function fin() {
+  const c = E.compra, d = (a, b) => `<div class="lin"><span>${a}</span><span>${b}</span></div>`;
+  return `<section class="caja fin"><h2>¡Listo! Nos vemos en el cine</h2><div class="qr" role="img" aria-label="Código QR de ejemplo"></div><p class="texto-ticket cod">K7Q2-9XMD</p>
+  <p class="suave">Mostralo en la puerta${c.candy ? ' y, para retirar lo del candy, en el mostrador' : ''}.</p>
+  <div class="izq">${d('Butacas', c.but.join(', '))}${c.candy ? d('Candy', c.candy) : ''}${c.puntos ? d('Puntos usados', num(c.puntos)) : ''}${c.cred ? d('Pagado con crédito', $(c.cred)) : ''}${d('Pagado', $(c.pagar))}${E.cuenta ? d('Puntos ganados', num(c.pagar)) : ''}</div>
+  ${E.edad ? '<p class="aviso">Película +18: llevá tu documento.</p>' : ''}<button class="btn" type="button" data-a="pdf">Descargar en PDF</button>
+  <p class="suave">${E.cuenta ? 'También la tenés en tu perfil, en "Mis compras".' : 'Guardá el código: con él y tu email la recuperás en "Mi entrada".'}</p><button class="btn btn--secundario" type="button" data-a="cero">Hacer otra compra</button></section>`;
+}
+function cuerpo(c) {
+  if (E.paso === BUT) return `<section>${E.dos ? '<p class="aviso bien abajo"><b>Hoy hay 2x1:</b> cada 2 butacas, una entrada es gratis. Se descuenta solo.</p>' : ''}${mapa()}</section>`;
+  if (E.paso === CAN) return `<section class="pila"><p class="suave">Es opcional. Lo retirás con el mismo código de tu entrada.</p><h2 class="tit">Combos</h2><div class="caja sinpad">${COMBOS.map(prod).join('')}</div><h2 class="tit">Productos sueltos</h2><div class="caja sinpad">${PRODUCTOS.map(prod).join('')}</div></section>`;
+  if (E.paso === PAG) return `<section class="pila">${beneficios(c)}${datos()}<div class="caja solo-cel">${resumen(c)}</div><p class="suave">${c.pagar ? 'Pago simulado: no se cobra nada.' : 'Tus beneficios cubren toda la compra: no hay nada para pagar.'}</p></section>`;
+  return fin();
+}
+const activa = () => E.vence > Date.now(), enCurso = () => E.paso > BUT && E.paso !== FIN;
+const reloj = () => { const s = Math.max(0, Math.round((E.vence - Date.now()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+function pintar() {
+  // Con el interruptor de puntos se elige solo la mejor combinación, salvo que el cliente la haya cambiado a mano
+  if (VISTA === 'A') { if (!E.usaPts) E.pts = []; else if (!E.aMano) E.pts = mejorUso().claves; }
+  const c = cuenta(), foco = document.activeElement?.dataset, sc = document.querySelector('.mapa__scroll')?.scrollLeft, final = E.paso === FIN;
+  if (E.cuenta) E.pts = c.claves; // si se saca algo de la compra, deja de pagarse con puntos
+  guardar();
+  id('chips').innerHTML = `${E.edad ? '<span class="chip chip--rojo">+18</span>' : ''}${E.pre ? `<span class="chip chip--preventa">Preventa ${$(PREVENTA)}</span>` : ''}`;
+  id('salir').hidden = final || !(E.but.length || E.paso);
+  id('pasos').hidden = final;
+  id('pasos').innerHTML = PASOS.map((t, i) => `<li class="${i < E.paso ? 'hecho' : i === E.paso ? 'actual' : ''}" ${i === E.paso ? 'aria-current="step"' : ''}>${i < E.paso ? `<button type="button" data-ir="${i}">${i + 1}. ${t}</button>` : `${i + 1}. ${t}`}</li>`).join('');
+  id('avisos').innerHTML = msg ? `<div class="aviso ${msg.c}">${msg.t}${msg.b ? `<div class="bots">${msg.b.map(([a, t], i) => `<button class="btn ${i ? 'btn--secundario' : ''}" type="button" data-a="${a}">${t}</button>`).join('')}</div>` : ''}</div>` : '';
+  id('cuerpo').className = final ? '' : 'cols';
+  id('cuerpo').innerHTML = cuerpo(c) + (final ? '' : `<aside class="caja lado ${ver ? 'ver' : ''}">${resumen(c)}</aside>`);
+  const sig = E.paso === PAG ? (c.pagar ? 'Pagar' : 'Confirmar') : E.paso === CAN && !Object.values(E.candy).some(Boolean) ? 'Seguir sin candy' : 'Continuar';
+  id('barra').hidden = final;
+  id('barra').innerHTML = `<div>${E.paso ? '<button class="btn btn--secundario" type="button" data-a="volver" aria-label="Volver">←<span class="solo-esc">&nbsp;Volver</span></button>' : ''}<div class="info"><strong>${$(c.pagar)}</strong>${c.puntos ? `<span>y ${num(c.puntos)} puntos</span>` : ''}${activa() ? `<span class="reloj">Reservado ${reloj()}</span>` : ''}${E.paso !== PAG ? `<button class="lnk" type="button" data-a="ver" aria-expanded="${ver}">${ver ? 'Ocultar detalle' : 'Ver detalle'}</button>` : ''}</div><button class="btn" type="button" data-a="sig">${sig}</button></div>`;
+  document.querySelectorAll('[data-s]').forEach(x => x.checked = E[x.dataset.s]);
+  const m = document.querySelector('.mapa__scroll'); if (m) m.scrollLeft = sc ?? 0;
+  if (foco?.b || foco?.a) [...document.querySelectorAll('button')].find(b => b.dataset.b === foco.b && b.dataset.a === foco.a && b.dataset.g === foco.g && b.dataset.k === foco.k)?.focus({ preventScroll: true });
+}
+
+// ---------- acciones. Cada paso es una entrada del historial: "Atrás" del navegador vuelve un paso
+const MENOR = { c: 'mal', t: '<b>Esta película es +18.</b> Tu cuenta no cumple la edad mínima, así que no podés comprar esta entrada.' };
+const VENCIDA = { c: 'mal', t: '<b>Se venció la reserva, pero no perdiste nada.</b> Tus butacas siguen libres: reservalas de nuevo y seguí donde estabas.', b: [['rereservar', 'Reservar de nuevo'], ['abutacas', 'Cambiar butacas']] };
+const mal = t => ({ c: 'mal', t });
+function mostrar(m) { msg = m; pintar(); scrollTo(0, 0); }
+function ir(p) { E.paso = p; ver = false; history.pushState({ p }, ''); pintar(); scrollTo(0, 0); }
+function siguiente() {
+  msg = null;
+  if (E.paso === BUT) {
+    if (!E.but.length) return mostrar(mal('Elegí al menos una butaca.'));
+    if (E.cuenta && E.edad && E.menor) return mostrar(MENOR);
+    if (!activa()) E.vence = Date.now() + MINUTOS * 60000;
+    E.vencida = false;
+  } else if (E.vencida) return mostrar(VENCIDA);
+  if (E.paso !== PAG) return ir(E.paso + 1);
+
+  if (E.cuenta && E.edad && E.menor) return mostrar(MENOR);
+  if (!E.cuenta) {
+    const f = [!E.nombre.trim() && 'tu nombre', !/^\S+@\S+\.\S+$/.test(E.email.trim()) && 'un email válido', E.edad && !E.mayor && 'la declaración de que tenés 18 años o más'].filter(Boolean);
+    if (f.length) return mostrar(mal('Falta completar: ' + f.join(', ') + '.'));
+  }
+  if (E.falla) return mostrar(mal('<b>No pudimos procesar el pago.</b> No se te cobró nada, no se usaron tus beneficios y tu compra sigue acá: podés intentar de nuevo.'));
+  const c = cuenta();
+  E.compra = { but: E.but, pagar: c.pagar, puntos: c.puntos, cred: c.cred, candy: TODO.filter(p => E.candy[p.k]).map(p => `${E.candy[p.k]} × ${p.n}`).join(', ') };
+  E.vence = 0; ir(FIN);
+}
+function cero() { E = { ...E, ...CERO() }; msg = null; ver = false; history.replaceState({ p: 0 }, ''); pintar(); scrollTo(0, 0); }
+const ACC = {
+  sig: siguiente, cero, volver: () => { msg = E.vencida ? VENCIDA : null; ir(E.paso - 1); }, ver: () => { ver = !ver; pintar(); },
+  salir: () => mostrar({ c: '', t: '<b>¿Cancelar la compra?</b> Se liberan tus butacas y se borra lo que elegiste.', b: [['cero', 'Sí, cancelar'], ['cerrar', 'Seguir comprando']] }),
+  usarpts: () => { E.usaPts = !E.usaPts; E.aMano = E.abierto = false; pintar(); }, credito: () => { E.credito = !E.credito; pintar(); }, abrir: () => { E.abierto = !E.abierto; pintar(); },
+  cerrar: () => { msg = null; pintar(); }, abutacas: () => { msg = null; E.vencida = false; ir(BUT); },
+  rereservar: () => { E.vence = Date.now() + MINUTOS * 60000; E.vencida = false; mostrar({ c: 'bien', t: 'Listo, tus butacas están reservadas otra vez.' }); },
+  entrar: () => { E.cuenta = true; mostrar({ c: 'bien', t: `Hola, ${PERFIL.nombre}. Tu compra sigue como estaba y ya podés usar tus beneficios.` }); },
+  pdf: () => alert('En la app acá se descarga el PDF de la entrada.'), recargar: () => location.reload(),
+  vencer: () => { if (!enCurso()) return mostrar({ c: '', t: 'Prototipo: la reserva empieza al continuar desde Butacas. Probalo en Candy o en Pago.' }); E.vence = 0; E.vencida = true; mostrar(VENCIDA); },
+  robar: () => { if (E.paso !== BUT || !E.but.length) return mostrar({ c: '', t: 'Prototipo: probalo en el paso Butacas, con alguna elegida. Después ya están reservadas y nadie las puede tomar.' }); const b = E.but.at(-1); E.but = E.but.slice(0, -1); E.robadas = [...E.robadas, b]; mostrar({ c: '', t: `<b>Otra persona tomó la butaca ${b}.</b> Elegí otra: las demás siguen elegidas.` }); },
+};
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.b) {
+    msg = null;
+    if (E.but.includes(d.b)) E.but = E.but.filter(x => x !== d.b);
+    else if (E.but.length < MAX) E.but = [...E.but, d.b];
+    else msg = { c: '', t: `Podés elegir hasta ${MAX} butacas por compra.` };
+    E.vence = 0; return pintar(); // cambió la elección: se reserva de nuevo al continuar
+  }
+  if (d.ir) { msg = E.vencida ? VENCIDA : null; return ir(+d.ir); }
+  if (d.g) { const s = d.a === 'mas' ? 1 : -1; E[d.g][d.k] = Math.max(0, (E[d.g][d.k] || 0) + s); return pintar(); }
+  if (d.a === 'puntos' || d.a === 'dinero') { E.aMano = true; E.pts = E.pts.filter(k => k !== d.k); if (d.a === 'puntos') E.pts = [...E.pts, d.k]; return pintar(); }
+  ACC[d.a]?.();
+});
+document.addEventListener('input', ev => {
+  const x = ev.target;
+  if (x.id === 'nombre' || x.id === 'email') { E[x.id] = x.value; guardar(); }
+  if (x.id === 'mayor') { E.mayor = x.checked; guardar(); }
+  if (x.dataset.s) { E[x.dataset.s] = x.checked; msg = null; pintar(); }
+});
+addEventListener('popstate', e => { if (E.paso === FIN) return cero(); msg = E.vencida ? VENCIDA : null; E.paso = Math.min(e.state?.p ?? 0, PAG); if (E.paso > BUT && !E.but.length) E.paso = BUT; ver = false; pintar(); });
+setInterval(() => {
+  if (enCurso() && !E.vencida && !activa()) return ACC.vencer();
+  const r = document.querySelector('.reloj'); if (r) { r.textContent = 'Reservado ' + reloj(); r.classList.toggle('poco', E.vence - Date.now() < 60000); }
+}, 1000);
+if (E.vencida) msg = VENCIDA;
+history.replaceState({ p: E.paso }, '');
+pintar();
+</script>
+</body>
+</html>

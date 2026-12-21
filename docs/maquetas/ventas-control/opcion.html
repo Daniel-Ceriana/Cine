@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maqueta</title><link rel="stylesheet" href="../../../src/styles.css">
+<script src="../../../node_modules/chart.js/dist/chart.umd.min.js"></script>
+<style>
+.pag{display:flex;flex-direction:column;gap:var(--spacing-20)}
+h1{text-align:center}p{font-size:1.6rem}.suave{font-size:1.4rem;color:var(--tinta-suave)}
+.btn,button{font-size:1.5rem}
+.inventado{align-self:center;padding:4px 12px;font-size:1.4rem;font-weight:600;border:2px dashed var(--rojo);border-radius:var(--radio);color:var(--rojo-oscuro)}
+.barra{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--spacing-12) var(--spacing-20);padding:var(--spacing-16);background:var(--bordo);border-radius:var(--radio);color:var(--crema-superficie)}
+.barra label{display:flex;flex-direction:column;gap:4px;font-size:1.4rem}.barra label input:not([type=x]):not([type=y]){min-height:44px;width:165px;padding:8px;font-size:1.6rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.op{min-height:44px;padding:0 var(--spacing-12);color:var(--crema-superficie);background:none;border:2px solid var(--mostaza);box-shadow:none;text-transform:none;letter-spacing:0;font-weight:600}
+.op[aria-pressed=true]{color:var(--bordo);background:var(--mostaza)}.op:hover{background:var(--bordo-claro)}.op[aria-pressed=true]:hover{background:var(--mostaza)}
+.nav{display:flex;align-items:center;gap:8px;margin-left:auto}.nav b{min-width:150px;text-align:center;font-size:1.6rem}
+.caja{display:flex;flex-direction:column;gap:var(--spacing-12);min-width:0;padding:var(--spacing-20);background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.caja h2{font-size:1.9rem}
+/* reportes */
+.datos{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:var(--spacing-12)}
+.dato{gap:4px}.dato b{font-size:2.4rem}.dato.fuerte{background:var(--bordo);border-color:var(--bordo)}.dato.fuerte b{font-size:3.6rem;color:var(--mostaza)}.dato.fuerte span{color:var(--crema-superficie)}.dato span{font-size:1.4rem;color:var(--tinta-suave)}
+.fila{display:flex;flex-wrap:wrap;gap:var(--spacing-12);align-items:center}
+.sec{color:var(--rojo-oscuro);background:none;border-color:transparent;box-shadow:none;text-transform:none;letter-spacing:0;text-decoration:underline;padding:0 6px;min-height:36px}.sec:hover{background:var(--mostaza-suave)}
+.cont{overflow-x:auto;border:2px solid var(--crema-borde);border-radius:var(--radio);background:var(--crema-superficie)}
+table{width:100%;border-collapse:collapse;font-size:1.5rem}th,td{padding:10px 12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child{text-align:left}
+thead th{color:var(--crema-superficie);background:var(--bordo)}tbody tr+tr>*{border-top:1px dashed var(--crema-borde)}tfoot>tr>*{font-weight:700;background:var(--mostaza-suave)}
+.neto{font-weight:700}
+/* graficos */
+.grilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spacing-20)}.ancho{grid-column:1/-1}
+.lienzo{position:relative;height:260px}.lienzo.alto{height:320px}
+.etq{align-self:flex-start;font-size:1.3rem}.si{background:#DDEBD3;border-color:#6B8E4E}
+.sep{margin-top:var(--spacing-12);padding-top:var(--spacing-20);border-top:2px dashed var(--crema-borde);font-size:2.2rem}
+/* log */
+.lista{background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.mov{min-height:48px;display:grid;grid-template-columns:60px minmax(0,1fr) 130px 120px;align-items:center;gap:4px 16px;padding:6px 14px;font-size:1.5rem}.mov+.mov{border-top:1px dashed var(--crema-borde)}
+.mov time{font-family:var(--font-ticket)}.mov .rojo{color:var(--error);font-weight:700}.mov dl{grid-column:2/-1;display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;padding:8px 0}.mov dt{color:var(--tinta-suave)}
+.dia{font-size:1.9rem;margin-bottom:-8px}
+.barra select{min-height:44px;width:auto;font-size:1.6rem;padding:8px 36px 8px 10px}
+@media(max-width:760px){.grilla{grid-template-columns:minmax(0,1fr)}.datos{grid-template-columns:1fr 1fr}.dato.fuerte{grid-column:1/-1}.nav{margin-left:0;width:100%;justify-content:space-between}
+.barra label{flex:1 1 130px}.barra label input:not([type=x]):not([type=y]),.barra select{width:100%}.corta .c0{display:none}.dato.fuerte~.dato{grid-column:auto}.datos{grid-template-columns:repeat(6,1fr)}.dato{grid-column:span 2!important}.dato.fuerte{grid-column:1/-1!important}.dato b{font-size:1.6rem}.mov{grid-template-columns:52px minmax(0,1fr) auto}.mov .quien{grid-column:2;grid-row:2;font-size:1.3rem}.caja{padding:var(--spacing-12)}.corta table{font-size:1.3rem}th,td{padding:10px 6px}.dato{padding:10px!important}.dato b{white-space:nowrap}}
+</style></head><body><div class="pagina pag" id="app"></div>
+<script>
+const op=new URLSearchParams(location.search).get('op')||'reportes',$=n=>'$ '+n.toLocaleString('es-AR');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const ROJO='#C8362B',AZUL='#0F7E9E',GRIS='#A3937C';
+// ---------- datos inventados
+const V=[42,35,51,38,96,128,110,40,33,47,52,104,141,118,39,45,50,44,99,135,121].map(x=>x*1000),A=[36,30,44,41,88,102,95,37,31,40,46,85,120,101,35,38,47,40,90,111,99].map(x=>x*1000);
+const F=[['15/12','30',45000,20000,0],['16/12','34',50000,22500,5000],['17/12','29',44000,18000,0],['18/12','66',99000,41500,0],['19/12','90',135000,60000,10000],['20/12','81',121000,52500,0]];
+let todas=false;
+const cab=(t,s)=>`<h1>${t}</h1><span class="inventado">Datos inventados</span>${s?`<p class="suave" style="text-align:center">${s}</p>`:''}`;
+function reportes(){const tot=i=>F.reduce((a,f)=>a+ +f[i],0),b=f=>f[2]+f[3];
+const C=todas?['Compras','Entradas','Con puntos','Ventas entradas','Ventas candy','Ventas','Crédito usado','En dinero','Compras canc.','Entradas canc.','Cancelado','Neto']:['Entradas','Ventas','Cancelado','Neto'];
+const cel=f=>{const v=b(f),n=v-f[4];return todas?[Math.round(f[1]/2.2),f[1],0,$(f[2]),$(f[3]),$(v),$(0),$(v),f[4]?1:0,f[4]?2:0,$(f[4]),$(n)]:[f[1],$(v),$(f[4]),$(n)]};
+const T=['Total',tot(1),tot(2),tot(3),tot(4)];
+return cab('Reporte de facturación','Cada compra cuenta el día en que se pagó, y cada cancelación, el día en que se hizo.')+
+`<div class="barra"><label>Desde<input type="date" value="2026-12-15"></label><label>Hasta<input type="date" value="2026-12-21"></label><div class="chips"><button class="op" aria-pressed="true">7 días</button><button class="op">30 días</button><button class="op">Este mes</button></div></div>
+<div class="datos"><div class="caja dato fuerte"><span>Neto</span><b>${$(tot(2)+tot(3)-tot(4))}</b></div><div class="caja dato"><span>Ventas</span><b>${$(tot(2)+tot(3))}</b></div><div class="caja dato"><span>Cancelado</span><b>${$(tot(4))}</b></div><div class="caja dato"><span>Entradas</span><b>${tot(1)}</b></div></div>
+<div class="fila"><button class="btn">Exportar PDF</button><button class="btn btn--secundario">Exportar Excel</button><button class="sec" onclick="todas=!todas;pintar()">${todas?'Ver menos columnas':'Ver todas las columnas'}</button></div>
+<div class="cont ${todas?'':'corta'}"><table><thead><tr><th>Día</th>${C.map((c,i)=>`<th class="c${i}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><th>${f[0]}</th>${cel(f).map((c,i,a)=>`<td class="c${i} ${i==a.length-1?'neto':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th>Total</th>${cel(T).map((c,i)=>`<td class="c${i}">${c}</td>`).join('')}</tr></tfoot></table></div>`}
+const g=(id,t,s,tag,c='')=>`<section class="caja ${c}">${tag?`<span class="chip etq ${tag=='Ya se puede'?'si':''}">${tag}</span>`:''}<h2>${t}</h2><p class="suave">${s}</p><div class="lienzo ${c.includes('alto')?'alto':''}"><canvas id="${id}"></canvas></div></section>`;
+const graficos=()=>cab('Gráficos')+`<div class="barra"><div class="chips"><button class="op">Semana</button><button class="op" aria-pressed="true">Mes</button></div><div class="nav"><button class="op" aria-label="Anterior">←</button><b>Diciembre de 2026</b><button class="op" aria-label="Siguiente">→</button></div></div>
+<div class="grilla">${g('r','Películas más vistas','Entradas. El número va en la barra, sin tabla repetida. Productos y Combos quedan igual.','','ancho')}</div>
+<h2 class="sep">Opciones nuevas: elegí las que quieras</h2><div class="grilla">
+${g('a','A · Ventas por día','La línea gris es el mes anterior: se ve si venís mejor o peor.','Ya se puede','ancho')}
+${g('b','B · Entradas y candy por semana','Cuánto de lo vendido sale del candy.','Ya se puede')}
+${g('d','C · Con cuánta anticipación compran','Entradas según los días que faltaban para la función.','Necesita script 021')}
+${g('c','D · Ocupación por día y horario','Cuanto más grande el círculo, más llena la sala. Sirve para decidir en qué horarios programar.','Necesita script 021','ancho alto')}</div>`;
+const M=[['LUNES 21 DE DICIEMBRE',[['12:45','Eliminó','el cupón "Verano"','Admin Rápido',{Tipo:'Por rango de edad',Edades:'18 a 25',Descuento:'15 %'}],['12:45','Activó','el cupón "Verano"','Admin Rápido'],['12:23','Modificó','el combo "Combo Pareja"','Admin Rápido',{Precio:'$ 25.000 → $ 27.000'}],['11:58','Validó','la entrada K7Q2-9XMD','Empleado Entradas'],['11:40','Desactivó','la sala 4','Admin Rápido']]],['DOMINGO 20 DE DICIEMBRE',[['21:12','Entregó','el candy de K7Q2-9XMD','Empleado Candy'],['18:30','Creó','9 funciones de "El Último Proyector"','Admin Rápido',{Días:'28/12, 29/12 y 30/12',Horarios:'17:00, 19:30 y 22:00'}],['18:02','Canceló','la función de "Butaca 14" del 22/12 19:00','Admin Rápido']]]];
+const log=()=>cab('Log de actividad','Lo que hicieron el administrador y los empleados. La base lo registra sola.')+`<div class="barra"><label>Usuario<select><option>Todos</option></select></label><label>Acción<select><option>Todas</option></select></label><label>Sobre qué<select><option>Todo</option></select></label><label>Desde<input type="date" value="2026-12-15"></label><label>Hasta<input type="date" value="2026-12-21"></label></div>
+${M.map(([d,l])=>`<h2 class="dia">${d}</h2><div class="lista">${l.map(m=>`<div class="mov"><time>${m[0]}</time><span><b class="${/Elim|Canc|Desac/.test(m[1])?'rojo':''}">${m[1]}</b> ${m[2]}</span><span class="suave quien">${m[3]}</span>${m[4]?`<button class="sec" onclick="const d=this.nextElementSibling;d.hidden=!d.hidden;d.style.display=d.hidden?'none':'';this.textContent=d.hidden?'Ver detalle':'Ocultar'">Ver detalle</button><dl hidden style="display:none">${Object.entries(m[4]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`:'<span></span>'}</div>`).join('')}</div>`).join('')}`;
+// ---------- Chart.js
+function dibujar(){const tinta=css('--tinta'),suave='rgba(42,27,21,.72)',linea='#E8DCC0',sup=css('--crema-superficie');
+Object.assign(Chart.defaults,{color:suave,animation:false,maintainAspectRatio:false});Chart.defaults.font={family:'Inter, sans-serif',size:13};
+const eje={grid:{color:linea},border:{display:false}},mudo={grid:{display:false},border:{color:linea}},k=v=>v>=1000?'$ '+v/1000+' mil':'$ '+v,tip=f=>({callbacks:{label:f},padding:10,backgroundColor:css('--bordo')});
+const ley={position:'top',align:'start',labels:{boxWidth:12,boxHeight:12,color:tinta}};
+const val={id:'val',afterDatasetsDraw(c){const x=c.ctx;x.save();x.font='600 14px Inter, sans-serif';x.fillStyle=tinta;c.getDatasetMeta(0).data.forEach((b,i)=>{const n=c.data.datasets[0].data[i];if(c.options.indexAxis=='y'){x.textBaseline='middle';x.fillText(n,b.x+8,b.y)}else{x.textAlign='center';x.fillText(n,b.x,b.y-8)}});x.restore()}};
+const aire={id:'aire',beforeInit(c){const f=c.legend.fit;c.legend.fit=function(){f.call(this);this.height+=12}}};
+const barra={maxBarThickness:24,borderRadius:4,borderSkipped:'start'};
+new Chart(r,{type:'bar',plugins:[val],data:{labels:['El Último Proyector','Noche de Estreno','La Sala Vacía','Rollo Perdido','Butaca 14'],datasets:[{data:[146,98,71,44,23],backgroundColor:css('--bordo'),...barra}]},options:{indexAxis:'y',layout:{padding:{right:40}},plugins:{legend:{display:false},tooltip:tip(c=>c.raw+' entradas')},scales:{x:{display:false,beginAtZero:true},y:{...mudo,ticks:{color:tinta}}}}});
+const dias=V.map((_,i)=>i+1);
+new Chart(a,{type:'line',plugins:[aire],data:{labels:dias,datasets:[{label:'Diciembre',data:V,borderColor:ROJO,backgroundColor:'rgba(200,54,43,.1)',fill:true,borderWidth:2,pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:ROJO},{label:'Noviembre',data:A,borderColor:GRIS,borderWidth:2,pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:GRIS}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:ley,tooltip:{...tip(c=>c.dataset.label+': '+$(c.raw)),callbacks:{title:t=>'Día '+t[0].label,label:c=>c.dataset.label+': '+$(c.raw)}}},scales:{x:{...mudo,ticks:{maxTicksLimit:11}},y:{...eje,beginAtZero:true,ticks:{callback:k,maxTicksLimit:5}}}}});
+new Chart(b,{type:'bar',plugins:[aire],data:{labels:['1 al 6','7 al 13','14 al 20'],datasets:[{label:'Entradas',data:[268000,341000,372000],backgroundColor:ROJO,maxBarThickness:24,borderColor:sup,borderWidth:{top:2}},{label:'Candy',data:[122000,164000,181000],backgroundColor:AZUL,maxBarThickness:24,borderRadius:{topLeft:4,topRight:4}}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:ley,tooltip:tip(c=>c.dataset.label+': '+$(c.raw))},scales:{x:{...mudo,stacked:true},y:{...eje,stacked:true,ticks:{callback:k,maxTicksLimit:5}}}}});
+new Chart(d,{type:'bar',plugins:[val],data:{labels:['Ese día','1 día','2 a 3','4 a 7','8 o más'],datasets:[{data:[164,88,67,41,22],backgroundColor:css('--bordo'),...barra}]},options:{layout:{padding:{top:22}},plugins:{legend:{display:false},tooltip:tip(c=>c.raw+' entradas')},scales:{x:{...mudo,ticks:{color:tinta}},y:{display:false,beginAtZero:true}}}});
+const H=['15:00','17:30','20:00','22:30'],S=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],O=[[8,10,14,12,31,62,58],[14,15,22,20,48,78,71],[25,27,41,38,82,94,66],[12,11,18,21,70,88,30]],an=innerWidth<500?15:24;
+new Chart(c,{type:'bubble',data:{datasets:[{data:O.flatMap((f,y)=>f.map((o,x)=>({x,y,o,r:Math.max(4,Math.sqrt(o/100)*an)}))),backgroundColor:'rgba(200,54,43,.8)',borderColor:sup,borderWidth:2}]},options:{plugins:{legend:{display:false},tooltip:tip(p=>`${S[p.raw.x]} ${H[p.raw.y]}: ${p.raw.o} % ocupado`)},scales:{x:{...mudo,min:-.6,max:6.6,afterBuildTicks:e=>e.ticks=S.map((_,i)=>({value:i})),ticks:{color:tinta,callback:v=>S[v]}},y:{...eje,reverse:true,min:-.6,max:3.6,afterBuildTicks:e=>e.ticks=H.map((_,i)=>({value:i})),ticks:{color:tinta,callback:v=>H[v]}}}}});}
+function pintar(){app.innerHTML={reportes,graficos,log}[op]();if(op=='graficos')document.fonts.ready.then(dibujar)}pintar();
+</script></body></html>

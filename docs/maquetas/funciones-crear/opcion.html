@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opción</title><link rel="stylesheet" href="../../../src/styles.css">
+<style>
+.pag{display:flex;flex-direction:column;gap:var(--spacing-20)}
+p{font-size:1.6rem}.suave{font-size:1.4rem;color:var(--tinta-suave)}
+.btn,button{font-size:1.5rem}.volver{align-self:flex-start}
+.caja{display:flex;flex-direction:column;gap:var(--spacing-16);padding:var(--spacing-20);background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.caja h2,.sub{font-family:var(--font-titulo);font-weight:400;font-size:1.9rem;color:var(--bordo)}
+label,.et{font-size:1.5rem;font-weight:600}
+input,select{min-height:44px;font-size:1.6rem!important}
+.campo{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 160px}
+.linea{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--spacing-12)}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{min-width:56px;padding:0 var(--spacing-12);color:var(--tinta);background:var(--crema-superficie);border:2px solid var(--crema-borde);box-shadow:none;text-transform:none;letter-spacing:0;font-weight:500}
+.op:hover{background:var(--mostaza-suave)}.op[aria-pressed=true]{color:var(--mostaza);background:var(--bordo);border-color:var(--mostaza);font-weight:700}
+.peli{display:flex;align-items:center;gap:var(--spacing-12)}.peli img{width:56px;aspect-ratio:2/3;object-fit:cover;border:2px solid var(--bordo);border-radius:4px}
+.peli b{font-size:1.8rem}
+.prev{display:flex;align-items:flex-start;gap:var(--spacing-12);padding:var(--spacing-12);background:var(--mostaza-suave);border:2px solid var(--mostaza);border-radius:var(--radio);font-weight:400;cursor:pointer}.prev input{flex-shrink:0;min-height:0!important;margin-top:2px}.prev .suave{color:var(--tinta)}
+/* calendario */
+.mes{display:flex;justify-content:space-between;align-items:center}.mes b{font-family:var(--font-titulo);font-weight:400;font-size:1.8rem;color:var(--bordo)}
+.flecha{width:44px;padding:0;color:var(--bordo);background:none;border:2px solid var(--crema-borde);box-shadow:none;font-size:2.2rem}.flecha:hover{background:var(--mostaza-suave)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal button{padding:0;min-height:44px}
+.cal .sem{color:var(--rojo-oscuro);background:none;border-color:transparent;box-shadow:none;font-size:1.4rem;text-decoration:underline;text-underline-offset:3px}
+.cal .sem:hover{background:var(--mostaza-suave)}
+.cal .op{min-width:0;font-size:1.6rem}.cal .op:disabled{opacity:.35}
+.hora{display:inline-flex;align-items:center;gap:6px;padding-left:var(--spacing-12);font-family:var(--font-titulo);font-size:2rem;color:var(--mostaza);background:var(--bordo);border-radius:var(--radio)}
+.hora button{width:40px;min-height:44px;padding:0;background:none;border:0;box-shadow:none;color:var(--crema-superficie)}
+/* A */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--spacing-20);align-items:start}
+.col{display:flex;flex-direction:column;gap:var(--spacing-20);min-width:0}
+.resumen{position:sticky;top:12px;border-top:8px solid var(--bordo)}
+.total{font-family:var(--font-titulo);font-size:4rem;line-height:1;color:var(--rojo-oscuro)}
+.lista{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow:auto;font-size:1.5rem}
+.lista li{display:flex;justify-content:space-between;gap:8px;padding-bottom:4px;border-bottom:1px dashed var(--crema-borde)}
+.falta{font-size:1.5rem;color:var(--error);font-weight:600}
+.ancho{width:100%}
+/* B */
+.angosto{width:100%;max-width:680px;margin:0 auto}
+.pasos{display:flex;gap:6px}.paso{flex:1;padding-top:8px;border-top:6px solid var(--crema-borde);font-size:1.4rem;color:var(--tinta-suave)}
+.paso.ya{border-color:var(--mostaza);color:var(--tinta)}.paso.act{border-color:var(--rojo);color:var(--tinta);font-weight:700}
+.pelis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:var(--spacing-12)}
+.pelis button{flex-direction:column;justify-content:flex-start;gap:6px;padding:6px;font-size:1.4rem}.pelis img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px}
+.pie{display:flex;justify-content:space-between;gap:var(--spacing-12)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;font-size:1.6rem}dt{color:var(--tinta-suave)}dd{font-weight:600}
+/* C */
+.dia{display:grid;grid-template-columns:110px minmax(0,1fr);gap:var(--spacing-12) var(--spacing-16);align-items:center;padding:var(--spacing-12) var(--spacing-16)}
+.dia+.dia{border-top:1px dashed var(--crema-borde)}.dia>b{font-family:var(--font-titulo);font-weight:400;font-size:1.8rem;color:var(--bordo)}
+.agenda{background:var(--crema-superficie);border:2px solid var(--crema-borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.pase{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:4px 12px;border:2px solid var(--crema-borde);border-radius:var(--radio);font-size:1.3rem}
+.pase strong{font-family:var(--font-titulo);font-weight:400;font-size:1.8rem;color:var(--rojo-oscuro)}.pase.nueva{background:var(--mostaza-suave);border-color:var(--mostaza)}
+.mas{min-height:52px;color:var(--bordo);background:none;border:2px dashed var(--bordo);box-shadow:none}.mas:hover{background:var(--mostaza-suave)}
+.alta{grid-column:1/-1;box-shadow:none;border-color:var(--mostaza)}
+@media(max-width:900px){.dos{grid-template-columns:minmax(0,1fr)}.resumen{position:static}}
+@media(max-width:480px){.caja{padding:var(--spacing-12)}.dia{grid-template-columns:84px minmax(0,1fr);padding:var(--spacing-12)}}
+</style></head><body><div class="pagina pag" id="app"></div>
+<script>
+const q=new URLSearchParams(location.search).get('op')||'a',op=q=='pre'?'a':q;
+const P=[['El Último Proyector','1 h 58 min','01'],['Noche de Estreno','1 h 42 min','02'],['La Sala Vacía','1 h 35 min','03'],['Butaca 14','1 h 50 min','05'],['Pochoclo Galáctico','1 h 32 min','06'],['Cortina Roja','2 h 5 min','07',{estreno:'2026-12-28',desde:'lun 21/12',precio:'3.500'}]];
+const ini=new URLSearchParams(location.search).get('vacio')===null;
+const e={p:0,m:11,d:new Set(ini?['2026-12-18','2026-12-19','2026-12-25','2026-12-26']:[]),h:ini?['17:00','19:30','22:00']:[],f:'2D',i:'Castellano',$:'5000',paso:2,abierto:'sáb 19/12',rep:1};
+if(q=='pre'){e.p=5;e.d=new Set(['2026-12-28','2026-12-29','2026-12-30']);e.$='6000'}e.pre=true;
+const pv=()=>P[e.p][3],MIN=()=>pv()?.estreno||HOY;function peli(i){e.p=i;[...e.d].forEach(x=>x<MIN()&&e.d.delete(x));pintar()}
+const HOY='2026-12-18',S=['lun','mar','mié','jue','vie','sáb','dom'],M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const corta=x=>{const d=new Date(x+'T12:00');return S[(d.getDay()+6)%7]+' '+x.slice(8)+'/'+x.slice(5,7)};
+const img=i=>`https://picsum.photos/seed/ph-p1-${P[i][2]}/400/600`;
+const diasMes=()=>{const n=new Date(2026,e.m+1,0).getDate();return [...Array(n)].map((_,i)=>new Date(2026,e.m,i+1,12))};
+function columna(c){const l=diasMes().filter(d=>(d.getDay()+6)%7==c).map(iso).filter(x=>x>=MIN());const t=l.every(x=>e.d.has(x));l.forEach(x=>t?e.d.delete(x):e.d.add(x));pintar()}
+function dia(x){e.d.has(x)?e.d.delete(x):e.d.add(x);pintar()}
+function agregarHora(){const v=document.getElementById('nh').value;if(v&&!e.h.includes(v))e.h=[...e.h,v].sort();pintar()}
+const ops=(k,l)=>`<div class="ops">${l.map(x=>`<button class="op" aria-pressed="${e[k]==x}" onclick="e['${k}']='${x}';pintar()">${x}</button>`).join('')}</div>`;
+const cal=()=>{const d=diasMes(),h=(d[0].getDay()+6)%7,y=new Date(2026,e.m,1).getFullYear();return `<div class="mes"><button class="flecha" aria-label="Mes anterior" onclick="if(e.m>11)e.m--;pintar()">‹</button><b>${M[e.m%12]} ${y}</b><button class="flecha" aria-label="Mes siguiente" onclick="e.m++;pintar()">›</button></div>
+<div class="cal">${S.map((s,i)=>`<button class="sem" onclick="columna(${i})" title="Marcar todos">${s}</button>`).join('')}${'<span></span>'.repeat(h)}${d.map(x=>`<button class="op" ${iso(x)<MIN()?'disabled':''} aria-pressed="${e.d.has(iso(x))}" onclick="dia('${iso(x)}')">${x.getDate()}</button>`).join('')}</div><p class="suave">Tocá un día para marcarlo, o el nombre del día (lun, mar…) para marcar todos los del mes.</p>`};
+const horas=()=>`<div class="ops">${e.h.map(h=>`<span class="hora">${h}<button aria-label="Quitar ${h}" onclick="e.h=e.h.filter(x=>x!='${h}');pintar()">✕</button></span>`).join('')||'<p class="suave">Todavía no agregaste horarios.</p>'}</div><div class="linea"><div class="campo" style="flex:0 1 150px"><label for="nh">Horario</label><input id="nh" type="time" step="300" value="20:00"></div><button class="btn btn--secundario" onclick="agregarHora()">+ Agregar</button></div>`;
+const selPeli=()=>`<div class="peli"><img src="${img(e.p)}" alt=""><div class="campo"><label for="sp">Película</label><select id="sp" onchange="peli(+this.value)">${P.map((x,i)=>`<option value="${i}" ${i==e.p?'selected':''}>${x[0]} (${x[1]})</option>`).join('')}</select></div></div>`;
+const precio=()=>`<div class="campo"><label for="pr">Precio ($)</label><input id="pr" type="number" value="${e.$}" onchange="e.$=this.value;pintar()"></div>`;
+const preventa=()=>pv()?`<label class="prev"><input type="checkbox" ${e.pre?'checked':''} onchange="e.pre=this.checked;pintar()"><span><b>Con preventa</b><br><span class="suave">${e.pre?`Se vende desde el ${pv().desde} a $ ${pv().precio}. Desde el estreno (${corta(pv().estreno)}), al precio de arriba.`:`Se vende recién desde el estreno (${corta(pv().estreno)}).`}</span></span></label>`:'';
+const N=()=>e.d.size*e.h.length;
+const lista=()=>`<ul class="lista">${[...e.d].sort().map(x=>`<li><span>${corta(x)}</span><b>${e.h.join(' · ')}</b></li>`).join('')}</ul>`;
+const falta=()=>[!e.d.size&&'Marcá al menos un día',!e.h.length&&'Agregá al menos un horario',!(+e.$>0)&&'Poné el precio'].filter(Boolean).map(x=>`<p class="falta">• ${x}</p>`).join('');
+const A=()=>`<div class="dos"><div class="col"><section class="caja"><h2>Qué se proyecta</h2>${selPeli()}<div class="linea"><div><p class="et">Formato</p>${ops('f',['2D','3D','4D','5D'])}</div><div><p class="et">Idioma</p>${ops('i',['Castellano','Subtitulada'])}</div>${precio()}</div>${preventa()}</section><section class="caja"><h2>Qué días</h2>${pv()?'<p class="suave">Se estrena el '+corta(pv().estreno)+': las funciones pueden empezar desde ese día.</p>':''}${cal()}</section><section class="caja"><h2>A qué hora</h2>${horas()}</section></div>
+<aside class="caja resumen"><h2>Vas a crear</h2><div class="total">${N()}</div><p>${N()==1?'función':'funciones'} de <b>${P[e.p][0]}</b><br><span class="suave">${e.f} · ${e.i} · $ ${(+e.$).toLocaleString('es-AR')}</span>${pv()&&e.pre?`<br><span class="chip chip--preventa" style="font-size:1.4rem;margin-top:6px">Preventa $ ${pv().precio} desde el ${pv().desde}</span>`:''}</p>${e.d.size?lista():''}${falta()}<button class="btn ancho">Crear ${N()||''} ${N()==1?'función':'funciones'}</button><p class="suave">La sala se asigna sola.</p></aside></div>`;
+const B=()=>{const T=['Película','Días','Horarios','Confirmar'];const c=[()=>`<h2>¿Qué película?</h2><div class="pelis">${P.map((x,i)=>`<button class="op" aria-pressed="${i==e.p}" onclick="peli(${i})"><img src="${img(i)}" alt="">${x[0]}</button>`).join('')}</div>`,()=>`<h2>¿Qué días?</h2>${cal()}<p><b>${e.d.size}</b> ${e.d.size==1?'día elegido':'días elegidos'}</p>`,()=>`<h2>¿A qué hora y cómo?</h2>${horas()}<div><p class="et">Formato</p>${ops('f',['2D','3D','4D','5D'])}</div><div><p class="et">Idioma</p>${ops('i',['Castellano','Subtitulada'])}</div>${precio()}`,()=>`<h2>Revisá y confirmá</h2><dl><dt>Película</dt><dd>${P[e.p][0]}</dd><dt>Formato</dt><dd>${e.f} · ${e.i}</dd><dt>Precio</dt><dd>$ ${(+e.$).toLocaleString('es-AR')}</dd><dt>Funciones</dt><dd>${N()}</dd></dl>${lista()}${falta()}`][e.paso-1]();
+return `<div class="angosto pag"><div class="pasos">${T.map((t,i)=>`<div class="paso ${i+1<e.paso?'ya':''} ${i+1==e.paso?'act':''}">${i+1}. ${t}</div>`).join('')}</div><section class="caja">${c}</section><div class="pie"><button class="btn btn--secundario" ${e.paso==1?'disabled':''} onclick="e.paso--;pintar()">← Atrás</button><button class="btn" onclick="if(e.paso<4)e.paso++;pintar()">${e.paso<4?'Siguiente →':'Crear '+N()+' funciones'}</button></div></div>`};
+const AG={'vie 18/12':[['17:00','2D'],['19:30','3D'],['22:00','2D']],'sáb 19/12':[['15:00','2D'],['17:30','2D']],'dom 20/12':[['15:00','2D']],'lun 21/12':[],'mar 22/12':[['19:00','2D']],'mié 23/12':[]};
+const C=()=>`<div class="peli"><img src="${img(0)}" alt=""><h1>El Último Proyector</h1></div><section class="agenda">${Object.entries(AG).map(([d,l])=>`<div class="dia"><b>${d}</b><div class="ops">${l.map(x=>`<span class="pase ${x[2]?'nueva':''}"><strong>${x[0]}</strong>${x[1]}</span>`).join('')}<button class="mas" onclick="e.abierto=e.abierto=='${d}'?'':'${d}';pintar()">+ Función</button></div>${e.abierto==d?`<div class="caja alta"><div class="linea"><div class="campo" style="flex:0 1 130px"><label for="nh">Horario</label><input id="nh" type="time" step="300" value="20:30"></div>${precio()}<div><p class="et">Formato</p>${ops('f',['2D','3D','4D','5D'])}</div><div><p class="et">Idioma</p>${ops('i',['Castellano','Subtitulada'])}</div></div><div class="linea"><div class="campo"><label for="rp">Repetir</label><select id="rp"><option>No repetir</option><option>Todos los ${d.slice(0,3)}, 4 semanas</option><option>Todos los ${d.slice(0,3)}, 8 semanas</option><option>Todos los días de esta semana</option></select></div><button class="btn" onclick="AG['${d}'].push([document.getElementById('nh').value,e.f,1]);AG['${d}'].sort();e.abierto='';pintar()">Agregar</button><button class="btn btn--secundario" onclick="e.abierto='';pintar()">Cerrar</button></div></div>`:''}</div>`).join('')}</section>`;
+function pintar(){const y=scrollY;app.innerHTML=`<button class="btn btn--secundario volver">← Volver</button>`+(op=='c'?'':'<h1 style="text-align:center">Crear funciones</h1>')+({a:A,b:B,c:C})[op]();scrollTo(0,y)}
+pintar();
+</script></body></html>
