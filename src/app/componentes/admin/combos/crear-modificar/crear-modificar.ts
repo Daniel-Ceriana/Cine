@@ -1,22 +1,26 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { form, FormField } from '@angular/forms/signals';
 import { ConfirmarSalida, confirmarDescartar } from '../../../../guards/salida-guard';
 import { ComboService } from '../../../../services/combo-service';
 import { ProductoService } from '../../../../services/producto-service';
 import { ProductoModel } from '../../../../modelos/producto-model';
+import { ComboConItems } from '../../../../modelos/combo-model';
+import { siguienteOrden } from '../../../../utilidades/ordenar';
+import { SelectorImagen } from '../../generico/selector-imagen/selector-imagen';
 import { PesosPipe } from '../../../../pipes/comunes/pesos.pipe';
 
-// Un renglón del combo: qué producto y cuántas unidades (texto, para poder validarlo y avisar en el resumen)
+// Un renglón del combo: qué producto y cuántas unidades
 interface RenglonCombo {
-  producto_id: string;
-  cantidad: string;
+  producto_id: string; // '' = sin elegir
+  cantidad: number;
 }
 
+// Crear o modificar un combo. Al costado, la cuenta: cuánto vale lo que incluye y cuánto ahorra el cliente
 @Component({
-  imports: [FormField, PesosPipe],
+  imports: [FormField, RouterLink, SelectorImagen, PesosPipe],
   selector: 'app-crear-modificar-combo',
-  styleUrls: ['../../../compartido/stylesCompartidos/forms.css', './crear-modificar.css'],
+  styleUrls: ['../../estilosAdmin/form-admin.css', './crear-modificar.css'],
   templateUrl: './crear-modificar.html',
 })
 export class CrearModificarCombo implements OnInit, ConfirmarSalida {
@@ -30,198 +34,158 @@ export class CrearModificarCombo implements OnInit, ConfirmarSalida {
   guardando = signal(false);
   intentoEnvio = signal(false);
 
-  comboId = signal<string | null>(null);
-  esEdicion = computed(() => this.comboId() !== null);
+  private combos = signal<ComboConItems[]>([]); // para saber qué lugar le toca a uno nuevo
+  combo = signal<ComboConItems | null>(null); // el que se modifica
+  esEdicion = computed(() => this.combo() !== null);
 
   productos = signal<ProductoModel[]>([]);
-  renglones = signal<RenglonCombo[]>([{ producto_id: '', cantidad: '1' }]);
-  renglonesModificados = signal(false); // los renglones no son parte del formulario: se avisa aparte si cambiaron
+  renglones = signal<RenglonCombo[]>([{ producto_id: '', cantidad: 1 }]);
+  entradas = signal(1);
 
   // La imagen es obligatoria: al modificar alcanza con la que ya tenía, al crear hay que elegir una
-  private imagenActual = signal('');
-  archivoSeleccionado = signal<File | null>(null);
-  previewUrl = signal<string | null>(null);
+  archivo = signal<File | null>(null);
+  previewUrl = signal('');
 
-  // Precio de entrada de referencia (la función futura más barata) para comparar con el precio del combo
-  precioEntradaReferencia = signal<number | null>(null);
+  // Precio de entrada de referencia (la función por venir más barata). null = no hay funciones cargadas
+  precioEntrada = signal<number | null>(null);
 
-  // Los números van como texto para poder validarlos y mostrar el aviso en el resumen
   private model = signal({
     nombre: '',
     descripcion: '',
-    precio: '',
-    cantidad_entradas: '1',
-    orden: '0',
+    precio: null as number | null, // null = sin cargar
     activo: true,
     destacado: false,
   });
   comboForm = form(this.model);
 
-  // Valor "suelto" de lo que incluye el combo: las entradas (al precio de referencia) y los productos
-  valorProductos = computed(() =>
-    this.renglones().reduce((suma, r) => {
+  // ---- La cuenta ----
+  // Los productos elegidos con su precio, para el detalle del resumen
+  detalle = computed(() =>
+    this.renglones().flatMap((r) => {
       const producto = this.productos().find((p) => p.id === r.producto_id);
-      const cantidad = this.aNumero(r.cantidad);
-      return suma + (producto && cantidad && cantidad > 0 ? producto.precio * cantidad : 0);
-    }, 0),
+      return producto ? [{ nombre: producto.nombre, cantidad: r.cantidad, total: producto.precio * r.cantidad }] : [];
+    }),
   );
-  valorEntradas = computed(() => {
-    const n = this.aNumero(this.model().cantidad_entradas);
-    return n && n > 0 ? n * (this.precioEntradaReferencia() ?? 0) : 0;
-  });
-  valorSuelto = computed(() => this.valorProductos() + this.valorEntradas());
+  valorEntradas = computed(() => this.entradas() * (this.precioEntrada() ?? 0));
+  valorSuelto = computed(() => this.detalle().reduce((suma, d) => suma + d.total, 0) + this.valorEntradas());
+  // Positivo: lo que ahorra el cliente. Negativo: el combo sale más caro que comprar por separado
+  ahorro = computed(() => this.valorSuelto() - (this.model().precio ?? 0));
 
-  // Aviso (no impide guardar): con un precio mayor al valor de lo que incluye, el cliente no verá "Ahorrás"
-  precioMayorAlValor = computed(() => {
-    const precio = this.aNumero(this.model().precio);
-    return precio !== null && precio > 0 && this.valorSuelto() > 0 && precio > this.valorSuelto();
-  });
-
+  // Todo lo que impide guardar, en lenguaje claro
   faltantes = computed<string[]>(() => {
     const m = this.model();
+    const nombre = m.nombre.trim().length;
+    const ids = this.renglones().map((r) => r.producto_id);
     const faltan: string[] = [];
 
-    if (m.nombre.trim().length < 2) faltan.push('Ingresá un nombre (mínimo 2 caracteres)');
-    if (m.nombre.trim().length > 100) faltan.push('El nombre no puede pasar los 100 caracteres');
-    if (m.descripcion.trim().length > 300) faltan.push('La descripción no puede pasar los 300 caracteres');
-
-    const precio = this.aNumero(m.precio);
-    if (precio === null || precio <= 0) faltan.push('Ingresá un precio mayor a 0');
-
-    const entradas = this.aNumero(m.cantidad_entradas);
-    if (entradas === null || !Number.isInteger(entradas) || entradas < 1) {
-      faltan.push('La cantidad de entradas tiene que ser un número entero, 1 o más');
-    }
-
-    const orden = this.aNumero(m.orden);
-    if (orden === null || !Number.isInteger(orden) || orden < 0) {
-      faltan.push('El orden tiene que ser un número entero, 0 o mayor');
-    }
-
-    const renglones = this.renglones();
-    if (renglones.some((r) => !r.producto_id)) {
-      faltan.push('Elegí un producto en cada renglón (o quitá los renglones vacíos)');
-    } else if (renglones.length === 0) {
-      faltan.push('El combo tiene que incluir al menos un producto');
-    }
-    if (renglones.some((r) => {
-      const c = this.aNumero(r.cantidad);
-      return c === null || !Number.isInteger(c) || c < 1;
-    })) {
-      faltan.push('La cantidad de cada producto tiene que ser un número entero, 1 o más');
-    }
-    const ids = renglones.map((r) => r.producto_id).filter((id) => id);
-    if (new Set(ids).size !== ids.length) faltan.push('Hay productos repetidos: sumá las unidades en un solo renglón');
-
-    if (!this.archivoSeleccionado() && !this.imagenActual()) faltan.push('Elegí una imagen del combo');
-
+    if (nombre < 2 || nombre > 100) faltan.push('Nombre: entre 2 y 100 caracteres');
+    if (m.descripcion.trim().length > 300) faltan.push('Descripción: como máximo 300 caracteres');
+    if (ids.length === 0) faltan.push('Agregá al menos un producto');
+    else if (ids.includes('')) faltan.push('Elegí el producto de cada renglón, o quitá los vacíos');
+    if (!((m.precio ?? 0) > 0)) faltan.push('Precio: mayor a 0');
+    if (!this.previewUrl()) faltan.push('Elegí una imagen');
     return faltan;
   });
+
+  // Cambios sin guardar: se compara con una "foto" de cuando se abrió la pantalla
+  private estado = computed(() =>
+    JSON.stringify([this.model(), this.entradas(), this.renglones(), this.previewUrl()]),
+  );
+  private estadoInicial = signal(this.estado());
 
   async ngOnInit() {
     this.cargando.set(true);
     try {
-      const [productos, referencia] = await Promise.all([
+      const [productos, combos, referencia] = await Promise.all([
         this.productoService.getAll(),
+        this.comboService.getAll(),
         this.comboService.getPrecioEntradaReferencia().catch(() => null),
       ]);
       this.productos.set(productos);
-      this.precioEntradaReferencia.set(referencia);
+      this.combos.set(combos);
+      this.precioEntrada.set(referencia);
 
       const id = this.route.snapshot.queryParamMap.get('id');
-      if (!id) return;
-
-      this.comboId.set(id);
-      const combo = await this.comboService.getById(id);
-      this.model.set({
-        nombre: combo.nombre,
-        descripcion: combo.descripcion ?? '',
-        precio: String(combo.precio),
-        cantidad_entradas: String(combo.cantidad_entradas),
-        orden: String(combo.orden),
-        activo: combo.activo,
-        destacado: combo.destacado,
-      });
-      this.renglones.set(combo.combo_items.map((i) => ({ producto_id: i.producto_id, cantidad: String(i.cantidad) })));
-      this.imagenActual.set(combo.imagen_url);
-      this.previewUrl.set(combo.imagen_url);
+      if (id) this.cargarCombo(id);
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cargar el combo');
     } finally {
+      this.estadoInicial.set(this.estado());
       this.cargando.set(false);
     }
   }
 
-  private aNumero(texto: string): number | null {
-    const limpio = texto.trim().replace(',', '.');
-    if (limpio === '') return null;
-    const n = Number(limpio);
-    return Number.isNaN(n) ? null : n;
+  private cargarCombo(id: string) {
+    const combo = this.combos().find((c) => c.id === id);
+    if (!combo) throw new Error('El combo no existe');
+
+    this.combo.set(combo);
+    this.entradas.set(combo.cantidad_entradas);
+    this.renglones.set(combo.combo_items.map((i) => ({ producto_id: i.producto_id, cantidad: i.cantidad })));
+    this.previewUrl.set(combo.imagen_url);
+    this.model.set({
+      nombre: combo.nombre,
+      descripcion: combo.descripcion ?? '',
+      precio: combo.precio,
+      activo: combo.activo,
+      destacado: combo.destacado,
+    });
   }
 
   // ---- Productos del combo ----
   agregarRenglon() {
-    this.renglones.update((r) => [...r, { producto_id: '', cantidad: '1' }]);
-    this.renglonesModificados.set(true);
+    this.renglones.update((r) => [...r, { producto_id: '', cantidad: 1 }]);
   }
 
   quitarRenglon(indice: number) {
     this.renglones.update((r) => r.filter((_, i) => i !== indice));
-    this.renglonesModificados.set(true);
   }
 
-  cambiarRenglon(indice: number, cambios: Partial<RenglonCombo>) {
-    this.renglones.update((r) => r.map((x, i) => (i === indice ? { ...x, ...cambios } : x)));
-    this.renglonesModificados.set(true);
+  elegirProducto(indice: number, producto_id: string) {
+    this.renglones.update((r) => r.map((x, i) => (i === indice ? { ...x, producto_id } : x)));
   }
 
-  // canDeactivate: el formulario, los productos o la imagen elegida cuentan como cambios sin guardar
+  cambiarCantidad(indice: number, cantidad: number) {
+    this.renglones.update((r) => r.map((x, i) => (i === indice ? { ...x, cantidad } : x)));
+  }
+
+  // Un producto va en un solo renglón (con su cantidad): el que ya está en otro no se puede volver a elegir
+  usadoEnOtro(productoId: string, indice: number): boolean {
+    return this.renglones().some((r, i) => i !== indice && r.producto_id === productoId);
+  }
+
+  // canDeactivate: si hay cambios sin guardar, se pide confirmación antes de salir
   puedeSalir(): boolean {
-    return confirmarDescartar(
-      this.comboForm().dirty() || this.renglonesModificados() || this.archivoSeleccionado() !== null,
-    );
+    return confirmarDescartar(this.estado() !== this.estadoInicial());
   }
 
-  onFileSelected(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-
-    this.archivoSeleccionado.set(file);
-    this.previewUrl.set(URL.createObjectURL(file));
-  }
-
-  async onSubmit(event: Event) {
+  async guardar(event: Event) {
     event.preventDefault();
     this.errorMsg.set('');
     this.intentoEnvio.set(true);
-    if (this.faltantes().length > 0) return;
+    if (this.faltantes().length > 0 || this.guardando()) return;
 
     this.guardando.set(true);
     try {
       const m = this.model();
-
-      let imagenUrl = this.imagenActual();
-      const archivo = this.archivoSeleccionado();
-      if (archivo) imagenUrl = await this.comboService.subirImagen(archivo);
+      const archivo = this.archivo();
+      const combo = this.combo();
 
       await this.comboService.guardar(
-        this.comboId(),
+        combo?.id ?? null,
         {
+          ...m,
           nombre: m.nombre.trim(),
           descripcion: m.descripcion.trim() || null,
-          imagen_url: imagenUrl,
-          precio: this.aNumero(m.precio)!,
-          cantidad_entradas: this.aNumero(m.cantidad_entradas)!,
-          orden: this.aNumero(m.orden)!,
-          activo: m.activo,
-          destacado: m.destacado,
+          precio: m.precio!, // faltantes ya controló que esté cargado
+          cantidad_entradas: this.entradas(),
+          imagen_url: archivo ? await this.comboService.subirImagen(archivo) : combo!.imagen_url,
+          orden: combo?.orden ?? siguienteOrden(this.combos()), // uno nuevo va al final; se mueve desde el listado
         },
-        this.renglones().map((r) => ({ producto_id: r.producto_id, cantidad: this.aNumero(r.cantidad)! })),
+        this.renglones(),
       );
 
-      this.comboForm().reset();
-      this.renglonesModificados.set(false);
-      this.archivoSeleccionado.set(null);
+      this.estadoInicial.set(this.estado()); // ya se guardó: salir no es perder cambios
       this.router.navigate(['/admin/combos']);
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo guardar el combo');

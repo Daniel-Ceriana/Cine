@@ -7,6 +7,7 @@ import { textoResumenCancelacion } from '../../../../utilidades/resumen-cancelac
 import { hoyAr, sumarDias } from '../../../../utilidades/fechas-ar';
 import { ConfirmarSalida, confirmarDescartar } from '../../../../guards/salida-guard';
 import { SelectorFecha } from '../../../compartido/selector-fecha/selector-fecha';
+import { SelectorImagen } from '../../generico/selector-imagen/selector-imagen';
 import { DuracionPipe } from '../../../../pipes/comunes/duracion.pipe';
 import { FechaNumericaPipe } from '../../../../pipes/comunes/fecha-numerica.pipe';
 import { PesosPipe } from '../../../../pipes/comunes/pesos.pipe';
@@ -17,7 +18,7 @@ const MAX_SINOPSIS = 1000;
 // Crear o modificar una película. A la izquierda se cargan los datos; a la derecha, la vista previa muestra
 // cómo va a quedar la tarjeta y qué falta para guardar.
 @Component({
-  imports: [FormField, RouterLink, SelectorFecha, DuracionPipe, FechaNumericaPipe, PesosPipe, RestriccionEdadPipe],
+  imports: [FormField, RouterLink, SelectorFecha, SelectorImagen, DuracionPipe, FechaNumericaPipe, PesosPipe, RestriccionEdadPipe],
   selector: 'app-crear-modificar',
   styleUrls: ['../../estilosAdmin/form-admin.css', './crear-modificar.css'],
   templateUrl: './crear-modificar.html',
@@ -39,8 +40,7 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
   esEdicion = computed(() => this.peliculaId() !== null);
   private estrenoOriginal = '';
 
-  private archivo = signal<File | null>(null);
-  nombreArchivo = computed(() => this.archivo()?.name ?? '');
+  archivo = signal<File | null>(null);
   previewUrl = signal('');
 
   generos = signal<Genero[]>([]);
@@ -149,19 +149,6 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
 
   alternarGenero(id: number) {
     this.generosElegidos.update((ids) => (ids.includes(id) ? ids.filter((g) => g !== id) : [...ids, id]));
-  }
-
-  elegirImagen(event: Event) {
-    const archivo = (event.target as HTMLInputElement).files?.[0];
-    if (!archivo) return; // cerró el diálogo sin elegir: queda la que estaba
-
-    if (!archivo.type.startsWith('image/')) {
-      this.errorMsg.set('El archivo elegido no es una imagen');
-      return;
-    }
-    this.errorMsg.set('');
-    this.archivo.set(archivo);
-    this.previewUrl.set(URL.createObjectURL(archivo)); // dirección temporal para verla antes de subirla
   }
 
   // Si el estreno se pasa a una fecha posterior, la base cancela (con compensación) las funciones que queden

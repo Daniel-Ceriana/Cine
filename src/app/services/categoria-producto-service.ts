@@ -45,6 +45,12 @@ export class CategoriaProductoService {
     return data as CategoriaProductoModel;
   }
 
+  // Entre las categorías: el número más bajo se muestra primero
+  async cambiarOrden(id: string, orden: number): Promise<void> {
+    const { error } = await this.supabase.client.from(this.tabla).update({ orden }).eq('id', id);
+    if (error) throw error;
+  }
+
   async eliminar(id: string): Promise<void> {
     const { error } = await this.supabase.client.from(this.tabla).delete().eq('id', id);
     this.lanzarSiHayError(error);

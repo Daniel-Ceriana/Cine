@@ -5,70 +5,90 @@
     etiquetaCrear="Crear producto"
     etiquetaVer="Ver productos"></app-menu-crear-ver>
 
-<div class="pagina">
-  <div class="barra">
-    <input
-      type="text"
-      class="barra__buscar"
-      placeholder="Buscar producto por nombre"
-      aria-label="Buscar producto por nombre"
-      [value]="busqueda()"
-      (input)="busqueda.set($any($event.target).value)" />
-    <a class="btn btn--secundario" routerLink="/admin/productos/categorias">Administrar categorías</a>
-  </div>
+<div class="pagina listado">
+  <form class="filtros" (submit)="$event.preventDefault()">
+    <div class="filtros__campo">
+      <label for="productos-buscar">Buscar</label>
+      <input id="productos-buscar" type="text" placeholder="Nombre del producto" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+    </div>
+    <a class="btn productos__categorias" routerLink="/admin/productos/categorias">Categorías</a>
+  </form>
 
   @if (cargando()) {
-    <p>Cargando productos...</p>
+    <p class="listado__mensaje">Cargando productos...</p>
   }
   @if (errorMsg()) {
-    <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
+    <p class="error" role="alert">{{ errorMsg() }}</p>
   }
-  @if (!cargando() && categorias().length === 0) {
-    <p>Todavía no hay categorías. Creá la primera en "Administrar categorías".</p>
+  @if (!cargando() && !errorMsg() && categorias().length === 0) {
+    <p class="listado__mensaje">Todavía no hay categorías. Creá la primera en "Categorías".</p>
+  }
+  @if (busqueda() && (productos() | filtrar: busqueda() : ['nombre']).length === 0) {
+    <p class="listado__mensaje">Ningún producto coincide con la búsqueda.</p>
   }
 
   @for (cat of categorias(); track cat.id) {
-    <section class="categoria">
-      <h2 class="categoria__titulo">
-        {{ cat.nombre }}
-        @if (!cat.activa) {
-          <span class="chip chip--rojo">{{ cat.activa | estadoCategoria }}</span>
+    @let todos = porCategoria().get(cat.id) ?? [];
+    @let visibles = todos | filtrar: busqueda() : ['nombre'];
+
+    <!-- al buscar se ocultan las categorías sin resultados -->
+    @if (!busqueda() || visibles.length > 0) {
+      <section class="categoria">
+        <h2 class="categoria__titulo">
+          {{ cat.nombre }}
+          @if (!cat.activa) {
+            <span class="chip chip--rojo">Categoría {{ cat.activa | estadoCategoria }}: el cliente no la ve</span>
+          }
+        </h2>
+
+        @if (todos.length === 0) {
+          <p class="listado__mensaje">Esta categoría todavía no tiene productos.</p>
+        } @else {
+          <ul class="lista">
+            @for (p of visibles; track p.id) {
+              @let combos = nombresCombos(p.id);
+              <li class="fila" [class.fila--inactiva]="!p.activo">
+                <!-- buscando no se ordena: en la lista filtrada no se ve entre qué productos queda -->
+                <div class="fila__orden">
+                  @if (!busqueda()) {
+                    <button type="button" class="fila__flecha" [attr.aria-label]="'Subir ' + p.nombre" [disabled]="guardando() || $first" (click)="mover(todos, $index, $index - 1)">↑</button>
+                    <button type="button" class="fila__flecha" [attr.aria-label]="'Bajar ' + p.nombre" [disabled]="guardando() || $last" (click)="mover(todos, $index, $index + 1)">↓</button>
+                  }
+                </div>
+
+                <img class="fila__foto" [src]="p.imagen_url" alt="" />
+
+                <div class="fila__info">
+                  <h3 class="fila__nombre">{{ p.nombre }}</h3>
+                  @if (p.descripcion) {
+                    <p class="fila__detalle">{{ p.descripcion }}</p>
+                  }
+                  <div class="fila__chips">
+                    <span class="chip" [class.chip--rojo]="!p.activo">{{ p.activo | estadoProducto }}</span>
+                    @if (p.costo_puntos) {
+                      <span class="chip">{{ p.costo_puntos }} puntos</span>
+                    }
+                  </div>
+                  @if (combos) {
+                    <p class="fila__detalle">En combo: {{ combos }}</p>
+                  }
+                </div>
+
+                <p class="fila__precio texto-ticket">{{ p.precio | pesos }}</p>
+
+                <div class="fila__acciones">
+                  <a class="btn" routerLink="/admin/productos/crear" [queryParams]="{ id: p.id }" [attr.aria-label]="'Modificar ' + p.nombre">Modificar</a>
+                  <button type="button" class="fila__secundaria" [disabled]="guardando()" (click)="alternarActivo(p)">{{ p.activo ? 'Desactivar' : 'Activar' }}</button>
+                  <!-- si está en un combo la base no deja eliminarlo: hay que sacarlo del combo o desactivarlo -->
+                  @if (!combos) {
+                    <button type="button" class="fila__secundaria" [disabled]="guardando()" (click)="eliminar(p)">Eliminar</button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
         }
-      </h2>
-
-      <div class="categoria__lista">
-        @for (p of (porCategoria().get(cat.id) ?? []) | filtrar: busqueda() : ['nombre']; track p.id) {
-          <article class="producto ticket" [class.producto--inactivo]="!p.activo">
-            <img class="producto__imagen" [src]="p.imagen_url" [alt]="p.nombre" />
-
-            <div class="producto__info">
-              <h3 class="producto__nombre">{{ p.nombre }}</h3>
-              @if (p.descripcion) {
-                <p class="producto__descripcion">{{ p.descripcion }}</p>
-              }
-              <p class="producto__precio texto-ticket">{{ p.precio | pesos }}</p>
-              <div class="producto__chips">
-                <span class="chip" [class.chip--rojo]="!p.activo">{{ p.activo | estadoProducto }}</span>
-                @if (p.costo_puntos) {
-                  <span class="chip">Canje: {{ p.costo_puntos }} pts</span>
-                }
-              </div>
-            </div>
-
-            <div class="producto__acciones">
-              <button type="button" (click)="onClickModificar(p)">Modificar</button>
-              <button type="button" class="btn--secundario" (click)="alternarActivo(p)">
-                {{ p.activo ? 'Desactivar' : 'Activar' }}
-              </button>
-              <button type="button" class="btn--secundario" (click)="eliminar(p)">Eliminar</button>
-            </div>
-          </article>
-        } @empty {
-          <p class="categoria__vacia">
-            {{ busqueda() ? 'Ningún producto coincide con la búsqueda.' : 'Esta categoría todavía no tiene productos.' }}
-          </p>
-        }
-      </div>
-    </section>
+      </section>
+    }
   }
 </div>

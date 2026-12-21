@@ -1,85 +1,61 @@
 <div class="pagina categorias">
-  <h1 class="titulo-pagina">Categorías del candy</h1>
+  <a class="btn btn--secundario volver" routerLink="/admin/productos">← Volver</a>
+  <h1>Categorías del candy</h1>
+  <p class="intro">Agrupan los productos y se muestran en este orden. El cliente no ve los productos de una categoría inactiva.</p>
 
-  <p class="categorias__intro">
-    Las categorías agrupan los productos (pochoclos, bebidas, golosinas...). Se muestran en el orden indicado, de menor a
-    mayor. Si desactivás una categoría, el cliente deja de ver todos sus productos.
-  </p>
+  <form class="nueva" (submit)="crear($event)" novalidate>
+    <div class="nueva__campo">
+      <label for="categoria-nueva">Nueva categoría</label>
+      <input id="categoria-nueva" type="text" placeholder="Ej.: Pochoclos" [maxLength]="maxNombre" [value]="nombreNuevo()" (input)="nombreNuevo.set($any($event.target).value)" />
+    </div>
+    <button type="submit" class="btn" [disabled]="guardando() || !nombreNuevo().trim()">Crear</button>
+  </form>
 
-  <a class="categorias__volver" routerLink="/admin/productos">&larr; Volver a productos</a>
-
+  @if (errorMsg()) {
+    <p class="error" role="alert">{{ errorMsg() }}</p>
+  }
   @if (cargando()) {
     <p>Cargando...</p>
-  }
-  @if (errorMsg()) {
-    <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
-  }
-  @if (okMsg()) {
-    <p class="ok" role="status">{{ okMsg() }}</p>
+  } @else if (categorias().length === 0 && !errorMsg()) {
+    <p>Todavía no hay categorías.</p>
   }
 
-  <section class="bloque ticket">
-    <h2>Categorías</h2>
-
-    @if (categorias().length === 0 && !cargando()) {
-      <p class="bloque__ayuda">Todavía no hay categorías. Creá la primera abajo.</p>
-    }
-
+  @if (categorias().length > 0) {
     <ul class="lista">
       @for (c of categorias(); track c.id) {
-        <li class="lista__item" [class.lista__item--inactivo]="!c.activa">
-          <div class="lista__info">
-            <p class="lista__nombre">{{ c.nombre }}</p>
-            <p class="lista__meta">Orden {{ c.orden }}</p>
+        @let productos = cantidades().get(c.id) ?? 0;
+        <li class="fila" [class.fila--inactiva]="!c.activa">
+          <div class="fila__orden">
+            <button type="button" class="fila__flecha" [attr.aria-label]="'Subir ' + c.nombre" [disabled]="guardando() || $first" (click)="mover($index, $index - 1)">↑</button>
+            <button type="button" class="fila__flecha" [attr.aria-label]="'Bajar ' + c.nombre" [disabled]="guardando() || $last" (click)="mover($index, $index + 1)">↓</button>
           </div>
-          <span class="chip" [class.chip--rojo]="!c.activa">{{ c.activa | estadoCategoria }}</span>
-          <button type="button" (click)="editar(c)">Modificar</button>
-          <button type="button" class="btn--secundario" (click)="alternarActiva(c)" [disabled]="guardando()">
-            {{ c.activa ? 'Desactivar' : 'Activar' }}
-          </button>
-          <button type="button" class="btn--secundario" (click)="eliminar(c)" [disabled]="guardando()">Eliminar</button>
+
+          @if (editando()?.id === c.id) {
+            <form class="edicion" (submit)="guardarNombre($event)" (keydown.escape)="editando.set(null)" novalidate>
+              <input type="text" [attr.aria-label]="'Nombre de ' + c.nombre" [maxLength]="maxNombre" [value]="nombreEditado()" (input)="nombreEditado.set($any($event.target).value)" />
+              <button type="submit" class="btn" [disabled]="guardando() || !nombreEditado().trim()">Guardar</button>
+              <button type="button" class="fila__secundaria" (click)="editando.set(null)">Cancelar</button>
+            </form>
+          } @else {
+            <div class="fila__info">
+              <h2 class="fila__nombre">{{ c.nombre }}</h2>
+              <div class="fila__chips">
+                <span class="chip" [class.chip--rojo]="!c.activa">{{ c.activa | estadoCategoria }}</span>
+                <span class="fila__detalle">{{ productos }} {{ productos === 1 ? 'producto' : 'productos' }}</span>
+              </div>
+            </div>
+
+            <div class="fila__acciones">
+              <button type="button" class="btn" [attr.aria-label]="'Modificar ' + c.nombre" (click)="editar(c)">Modificar</button>
+              <button type="button" class="fila__secundaria" [disabled]="guardando()" (click)="alternarActiva(c)">{{ c.activa ? 'Desactivar' : 'Activar' }}</button>
+              <!-- con productos la base no deja eliminarla: se desactiva -->
+              @if (productos === 0) {
+                <button type="button" class="fila__secundaria" [disabled]="guardando()" (click)="eliminar(c)">Eliminar</button>
+              }
+            </div>
+          }
         </li>
       }
     </ul>
-  </section>
-
-  <section class="bloque ticket">
-    <h2>{{ editandoId() ? 'Modificar categoría' : 'Nueva categoría' }}</h2>
-
-    <form class="formulario" (submit)="guardarCategoria($event)" novalidate>
-      <div class="campos-fila">
-        <div class="campo campo--ancho">
-          <label for="nombre">Nombre</label>
-          <input id="nombre" type="text" [formField]="categoriaForm.nombre" placeholder="Ej.: Pochoclos" />
-        </div>
-        <div class="campo">
-          <label for="orden">Orden</label>
-          <input id="orden" type="text" inputmode="numeric" [formField]="categoriaForm.orden" />
-        </div>
-      </div>
-
-      <label class="check">
-        <input type="checkbox" [formField]="categoriaForm.activa" />
-        Activa
-      </label>
-
-      @if (intentoEnvio() && faltantes().length > 0) {
-        <div class="faltantes" role="alert">
-          <p class="faltantes__titulo">Falta completar:</p>
-          <ul class="faltantes__lista">
-            @for (m of faltantes(); track m) {
-              <li>{{ m }}</li>
-            }
-          </ul>
-        </div>
-      }
-
-      <div class="acciones">
-        <button type="submit" [disabled]="guardando()">{{ editandoId() ? 'Guardar cambios' : 'Crear categoría' }}</button>
-        @if (editandoId()) {
-          <button type="button" class="btn--secundario" (click)="cancelarEdicion()">Cancelar</button>
-        }
-      </div>
-    </form>
-  </section>
+  }
 </div>

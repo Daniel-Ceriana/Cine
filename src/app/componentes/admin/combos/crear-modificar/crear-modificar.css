@@ -1,49 +1,110 @@
-.renglones {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-8);
-    margin-bottom: var(--spacing-8);
+/* Lo común (bloques, campos, casillas, vista previa) está en estilosAdmin/form-admin.css */
+.previa {
+    --proporcion: 4 / 3;
 }
 
+/* Un renglón por producto: qué es, cantidad y quitar */
 .renglon {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 44px;
     align-items: center;
     gap: var(--spacing-8);
 }
 
-.renglon__producto {
-    flex: 1;
-    min-width: 160px;
+.renglon__fijo {
+    font-size: 1.6rem;
+    font-weight: 600;
 }
 
-.renglon__cantidad {
-    width: 70px;
+.renglon select {
+    min-height: 44px;
 }
 
-.advertencia {
-    padding: var(--spacing-12) var(--spacing-16);
-    background-color: var(--mostaza-suave);
-    border: 2px solid var(--mostaza);
-    border-radius: var(--radio);
-    font-size: var(--font-xsmall);
+.cantidad {
+    display: flex;
+    align-items: center;
 }
 
-.faltantes {
-    padding: var(--spacing-12) var(--spacing-16);
-    background-color: #FBE3DF;
-    border: 2px solid var(--error);
-    border-radius: var(--radio);
+.cantidad .opcion {
+    min-width: 44px;
+    font-size: 2rem;
 }
 
-.faltantes__titulo {
-    font-size: var(--font-xsmall);
+.cantidad__valor {
+    min-width: 36px;
+    font-size: 1.7rem;
     font-weight: 700;
+    text-align: center;
+}
+
+.quitar {
+    padding: 0;
+    font-size: 1.6rem;
+    color: var(--rojo-oscuro);
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.quitar:hover {
+    background-color: var(--mostaza-suave);
+}
+
+.agregar {
+    align-self: flex-start;
+}
+
+.precio {
+    max-width: 220px;
+}
+
+/* ---- La cuenta ---- */
+.cuenta {
+    font-size: 1.5rem;
+}
+
+.cuenta div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding: 4px 0;
+}
+
+.cuenta dd {
+    white-space: nowrap;
+}
+
+.cuenta__total {
+    font-weight: 700;
+    border-top: 1px dashed var(--crema-borde);
+}
+
+.resumen .ahorro {
+    padding: var(--spacing-8);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    background-color: var(--mostaza-suave);
+    border-radius: var(--radio);
+}
+
+.resumen .advertencia {
+    font-size: 1.4rem;
     color: var(--error);
 }
 
-.faltantes__lista {
-    margin: var(--spacing-8) 0 0 var(--spacing-20);
-    list-style: disc;
-    font-size: var(--font-xsmall);
+/* Celular: el producto ocupa el renglón y la cantidad va debajo */
+@media (max-width: 480px) {
+    .renglon {
+        grid-template-columns: minmax(0, 1fr) 44px;
+    }
+
+    .renglon select {
+        grid-column: 1 / -1;
+    }
+
+    .renglon__fijo + .cantidad {
+        grid-column: 1;
+        grid-row: 2;
+    }
 }

@@ -5,65 +5,75 @@
     etiquetaCrear="Crear combo"
     etiquetaVer="Ver combos"></app-menu-crear-ver>
 
-<div class="pagina">
-  <div class="barra">
-    <input
-      type="text"
-      class="barra__buscar"
-      placeholder="Buscar combo por nombre"
-      aria-label="Buscar combo por nombre"
-      [value]="busqueda()"
-      (input)="busqueda.set($any($event.target).value)" />
-  </div>
+<div class="pagina listado">
+  <form class="filtros" (submit)="$event.preventDefault()">
+    <div class="filtros__campo">
+      <label for="combos-buscar">Buscar</label>
+      <input id="combos-buscar" type="text" placeholder="Nombre del combo" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+    </div>
+  </form>
+
+  @let visibles = combos() | filtrar: busqueda() : ['nombre'];
 
   @if (cargando()) {
-    <p>Cargando combos...</p>
+    <p class="listado__mensaje">Cargando combos...</p>
   }
   @if (errorMsg()) {
-    <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
+    <p class="error" role="alert">{{ errorMsg() }}</p>
   }
-  @if (!cargando() && combos().length === 0) {
-    <p>Todavía no hay combos creados.</p>
+  @if (!cargando() && !errorMsg() && combos().length === 0) {
+    <p class="listado__mensaje">Todavía no hay combos creados.</p>
+  } @else if (busqueda() && visibles.length === 0) {
+    <p class="listado__mensaje">Ningún combo coincide con la búsqueda.</p>
   }
 
-  <section class="combos__lista">
-    @for (c of combos() | filtrar: busqueda() : ['nombre']; track c.id) {
-      <article class="combo ticket" [class.combo--inactivo]="!c.activo">
-        <img class="combo__imagen" [src]="c.imagen_url" [alt]="c.nombre" />
+  @if (visibles.length > 0) {
+    <div>
+      <p class="nota">El cliente los ve en este orden, con los destacados siempre primero.</p>
+      <ul class="lista">
+        @for (c of visibles; track c.id) {
+          @let inactivos = productosInactivos(c);
+          @let ahorra = ahorro(c);
+          <li class="fila" [class.fila--inactiva]="!c.activo">
+            <div class="fila__orden">
+              @if (!busqueda()) {
+                <button type="button" class="fila__flecha" [attr.aria-label]="'Subir ' + c.nombre" [disabled]="guardando() || $first" (click)="mover($index, $index - 1)">↑</button>
+                <button type="button" class="fila__flecha" [attr.aria-label]="'Bajar ' + c.nombre" [disabled]="guardando() || $last" (click)="mover($index, $index + 1)">↓</button>
+              }
+            </div>
 
-        <div class="combo__info">
-          <h3 class="combo__nombre">{{ c.nombre }}</h3>
-          @if (c.descripcion) {
-            <p class="combo__descripcion">{{ c.descripcion }}</p>
-          }
-          <p class="combo__incluye">
-            Incluye: {{ entradas(c) }}
-            @for (i of c.combo_items; track i.producto_id) {
-              + {{ i.cantidad }} × {{ i.productos.nombre }}
-            }
-          </p>
-          <p class="combo__precio texto-ticket">{{ c.precio | pesos }}</p>
-          <div class="combo__chips">
-            <span class="chip" [class.chip--rojo]="!c.activo">{{ c.activo | estadoProducto }}</span>
-            @if (c.destacado) {
-              <span class="chip chip--preventa">Destacado</span>
-            }
-          </div>
-          @if (c.activo && tieneProductosInactivos(c)) {
-            <p class="combo__aviso" role="note">
-              El cliente no lo ve: alguno de sus productos (o su categoría) está inactivo.
-            </p>
-          }
-        </div>
+            <img class="fila__foto" [src]="c.imagen_url" alt="" />
 
-        <div class="combo__acciones">
-          <button type="button" (click)="onClickModificar(c)">Modificar</button>
-          <button type="button" class="btn--secundario" (click)="alternarActivo(c)">
-            {{ c.activo ? 'Desactivar' : 'Activar' }}
-          </button>
-          <button type="button" class="btn--secundario" (click)="eliminar(c)">Eliminar</button>
-        </div>
-      </article>
-    }
-  </section>
+            <div class="fila__info">
+              <h2 class="fila__nombre">{{ c.nombre }}</h2>
+              <p class="fila__detalle">{{ incluye(c) }}</p>
+              <div class="fila__chips">
+                <span class="chip" [class.chip--rojo]="!c.activo">{{ c.activo | estadoProducto }}</span>
+                @if (c.destacado) {
+                  <span class="chip chip--preventa">★ Destacado</span>
+                }
+              </div>
+              @if (c.activo && inactivos) {
+                <p class="aviso" role="note">El cliente no lo ve: no está disponible {{ inactivos }}.</p>
+              }
+            </div>
+
+            <div class="fila__precio">
+              <p class="texto-ticket precio">{{ c.precio | pesos }}</p>
+              @if (ahorra > 0) {
+                <p class="fila__detalle">Ahorra {{ ahorra | pesos }}*</p>
+              }
+            </div>
+
+            <div class="fila__acciones">
+              <a class="btn" routerLink="/admin/combos/crear" [queryParams]="{ id: c.id }" [attr.aria-label]="'Modificar ' + c.nombre">Modificar</a>
+              <button type="button" class="fila__secundaria" [disabled]="guardando()" (click)="alternarActivo(c)">{{ c.activo ? 'Desactivar' : 'Activar' }}</button>
+              <button type="button" class="fila__secundaria" [disabled]="guardando()" (click)="eliminar(c)">Eliminar</button>
+            </div>
+          </li>
+        }
+      </ul>
+      <p class="nota">* Aproximado: compara con comprar todo por separado, tomando la entrada más barata de las funciones por venir.</p>
+    </div>
+  }
 </div>

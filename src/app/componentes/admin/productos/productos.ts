@@ -1,9 +1,12 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MenuCrearVer } from '../generico/menu-crear-ver/menu-crear-ver';
 import { ProductoService } from '../../../services/producto-service';
 import { CategoriaProductoService } from '../../../services/categoria-producto-service';
+import { ComboService } from '../../../services/combo-service';
 import { CategoriaProductoModel, ProductoModel } from '../../../modelos/producto-model';
+import { ComboConItems } from '../../../modelos/combo-model';
+import { reordenar } from '../../../utilidades/ordenar';
 import { EstadoProductoPipe, EstadoCategoriaPipe } from '../../../pipes/producto/producto.pipes';
 import { PesosPipe } from '../../../pipes/comunes/pesos.pipe';
 import { FiltrarPipe } from '../../../pipes/comunes/filtrar.pipe';
@@ -12,18 +15,20 @@ import { FiltrarPipe } from '../../../pipes/comunes/filtrar.pipe';
 @Component({
   imports: [MenuCrearVer, RouterLink, EstadoProductoPipe, EstadoCategoriaPipe, PesosPipe, FiltrarPipe],
   selector: 'app-productos',
-  styleUrl: './productos.css',
+  styleUrls: ['../estilosAdmin/filtros-admin.css', '../estilosAdmin/lista-admin.css', './productos.css'],
   templateUrl: './productos.html',
 })
 export class Productos implements OnInit {
   private productoService = inject(ProductoService);
   private categoriaService = inject(CategoriaProductoService);
-  private router = inject(Router);
+  private comboService = inject(ComboService);
 
   productos = signal<ProductoModel[]>([]);
   categorias = signal<CategoriaProductoModel[]>([]);
+  private combos = signal<ComboConItems[]>([]);
   busqueda = signal('');
-  cargando = signal(false);
+  cargando = signal(true);
+  guardando = signal(false);
   errorMsg = signal('');
 
   // id de categoría -> sus productos (ya vienen ordenados de la base)
@@ -35,19 +40,18 @@ export class Productos implements OnInit {
     return mapa;
   });
 
-  async ngOnInit() {
-    await this.cargar();
-  }
+  // id de producto -> combos que lo incluyen
+  porProducto = computed(() => {
+    const mapa = new Map<string, ComboConItems[]>();
+    for (const c of this.combos()) {
+      for (const i of c.combo_items) mapa.set(i.producto_id, [...(mapa.get(i.producto_id) ?? []), c]);
+    }
+    return mapa;
+  });
 
-  private async cargar() {
-    this.cargando.set(true);
+  async ngOnInit() {
     try {
-      const [productos, categorias] = await Promise.all([
-        this.productoService.getAll(),
-        this.categoriaService.getAll(),
-      ]);
-      this.productos.set(productos);
-      this.categorias.set(categorias);
+      await this.cargar();
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cargar el catálogo');
     } finally {
@@ -55,30 +59,62 @@ export class Productos implements OnInit {
     }
   }
 
-  onClickModificar(producto: ProductoModel) {
-    this.router.navigate(['/admin/productos/crear'], { queryParams: { id: producto.id } });
+  private async cargar() {
+    const [productos, categorias, combos] = await Promise.all([
+      this.productoService.getAll(),
+      this.categoriaService.getAll(),
+      this.comboService.getAll(),
+    ]);
+    this.productos.set(productos);
+    this.categorias.set(categorias);
+    this.combos.set(combos);
   }
 
-  async alternarActivo(producto: ProductoModel) {
-    this.errorMsg.set('');
-    try {
-      const { id, created_at, ...payload } = producto;
-      await this.productoService.modificar(id, { ...payload, activo: !producto.activo });
-      await this.cargar();
-    } catch (e: any) {
-      this.errorMsg.set(e?.message ?? 'No se pudo cambiar el estado del producto');
+  nombresCombos(productoId: string): string {
+    return (this.porProducto().get(productoId) ?? []).map((c) => c.nombre).join(', ');
+  }
+
+  // Sube o baja un producto dentro de su categoría
+  mover(lista: ProductoModel[], desde: number, hacia: number) {
+    return this.guardar(async () => {
+      await Promise.all(reordenar(lista, desde, hacia).map((x) => this.productoService.cambiarOrden(x.id, x.orden)));
+    });
+  }
+
+  // Un combo con un producto inactivo no se le muestra al cliente: hay que avisarlo antes de desactivarlo
+  alternarActivo(producto: ProductoModel) {
+    const activos = (this.porProducto().get(producto.id) ?? []).filter((c) => c.activo).map((c) => c.nombre);
+    if (producto.activo && activos.length > 0) {
+      const aviso =
+        activos.length === 1
+          ? `Está en ${activos[0]}: los clientes van a dejar de ver ese combo.`
+          : `Está en ${activos.join(', ')}: los clientes van a dejar de ver esos combos.`;
+      if (!confirm(`${aviso}\n\n¿Desactivar ${producto.nombre}?`)) return;
     }
+
+    const { id, created_at, ...datos } = producto;
+    this.guardar(async () => {
+      await this.productoService.modificar(id, { ...datos, activo: !producto.activo });
+    });
   }
 
-  async eliminar(producto: ProductoModel) {
+  eliminar(producto: ProductoModel) {
     if (!confirm(`¿Eliminar ${producto.nombre}?`)) return;
+    this.guardar(() => this.productoService.eliminar(producto.id));
+  }
 
+  // Ejecuta un cambio, muestra el error si falla y recarga la lista para ver lo que quedó guardado
+  private async guardar(cambio: () => Promise<void>) {
     this.errorMsg.set('');
+    this.guardando.set(true);
     try {
-      await this.productoService.eliminar(producto.id);
+      await cambio();
       await this.cargar();
     } catch (e: any) {
-      this.errorMsg.set(e?.message ?? 'No se pudo eliminar el producto');
+      await this.cargar().catch(() => {}); // pudo guardarse una parte: se muestra lo que quedó
+      this.errorMsg.set(e?.message ?? 'No se pudo guardar el cambio');
+    } finally {
+      this.guardando.set(false);
     }
   }
 }

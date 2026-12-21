@@ -51,12 +51,7 @@
 
         <section class="bloque">
           <h2>Imagen del póster</h2>
-          <div class="imagen">
-            <!-- El input nativo queda oculto a la vista (no al teclado) y la etiqueta hace de botón -->
-            <input id="pelicula-imagen" class="solo-lectores" type="file" accept="image/*" (change)="elegirImagen($event)" />
-            <label for="pelicula-imagen" class="btn btn--secundario">{{ previewUrl() ? 'Cambiar imagen' : 'Elegir imagen' }}</label>
-            <span class="ayuda imagen__nombre">{{ nombreArchivo() || 'Vertical, en proporción 2:3 (por ejemplo, 600 × 900)' }}</span>
-          </div>
+          <app-selector-imagen [(url)]="previewUrl" [(archivo)]="archivo" ayuda="Vertical, en proporción 2:3 (por ejemplo, 600 × 900)" />
         </section>
 
         <section class="bloque">

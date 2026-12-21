@@ -1,0 +1,9 @@
+<div class="imagen">
+  <!-- El input nativo queda oculto a la vista (no al teclado) y la etiqueta hace de botón -->
+  <input id="selector-imagen" class="solo-lectores" type="file" accept="image/*" (change)="elegir($event)" />
+  <label for="selector-imagen" class="btn btn--secundario imagen__boton">{{ url() ? 'Cambiar imagen' : 'Elegir imagen' }}</label>
+  <span class="imagen__nombre">{{ detalle() }}</span>
+</div>
+@if (errorMsg()) {
+  <p class="error" role="alert">{{ errorMsg() }}</p>
+}

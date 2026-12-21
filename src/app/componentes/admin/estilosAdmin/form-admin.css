@@ -1,4 +1,4 @@
-/* Formularios del admin: bloques a la izquierda y resumen a la derecha. Lo usan los de funciones, películas y salas */
+/* Formularios del admin: bloques a la izquierda y resumen a la derecha. Los usan funciones, películas, salas, productos y combos */
 .form-admin {
     display: flex;
     flex-direction: column;
@@ -171,6 +171,33 @@ label,
 
 .resumen .chip {
     align-self: flex-start;
+}
+
+/* ---- Vista previa ---- */
+.previa {
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto;
+    aspect-ratio: var(--proporcion, 2 / 3); /* póster; el candy la cambia a 4 / 3 */
+    object-fit: cover;
+    border: 4px solid var(--bordo);
+    outline: 2px solid var(--mostaza);
+    outline-offset: -8px;
+    border-radius: 4px;
+}
+
+.previa--vacia {
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    color: var(--mostaza);
+    background-color: var(--bordo);
+}
+
+.previa__nombre {
+    font-size: 1.8rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .faltantes {

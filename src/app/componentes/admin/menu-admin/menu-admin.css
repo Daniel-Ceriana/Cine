@@ -8,3 +8,22 @@
     font-size: var(--font-medium);
     color: var(--bordo);
 }
+
+/* Celular: de a dos por renglón; si el grupo es impar, el último ocupa todo el ancho */
+@media (max-width: 480px) {
+    .admin__menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-12);
+    }
+
+    .admin__item:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .admin__link {
+        min-height: 72px;
+        padding: var(--spacing-12);
+        font-size: 1.8rem;
+        letter-spacing: 0;
+    }
+}

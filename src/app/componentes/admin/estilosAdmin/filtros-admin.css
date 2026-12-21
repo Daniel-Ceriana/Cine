@@ -1,0 +1,42 @@
+/* Barra de búsqueda y mensajes de los listados del admin */
+.listado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+}
+
+/* Barra de búsqueda: la misma barra bordó de la cartelera */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-16);
+    max-width: none;
+    padding: var(--spacing-16);
+    background-color: var(--bordo);
+    border: 0;
+    border-radius: var(--radio);
+    box-shadow: none;
+    color: var(--crema-superficie);
+}
+
+.filtros__campo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+    min-width: min(100%, 240px);
+}
+
+.filtros__check {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.listado__mensaje {
+    text-align: center;
+    color: var(--tinta-suave);
+}

@@ -14,7 +14,7 @@ import { FechaNumericaPipe } from '../../../pipes/comunes/fecha-numerica.pipe';
 @Component({
   imports: [MenuCrearVer, FormField, RouterLink, FiltrarPipe, DuracionPipe, FechaNumericaPipe],
   selector: 'app-peliculas',
-  styleUrls: ['../estilosAdmin/grilla-peliculas.css', './peliculas.css'],
+  styleUrls: ['../estilosAdmin/filtros-admin.css', '../estilosAdmin/grilla-peliculas.css', './peliculas.css'],
   templateUrl: './peliculas.html',
 })
 export class Peliculas implements OnInit {

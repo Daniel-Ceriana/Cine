@@ -1,0 +1,136 @@
+/* Listas del admin en renglones (productos, categorías y combos): flechas de orden, foto, datos, precio y acciones */
+.lista {
+    background-color: var(--crema-superficie);
+    border: 2px solid var(--crema-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+.fila {
+    display: grid;
+    grid-template-columns: 40px 72px minmax(0, 1fr) auto 290px;
+    align-items: center;
+    gap: var(--spacing-8) var(--spacing-16);
+    padding: var(--spacing-12);
+}
+
+.fila + .fila {
+    border-top: 1px dashed var(--crema-borde);
+}
+
+.fila__orden {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.fila__flecha {
+    min-height: 34px;
+    padding: 0;
+    font-size: 1.6rem;
+    color: var(--tinta);
+    background-color: transparent;
+    border: 2px solid var(--crema-borde);
+    box-shadow: none;
+}
+
+.fila__flecha:hover {
+    background-color: var(--mostaza-suave);
+}
+
+.fila__foto {
+    width: 72px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 2px solid var(--crema-borde);
+    border-radius: 4px;
+}
+
+/* apagada solo la foto: los botones se pueden usar igual */
+.fila--inactiva .fila__foto {
+    filter: grayscale(1);
+    opacity: .6;
+}
+
+.fila__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.fila__nombre {
+    font-size: 1.7rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.fila__detalle,
+.fila__chips .chip {
+    font-size: 1.4rem;
+}
+
+.fila__detalle {
+    color: var(--tinta-suave);
+}
+
+.fila__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.fila__precio {
+    font-size: 1.8rem;
+    white-space: nowrap;
+}
+
+.fila__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.fila__acciones .btn {
+    font-size: 1.4rem;
+}
+
+/* Las acciones que no son la principal son texto: no compiten con ella ni se tocan por error */
+.fila__secundaria {
+    padding: 0 4px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--rojo-oscuro);
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    text-decoration: underline;
+}
+
+.fila__secundaria:hover {
+    background-color: var(--mostaza-suave);
+}
+
+/* Celular: el precio va debajo de los datos y las acciones, en su propio renglón */
+@media (max-width: 860px) {
+    .fila {
+        grid-template-columns: 40px 72px minmax(0, 1fr);
+        column-gap: var(--spacing-12);
+    }
+
+    .fila__orden,
+    .fila__foto {
+        grid-row: span 2;
+    }
+
+    .fila__precio {
+        grid-column: 3;
+    }
+
+    .fila__acciones {
+        grid-column: 1 / -1;
+    }
+}

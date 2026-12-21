@@ -1,0 +1,31 @@
+.imagen {
+    position: relative; /* el input oculto (solo-lectores) queda contenido acá */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.imagen__nombre {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* el foco está en el input oculto: se marca en la etiqueta, que es lo que se ve */
+.imagen input:focus-visible + label {
+    outline: 3px solid var(--rojo-oscuro);
+    outline-offset: 2px;
+}
+
+.imagen__boton {
+    font-size: 1.5rem;
+}
+
+.imagen__nombre,
+.error {
+    font-size: 1.4rem;
+}
+
+.imagen__nombre {
+    color: var(--tinta-suave);
+}
