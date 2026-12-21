@@ -1,0 +1,17 @@
+/* Lo común (bloque, campos, opciones, casillas) está en estilosAdmin/form-admin.css.
+   Son pocos datos: un solo bloque centrado, sin resumen al costado. */
+form.bloque {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.linea .campo--numero {
+    flex: 0 1 110px;
+}
+
+.motivo {
+    margin-top: var(--spacing-8);
+}

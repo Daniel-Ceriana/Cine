@@ -1,78 +1,92 @@
-.salas__lista {
+.salas {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: var(--spacing-20);
 }
 
+/* Número a la izquierda en un bloque bordó, datos a la derecha y acciones abajo */
 .sala {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    grid-template-rows: 1fr auto; /* si las tarjetas del renglón se estiran, las acciones quedan al pie */
+    background-color: var(--crema-superficie);
+    border: 2px solid var(--crema-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
 }
 
-/* las muescas van sobre la línea de corte (ver .sala__acciones), no al medio */
-.sala::before,
-.sala::after {
-    display: none;
+.sala__numero {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-titulo);
+    font-size: 3.6rem;
+    color: var(--mostaza);
+    background-color: var(--bordo);
 }
 
-.sala--inactiva {
-    opacity: .65;
+/* solo se apaga el número: los botones se pueden usar igual */
+.sala__numero--inactiva {
+    color: var(--tinta-suave);
+    background-color: var(--crema-borde);
 }
 
 .sala__info {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: var(--spacing-20);
-}
-
-.sala__numero {
-    font-size: var(--font-xsmall);
-    color: var(--rojo-oscuro);
-    letter-spacing: 0.15em;
+    gap: var(--spacing-8);
+    padding: var(--spacing-16);
 }
 
 .sala__nombre {
-    font-size: var(--font-medium);
-}
-
-.sala__meta {
-    font-size: var(--font-xsmall);
-    color: var(--tinta-suave);
+    font-size: 2rem;
+    overflow-wrap: anywhere;
 }
 
 .sala__chips {
     display: flex;
-    gap: var(--spacing-8);
-    margin-top: var(--spacing-8);
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
-/* línea de corte del ticket entre los datos y las acciones */
+.sala__chips .chip,
+.sala__funciones {
+    font-size: 1.4rem;
+}
+
+.sala__funciones {
+    color: var(--tinta-suave);
+}
+
 .sala__acciones {
-    position: relative;
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-8);
-    padding: var(--spacing-16) var(--spacing-20);
+    align-items: center;
+    gap: 4px;
+    padding: var(--spacing-12);
     border-top: 2px dashed var(--crema-borde);
 }
 
-.sala__acciones::before,
-.sala__acciones::after {
-    content: '';
-    position: absolute;
-    top: -11px;
-    width: 18px;
-    height: 18px;
-    background-color: var(--crema-fondo);
-    border: 2px solid var(--crema-borde);
-    border-radius: 50%;
+.sala__acciones .btn,
+.sala__secundaria {
+    font-size: 1.5rem;
 }
 
-.sala__acciones::before {
-    left: -11px;
+/* Las otras acciones son texto: no compiten con Modificar ni se tocan por error */
+.sala__secundaria {
+    padding: 0 4px;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--rojo-oscuro);
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    text-decoration: underline;
 }
 
-.sala__acciones::after {
-    right: -11px;
+.sala__secundaria:hover {
+    background-color: var(--mostaza-suave);
 }

@@ -1,4 +1,4 @@
-/* Formularios del admin: bloques a la izquierda y resumen a la derecha. Lo usan el de funciones y el de películas */
+/* Formularios del admin: bloques a la izquierda y resumen a la derecha. Lo usan los de funciones, películas y salas */
 .form-admin {
     display: flex;
     flex-direction: column;
@@ -142,6 +142,22 @@ label,
 }
 
 .preventa strong {
+    display: block;
+}
+
+/* Casilla con su explicación debajo */
+.casilla {
+    display: flex;
+    gap: var(--spacing-12);
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.casilla input {
+    flex-shrink: 0;
+}
+
+.casilla strong {
     display: block;
 }
 

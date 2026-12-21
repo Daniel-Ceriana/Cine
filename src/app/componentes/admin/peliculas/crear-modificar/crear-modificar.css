@@ -41,20 +41,11 @@
     font-size: 1.5rem;
 }
 
-.preventa__casilla,
-.casilla {
+.preventa__casilla {
     display: flex;
     gap: var(--spacing-12);
     font-weight: 400;
     cursor: pointer;
-}
-
-.casilla input {
-    flex-shrink: 0;
-}
-
-.casilla strong {
-    display: block;
 }
 
 /* ---- Vista previa ---- */

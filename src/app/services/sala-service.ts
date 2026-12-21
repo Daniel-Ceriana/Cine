@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { SupabaseService } from './supabase-service';
-import { SalaModel, SalaPayload } from '../modelos/sala-model';
+import { SalaConFunciones, SalaModel, SalaPayload } from '../modelos/sala-model';
 
 @Service()
 export class SalaService {
@@ -29,6 +29,24 @@ export class SalaService {
     const { data, error } = await query;
     if (error) throw error;
     return data as SalaModel[];
+  }
+
+  // Todas las salas con la cantidad de funciones. La base devuelve solo los números (count), no las funciones.
+  async getConFunciones(): Promise<SalaConFunciones[]> {
+    const { data, error } = await this.supabase.client
+      .from(this.tabla)
+      .select('*, todas:funciones(count), proximas:funciones(count)')
+      .eq('proximas.activa', true)
+      .gte('proximas.inicio', new Date().toISOString())
+      .order('numero');
+
+    if (error) throw error;
+    type Fila = SalaModel & { todas: { count: number }[]; proximas: { count: number }[] };
+    return (data as unknown as Fila[]).map(({ todas, proximas, ...sala }) => ({
+      ...sala,
+      funciones: todas[0]?.count ?? 0,
+      proximas: proximas[0]?.count ?? 0,
+    }));
   }
 
   async crear(payload: SalaPayload): Promise<SalaModel> {

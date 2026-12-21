@@ -1,48 +1,44 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MenuCrearVer } from '../generico/menu-crear-ver/menu-crear-ver';
 import { SalaService } from '../../../services/sala-service';
-import { SalaModel } from '../../../modelos/sala-model';
-import { TOTAL_BUTACAS } from '../../../modelos/sala-plantilla';
+import { SalaConFunciones } from '../../../modelos/sala-model';
 import { FormatoSalaPipe, EstadoSalaPipe } from '../../../pipes/sala/sala.pipes';
 
 @Component({
-  imports: [MenuCrearVer, FormatoSalaPipe, EstadoSalaPipe],
+  imports: [MenuCrearVer, RouterLink, FormatoSalaPipe, EstadoSalaPipe],
   selector: 'app-salas',
   styleUrl: './salas.css',
   templateUrl: './salas.html',
 })
 export class Salas implements OnInit {
   private salaService = inject(SalaService);
-  private router = inject(Router);
 
-  salas = signal<SalaModel[]>([]);
-  cargando = signal(false);
+  salas = signal<SalaConFunciones[]>([]);
+  cargando = signal(true);
   errorMsg = signal('');
 
   async ngOnInit() {
     await this.cargar();
+    this.cargando.set(false);
   }
 
   private async cargar() {
-    this.cargando.set(true);
     try {
-      this.salas.set(await this.salaService.getAll());
+      this.salas.set(await this.salaService.getConFunciones());
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudieron cargar las salas');
-    } finally {
-      this.cargando.set(false);
     }
   }
 
-  // todas las salas comparten la misma distribución de butacas
-  readonly totalButacas = TOTAL_BUTACAS;
+  // Desactivar solo evita que se le asignen funciones nuevas: las que ya tiene siguen a la venta, y hay que avisarlo
+  async alternarActiva(sala: SalaConFunciones) {
+    if (sala.activa && sala.proximas > 0) {
+      const funciones = sala.proximas === 1 ? '1 función' : `${sala.proximas} funciones`;
+      const aviso = `La sala ${sala.numero} tiene ${funciones} por venir. Siguen en pie y a la venta, pero no se le van a asignar nuevas.`;
+      if (!confirm(`${aviso}\n\n¿Desactivar la sala?`)) return;
+    }
 
-  onClickModificar(sala: SalaModel) {
-    this.router.navigate(['/admin/salas/crear'], { queryParams: { id: sala.id } });
-  }
-
-  async alternarActiva(sala: SalaModel) {
     this.errorMsg.set('');
     try {
       await this.salaService.modificar(sala.id, {
@@ -57,8 +53,8 @@ export class Salas implements OnInit {
     }
   }
 
-  async eliminar(sala: SalaModel) {
-    if (!confirm(`¿Eliminar la ${sala.nombre}?`)) return;
+  async eliminar(sala: SalaConFunciones) {
+    if (!confirm(`¿Eliminar la sala ${sala.numero} (${sala.nombre})?`)) return;
 
     this.errorMsg.set('');
     try {

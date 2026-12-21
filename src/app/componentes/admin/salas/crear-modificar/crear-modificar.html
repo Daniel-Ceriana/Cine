@@ -1,64 +1,63 @@
-<h1 class="titulo-pagina">{{ esEdicion() ? 'Modificar sala' : 'Crear sala' }}</h1>
+<div class="pagina form-admin">
+  <a class="btn btn--secundario volver" routerLink="/admin/salas">← Volver</a>
+  <h1>{{ esEdicion() ? 'Modificar sala' : 'Crear sala' }}</h1>
 
-<div class="contenedor-form">
   @if (cargando()) {
     <p>Cargando...</p>
-  }
+  } @else {
+    <form class="bloque" (submit)="guardar($event)" novalidate>
+      <div class="linea">
+        <div class="campo campo--numero">
+          <label for="sala-numero">Número</label>
+          <input id="sala-numero" type="number" inputmode="numeric" [formField]="salaForm.numero" />
+        </div>
+        <div class="campo">
+          <label for="sala-nombre">Nombre</label>
+          <input id="sala-nombre" type="text" [formField]="salaForm.nombre" />
+        </div>
+      </div>
 
-  <form (submit)="onSubmit($event)" novalidate>
-
-    <div class="item">
-      <section>
-        <label for="sala-numero">Número de sala</label>
-        <input id="sala-numero" type="number" [formField]="salaForm.numero" [attr.aria-describedby]="salaForm.numero().touched() && salaForm.numero().invalid() ? 'error-numero' : null" />
-      </section>
-      @if (salaForm.numero().touched() && salaForm.numero().invalid()) {
-        <small class="error" role="alert" id="error-numero">{{ salaForm.numero().errors()[0].message }}</small>
-      }
-    </div>
-
-    <div class="item">
-      <section>
-        <label for="sala-nombre">Nombre</label>
-        <input id="sala-nombre" type="text" [formField]="salaForm.nombre" [attr.aria-describedby]="salaForm.nombre().touched() && salaForm.nombre().invalid() ? 'error-nombre' : null" />
-      </section>
-      @if (salaForm.nombre().touched() && salaForm.nombre().invalid()) {
-        <small class="error" role="alert" id="error-nombre">{{ salaForm.nombre().errors()[0].message }}</small>
-      }
-    </div>
-
-    <div class="item">
-      <section>
-        <label for="sala-formato">Formato</label>
-        <select id="sala-formato" [formField]="salaForm.formato">
+      <div role="group" aria-labelledby="sala-formato" [attr.aria-describedby]="formatoBloqueado() ? 'sala-formato-motivo' : null">
+        <span id="sala-formato" class="etiqueta">Formato</span>
+        <div class="opciones">
           @for (f of formatos; track f) {
-            <option [value]="f">{{ f }}</option>
+            @let elegido = salaForm.formato().value() === f;
+            <button type="button" class="opcion" [class.opcion--elegida]="elegido" [attr.aria-pressed]="elegido" [disabled]="formatoBloqueado() && !elegido" (click)="elegirFormato(f)">{{ f }}</button>
           }
-        </select>
-      </section>
-    </div>
+        </div>
+        @if (formatoBloqueado()) {
+          <p id="sala-formato-motivo" class="ayuda motivo">
+            No se puede cambiar: la sala tiene {{ proximas() }} {{ proximas() === 1 ? 'función' : 'funciones' }} por venir en este formato.
+          </p>
+        }
+      </div>
 
-    <div class="item">
-      <section>
-        <label>
-          <input type="checkbox" [formField]="salaForm.activa" />
-          Activa
-        </label>
-      </section>
-    </div>
+      <label class="casilla">
+        <input type="checkbox" [formField]="salaForm.activa" />
+        <span>
+          <strong>Activa</strong>
+          @if (!salaForm.activa().value() && proximas() > 0) {
+            No va a recibir funciones nuevas, pero las que ya tiene siguen en pie y a la venta.
+          } @else {
+            Al crear funciones, el sistema solo usa las salas activas.
+          }
+        </span>
+      </label>
 
-    @if (!esEdicion()) {
-      <small>Al crear la sala se generan sus butacas con la distribución estándar del cine.</small>
-    }
+      @if (intentoEnvio() && faltantes().length > 0) {
+        <ul class="faltantes faltantes--error" role="alert">
+          @for (f of faltantes(); track f) {
+            <li>{{ f }}</li>
+          }
+        </ul>
+      }
+      @if (errorMsg()) {
+        <p class="error" role="alert">{{ errorMsg() }}</p>
+      }
 
-    @if (errorMsg()) {
-      <p class="error" role="alert">{{ errorMsg() }}</p>
-    }
-
-    <div class="item">
-      <button type="submit" [disabled]="salaForm().submitting()">
-        {{ salaForm().submitting() ? 'Guardando...' : (esEdicion() ? 'Modificar' : 'Crear') }}
+      <button type="submit" class="btn" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : esEdicion() ? 'Guardar cambios' : 'Crear sala' }}
       </button>
-    </div>
-  </form>
+    </form>
+  }
 </div>

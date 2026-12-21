@@ -10,11 +10,17 @@ export interface SalaModel {
   created_at: string;
 }
 
+// Sala con cuántas funciones tiene, para la administración
+export interface SalaConFunciones extends SalaModel {
+  funciones: number; // todas las que tuvo alguna vez: con alguna, la base no deja eliminarla
+  proximas: number; // activas y por venir
+}
+
 // lo que se manda al crear/modificar (id y created_at los pone la base)
 export type SalaPayload = Omit<SalaModel, 'id' | 'created_at'>;
 
 export interface SalaModelForm {
-  numero: number;
+  numero: number | null; // null = sin cargar
   nombre: string;
   formato: FormatoSala;
   activa: boolean;
