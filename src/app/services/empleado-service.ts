@@ -29,12 +29,14 @@ export class EmpleadoService {
     return data as CuentaPersonal[];
   }
 
-  // Busca una cuenta por su email exacto (null si no existe)
+  // Busca una cuenta por su email exacto, sin importar mayúsculas (null si no existe).
+  // En ilike, _ y % son comodines: con una barra adelante valen como caracteres comunes.
   async buscarPorEmail(email: string): Promise<CuentaPersonal | null> {
+    const emailLiteral = email.trim().replace(/[\\%_]/g, '\\$&');
     const { data, error } = await this.supabase.client
       .from('profiles')
       .select(COLUMNAS)
-      .ilike('email', email.trim())
+      .ilike('email', emailLiteral)
       .maybeSingle();
 
     if (error) throw error;
