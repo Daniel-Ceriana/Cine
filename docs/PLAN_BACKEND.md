@@ -187,7 +187,7 @@ sequenceDiagram
 
 - **Doble venta:** índice único parcial (una butaca reservada o vendida por función) + transacción. Si dos piden la misma a la
   vez, la base rechaza a la segunda y se responde "La butaca A10 ya no está disponible".
-- **Vencimiento "perezoso":** cada reserva tiene `vence_at`. Se considera libre la que venció, y se borra en la misma
+- **Vencimiento "perezoso":** cada reserva tiene `compras.expira_at`. Se considera libre la que venció, y se borra en la misma
   transacción cuando alguien la pide. Funciona aunque el servidor se haya dormido (Render).
 - **Precios en el servidor:** Angular manda lo elegido y muestra el desglose que devuelve la API (2x1, cupón, puntos,
   crédito). Las reglas de P2 se programan una sola vez, en Nest.
@@ -217,6 +217,37 @@ sequenceDiagram
 - **Dos entornos:** local (Postgres en Docker con `docker compose up`) y producción. Sin entorno intermedio.
 - **Publicación automática** al pasar cambios a `main` (Render y Vercel). Firebase y Supabase se dan de baja al final.
 - **Datos base:** `docs/backend/seleccion_datos_base.md` (aprobada). Las imágenes se copian a la carpeta `base/` de Cloudinary.
+
+### P5a · Decisiones de implementación (2026-12-22)
+- **Herramientas de Nest 12:** el proyecto nuevo trae **Vitest** (el mismo de `web/`, sin SWC) y **oxlint** en vez de Jest
+  y ESLint; se usan los dos. Si la regla propia de "datos con dueño" (P5f) se complica en oxlint, se evalúa ahí.
+  Módulos ES (`"type": "module"`), como genera Nest 12.
+- **`compartido/`:** solo tipos, importados con `import type` (no se compila ni se ejecuta). Por ahora `RespuestaError`,
+  `Rol`, `AccionLog` y `EntidadLog`.
+- **Migraciones:** escritas a mano en SQL; las entidades llegan con cada módulo. La API aplica las pendientes al arrancar
+  (`migrationsRun`), así se publican solas. `synchronize` siempre apagado.
+- **Cambios al esquema respecto de Supabase** (migración `Inicial`):
+  - `usuarios` (email + `password_hash` + datos del perfil) reemplaza a `auth.users` + `profiles`; email único sobre
+    `lower(email)`. Rol como texto con check.
+  - Importes `numeric(12,2)`, porcentajes `numeric(5,2)`; checks de "nunca negativo" en saldos e importes de compras;
+    movimientos de puntos y crédito distintos de 0. TypeORM devuelve `numeric` como texto: transformador `numerico`.
+  - Textos con largo máximo (`varchar(n)`).
+  - Un solo vencimiento por reserva: `compras.expira_at` (sale `compra_butacas.reservada_hasta`, que lo repetía).
+  - `peliculas` estricta (los 27 registros actuales la cumplen). Nuevo check `fin_bloqueo > inicio` en `funciones`.
+  - Sin funciones SQL, triggers, vistas ni `log_actividad.lote`. `compras.codigo` y `funciones.fin_bloqueo` los
+    calculan los servicios. `generos.id` como identity.
+  - La configuración (5 valores) se carga en la misma migración. Las butacas siguen sin sala (todas las salas iguales).
+  - Los checks de `log_actividad.accion/entidad` se mantienen: un valor nuevo va en `compartido/` y en una migración.
+- **Errores:** nuestro código lanza siempre con objeto (`new NotFoundException({ mensaje: '...' })`); los DTO llevan
+  sus mensajes en castellano. El filtro traduce los errores de Nest por estado y los de Postgres por código, con
+  mensajes propios por restricción en `MENSAJES_RESTRICCIONES`.
+- **Log:** `LogService.registrar(datos, manager?)`; el `manager` deja el renglón en la misma transacción que el cambio.
+  Lo que hacen los clientes no se registra, salvo un cambio de rol (misma regla que el script 018).
+- **Cosas que hacía Supabase y quedan pendientes:** límite de intentos en login y registro con `@nestjs/throttler`,
+  contraseña de 8 a 128 caracteres y email normalizado (P5b); fechas en hora argentina con una utilidad propia, porque
+  Neon y Render corren en UTC (P5c); dirección con pool de Neon (`-pooler`) en Render (P5a); en TypeORM siempre
+  parámetros, nunca SQL armado pegando texto; encabezados de seguridad (`helmet`, a decidir en P5h); copia de seguridad
+  y ventana de recuperación de Neon (verificar en P5h).
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

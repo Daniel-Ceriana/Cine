@@ -1,0 +1,24 @@
+# Base de datos para desarrollar en local: `npm run base` (o `docker compose up -d`) la levanta y
+# `npm run base:parar` la frena. Los datos quedan en el volumen "datos-postgres" aunque se apague el contenedor.
+# Usuario y contraseña son solo de esta máquina (no son secretos): en producción la base es Neon.
+services:
+  postgres:
+    image: postgres:17 # la misma versión mayor que usa Neon
+    container_name: picture-house-postgres
+    environment:
+      POSTGRES_USER: cine
+      POSTGRES_PASSWORD: cine
+      POSTGRES_DB: cine
+      TZ: UTC # igual que Neon: las fechas se guardan en UTC y la hora argentina se calcula en la API
+    ports:
+      - '5432:5432'
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cine -d cine']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  datos-postgres:

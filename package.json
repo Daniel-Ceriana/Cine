@@ -1,0 +1,18 @@
+{
+  "name": "picture-house",
+  "private": true,
+  "packageManager": "npm@12.0.2",
+  "workspaces": [
+    "compartido",
+    "web",
+    "api"
+  ],
+  "scripts": {
+    "base": "docker compose up -d",
+    "base:parar": "docker compose stop",
+    "web": "npm start -w web",
+    "api": "npm run start:dev -w api",
+    "build": "npm run build -w web && npm run build -w api",
+    "test": "npm test -w web -- --watch=false && npm test -w api"
+  }
+}

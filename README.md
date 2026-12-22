@@ -8,16 +8,33 @@ PWA hecha con **Angular 22** y **Supabase** (autenticación, PostgreSQL con RLS,
 
 ## Cómo correrlo
 
-La aplicación Angular está en `web/`:
+El repositorio tiene tres partes (npm workspaces): `web/` (Angular), `api/` (NestJS, en construcción) y `compartido/`
+(tipos que usan las dos). Se instala todo junto desde la raíz:
 
 ```bash
-cd web
 npm install
+```
+
+**Web** (hoy sigue usando Supabase):
+
+```bash
 # Crear un proyecto de Supabase, poner la URL y la clave pública en web/src/environments/environment.ts
 # y ejecutar en orden los scripts de supabase/ (000 a 021) en el SQL Editor.
-ng serve          # http://localhost:4200
-firebase deploy   # publicar (también desde web/)
+npm run web                  # http://localhost:4200
+cd web && firebase deploy    # publicar
 ```
+
+**API** (necesita Docker Desktop abierto):
+
+```bash
+cp api/.env.example api/.env # la primera vez
+npm run base                 # Postgres en Docker (npm run base:parar para frenarlo)
+npm run api                  # http://localhost:3000/api — aplica las migraciones pendientes al arrancar
+```
+
+- Documentación de la API (Swagger): http://localhost:3000/api/docs
+- Estado de la API y la base: http://localhost:3000/api/salud
+- Pruebas: `npm test` (web y API); `npm run test:e2e -w api` (necesita la base levantada)
 
 El paso a paso completo (cuentas, roles, despliegue en Firebase Hosting) está en
 [`docs-tp/README-TP.md`](docs-tp/README-TP.md); desde la migración a NestJS, esos comandos se corren dentro de `web/`.

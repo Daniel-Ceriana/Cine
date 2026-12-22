@@ -1,0 +1,12 @@
+{
+  "name": "@picture-house/compartido",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tipos que comparten la web y la API. Solo tipos: se importan con `import type` y no se ejecutan.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  }
+}
