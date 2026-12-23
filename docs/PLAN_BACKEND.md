@@ -95,7 +95,7 @@ Mover Angular a `web/` es el **primer paso de P5a**, en un commit propio y sin o
 | Bloque | Tema | Estado |
 |---|---|---|
 | 1 | Carpeta, alcance, base y acceso a datos, dónde van las reglas, imágenes | ✔ Decidido |
-| 2 | Autenticación y roles, qué reemplaza a la RLS | ✔ Decidido (falta elegir cómo se controla el acceso a datos ajenos) |
+| 2 | Autenticación y roles, qué reemplaza a la RLS | ✔ Decidido, programado en P5b (falta elegir cómo se controla el acceso a datos ajenos) |
 | 2b | Demo pública y reinicio de los datos (P6 y P7, pero cambia el diseño desde el principio) | ✔ Decidido (falta el criterio exacto del reinicio) |
 | 3 | Compra: reserva, doble venta, vencimiento, tiempo real | ✔ Decidido |
 | 4 | API: REST o GraphQL, validación, documentación, errores; archivos | ✔ Decidido |
@@ -252,6 +252,32 @@ sequenceDiagram
 **Publicación de P5a (2026-12-22):** API en Render, servicio `cine-qm2s` (https://cine-qm2s.onrender.com/api/docs),
 plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm run start:prod -w api`, health check
 `/api/salud`. Base en Neon (proyecto `snowy-cake-18956950`), conexión directa en la variable `DATABASE_URL` de Render.
+
+### P5b · Decisiones de implementación (2026-12-23)
+- **Convivencia, sin puente:** en la rama `nest` la sesión es la de Nest y para Supabase todos son visitantes. Hasta que se
+  migre cada parte no andan: el resto del admin, la validación, Mis compras, puntos, reseñas, alertas y la compra con sesión
+  iniciada (sin sesión sí). El perfil lo avisa (`enMigracion` en `perfil.ts`: sacarlo a medida que se migra). **No hacer
+  `firebase deploy` desde `nest`.**
+- **Token corto:** JWT de 10 minutos, solo en memoria. Dice quién sos y qué sesión usás; el nombre y el rol se leen de la base
+  en cada pedido, así un cambio de rol o un logout valen al instante.
+- **Token largo:** `<id de sesión>.<secreto>` en cookie `httpOnly`, `SameSite=Strict`, `Path=/api/auth`, `Secure` en
+  producción. 7 días desde el último uso. En la base solo queda el hash SHA-256 (tabla `sesiones`).
+- **Rotación:** se cambia en cada renovación, con la fila bloqueada. El recién reemplazado se tolera 30 s (dos pestañas); usar
+  uno más viejo cierra la sesión. Costo aceptado: si la respuesta se pierde en la red, hay que volver a ingresar.
+- **Rutas cerradas por defecto:** `SesionGuard` y `RolesGuard` son globales; `@Publico()` abre, `@Roles()` restringe,
+  `@UsuarioActual()` entrega la cuenta. Sin Passport (sirve para combinar varias formas de login; acá hay una).
+- **JSON en `snake_case`**, como los modelos de Angular. En Nest las entidades van en `camelCase` y cada servicio arma el JSON.
+- **`usuarios.tipo`:** `normal`, `demo` (una por rol, sin cambio de rol) o `propietario` (uno, con rol admin). El propietario no
+  aparece en la lista ni en la búsqueda del personal para los demás admin.
+- **Acceso rápido sin contraseña:** `POST /api/auth/acceso-rapido { rol }`, solo si `ACCESO_RAPIDO=si`. En Render, `no` hasta P5g.
+- **Propietario:** se crea y se sincroniza al arrancar con `PROPIETARIO_EMAIL` y `PROPIETARIO_PASSWORD`.
+- **Registro:** deja la sesión iniciada. **Perfil:** solo lectura.
+- **Límites por IP** (en memoria): login 10 por minuto, registro 5 cada 10 minutos, las demás rutas de `auth` 30 por minuto. En
+  producción la IP sale de `CF-Connecting-IP`; Render no documenta cómo llega, así que hay que comprobarlo al publicar. **En P5h
+  revisarlo: con Vercel adelante, esa IP va a ser la de Vercel.**
+- **Pruebas e2e:** usan la base `cine_pruebas` y se niegan a correr si `DATABASE_URL` no es local.
+- **Pendiente para P5g:** el cliente demo arranca con 0 puntos y 0 de crédito; mostrar los botones en producción; aviso en el
+  registro. **Para P5h:** que el service worker no intercepte `/api/docs`.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

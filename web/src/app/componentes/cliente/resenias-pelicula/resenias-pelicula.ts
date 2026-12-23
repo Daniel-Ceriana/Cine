@@ -69,7 +69,7 @@ export class ReseniasPelicula implements OnInit {
       const [resenias, puntuacion, puede] = await Promise.all([
         this.reseniaService.getDePelicula(this.peliculaId()),
         this.reseniaService.getPuntuacion(this.peliculaId()),
-        this.tieneSesion() ? this.reseniaService.puedeResenar(this.peliculaId()) : Promise.resolve(false),
+        this.tieneSesion() ? this.reseniaService.puedeResenar(this.peliculaId()).catch(() => false) : Promise.resolve(false),
       ]);
       this.resenias.set(resenias);
       this.puntuacion.set(puntuacion);

@@ -17,7 +17,10 @@ export class SupabaseService {
   constructor() {
     this.client = createClient(
       environment.supabaseUrl,
-      environment.supabaseKey
+      environment.supabaseKey,
+      // Desde P5b la sesión es la de la API: para Supabase todos son visitantes. Sin esto, una sesión vieja que haya
+      // quedado guardada en el navegador se mezclaría con la nueva.
+      { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
     );
   }
 }

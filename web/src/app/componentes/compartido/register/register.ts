@@ -73,8 +73,8 @@ export class Register implements ConfirmarSalida {
     email(p.email, { message: 'El email no es válido' });
 
     required(p.password, { message: 'La contraseña es obligatoria' });
-    minLength(p.password, 6, { message: 'Mínimo 6 caracteres' });
-    maxLength(p.password, 72, { message: 'Máximo 72 caracteres' });
+    minLength(p.password, 8, { message: 'Mínimo 8 caracteres' });
+    maxLength(p.password, 128, { message: 'Máximo 128 caracteres' });
 
     // Validación entre campos: repetir contraseña
     required(p.confirmPassword, { message: 'Repetí la contraseña' });
@@ -95,12 +95,12 @@ export class Register implements ConfirmarSalida {
     this.errorMsg.set('');
 
     await submit(this.registerForm, async () => {
-      const { email, password, confirmPassword, ...profile } = this.model();
+      const { confirmPassword, ...datos } = this.model();
 
       try {
-        await this.auth.signUp(email, password, profile);
+        await this.auth.signUp(datos);
         this.registerForm().reset(); // ya se envió: salir no es perder cambios
-        this.router.navigate(['/login']);
+        this.router.navigate(['/home']); // la cuenta queda con la sesión iniciada
       } catch (e: any) {
         this.errorMsg.set(e?.message ?? 'No se pudo crear la cuenta');
       }

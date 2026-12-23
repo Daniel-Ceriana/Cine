@@ -5,13 +5,12 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configurarApp } from '../src/configurar-app.js';
 
-// Prueba "de punta a punta": levanta la API completa (con la base de api/.env) y le hace pedidos HTTP reales.
+// Prueba "de punta a punta": levanta la API completa (con la base que prepara preparar-base.ts) y le hace pedidos HTTP reales.
 // Necesita Postgres andando: `npm run base` en la raíz antes de `npm run test:e2e -w api`.
 describe('API (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    process.loadEnvFile('.env');
     const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = modulo.createNestApplication();
     configurarApp(app);

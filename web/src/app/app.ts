@@ -2,10 +2,11 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Nav } from './componentes/compartido/nav/nav';
 import { AvisoConexion } from './componentes/compartido/aviso-conexion/aviso-conexion';
+import { AvisoServidor } from './componentes/compartido/aviso-servidor/aviso-servidor';
 import { AvisoVersion } from './componentes/compartido/aviso-version/aviso-version';
 
 @Component({
-  imports: [RouterOutlet, Nav, AvisoConexion, AvisoVersion],
+  imports: [RouterOutlet, Nav, AvisoConexion, AvisoServidor, AvisoVersion],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

@@ -1,9 +1,10 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
-import { EmpleadoService, CuentaPersonal } from '../../../services/empleado-service';
+import type { CuentaPersonal } from '@picture-house/compartido';
+import { EmpleadoService } from '../../../services/empleado-service';
 import { Auth } from '../../../services/auth';
 import { Rol } from '../../../modelos/user-model';
-import { ETIQUETA_ROL } from '../../../pipes/usuario/rol-usuario.pipe';
+import { ETIQUETA_ROL, RolUsuarioPipe } from '../../../pipes/usuario/rol-usuario.pipe';
 
 // Los roles que dan acceso al personal, en el orden en que se muestran
 const ROLES_PERSONAL: Rol[] = ['empleado_entradas', 'empleado_candy', 'admin'];
@@ -11,7 +12,7 @@ const ROLES_PERSONAL: Rol[] = ['empleado_entradas', 'empleado_candy', 'admin'];
 // El admin da, cambia o quita el rol de personal a cuentas que ya están registradas.
 // Las cuentas del personal se crean como cualquier otra (registro) y acá se les da el rol.
 @Component({
-  imports: [FormField],
+  imports: [FormField, RolUsuarioPipe],
   selector: 'app-empleados',
   styleUrls: ['../estilosAdmin/filtros-admin.css', '../estilosAdmin/lista-admin.css', './empleados.css'],
   templateUrl: './empleados.html',
@@ -66,9 +67,7 @@ export class Empleados implements OnInit {
     this.buscando.set(true);
     try {
       const cuenta = await this.empleadoService.buscarPorEmail(email);
-      if (!cuenta) {
-        this.errorMsg.set('No hay ninguna cuenta con ese email. La persona tiene que registrarse primero.');
-      } else if (cuenta.rol !== 'cliente') {
+      if (cuenta.rol !== 'cliente') {
         this.errorMsg.set(`${cuenta.nombre} ${cuenta.apellido} ya es parte del personal: cambiá su rol en la lista.`);
       } else {
         this.rolElegido.set('empleado_entradas');

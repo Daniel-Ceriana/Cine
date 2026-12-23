@@ -16,7 +16,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P3 | Pruebas automáticas, parte 1: base y funciones puras | ✔ Hecha (2026-12-21): 107 pruebas en 10 archivos |
 | P4 | Plan del backend en NestJS (reemplazo de Supabase): `docs/PLAN_BACKEND.md` | ✔ Hecha (2026-12-21) |
 | P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
-| P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | Pendiente |
+| P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | Programada (2026-12-23). Falta probar a mano y publicar en Render |
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | Pendiente |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | Pendiente |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | Pendiente |
@@ -60,8 +60,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5a, la API tiene 27 pruebas unitarias
-  (Vitest) y 2 e2e (`npm run test:e2e -w api`, necesita la base levantada); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5b son 116 en 11 archivos, y la API tiene 50
+  unitarias (Vitest) y 27 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -367,6 +367,9 @@ backend en local.
 **Meta:** que cualquiera que entre a la demo pueda recorrer la app con cada rol sin registrarse, con botones de ingreso
 rápido.
 
+**Rehecho en P5b (2026-12-23):** en la rama `nest` los botones entran sin contraseña por la API. Lo que sigue describe la versión
+anterior, la de Supabase.
+
 **Ya existe una versión rápida (P1, 2026-12-17) — queda EN REVISIÓN acá**
 - Botones "Acceso rápido" en `/login` (cliente, empleado de entradas, empleado de candy, admin), **solo con `ng serve`**
   (`isDevMode()`), para poder probar todo. Cuentas `rapido-*@example.com` con contraseña `Prueba1234`, creadas por
@@ -649,3 +652,8 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
   Aprendido: qué es un módulo, provider, controlador, pipe y filtro; las restricciones se probaron contra la base real;
   correr `npm ci` con los servidores abiertos rompe `node_modules` en Windows (archivos bloqueados); un prompt de
   configuración automática de un proveedor (Neon) puede instalar librerías, MCP y escribir secretos: se lee antes.
+- P5b: 2026-12-23 — Cuentas de punta a punta: módulos `auth` y `usuarios`, tabla `sesiones`, guards globales, decoradores propios,
+  límite de intentos, cuentas demo y de propietario; en Angular, sesión con `HttpClient` y tres interceptores. Aprendido: por qué
+  dos tokens y qué detecta la rotación; 401 contra 403; Argon2 para contraseñas y SHA-256 para claves al azar; cerrar las rutas
+  por defecto. Y una prueba que pasa no alcanza: la de "dos pestañas" seguía en verde sin el bloqueo, hubo que forzar el cruce.
+  Un `.env` con dos `DATABASE_URL` usa la última: la API local estaba apuntando a Neon.

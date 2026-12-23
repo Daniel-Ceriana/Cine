@@ -44,7 +44,11 @@ export class Perfil implements OnInit {
   private peliculaService = inject(PeliculaService);
 
   perfil = this.auth.perfil;
-  email = computed(() => this.auth.sesion()?.user.email ?? '');
+  email = computed(() => this.perfil()?.email ?? '');
+
+  // Migración a NestJS (P5b): la cuenta ya sale de la API, pero compras, películas, puntos, crédito y notificaciones siguen en
+  // Supabase, que no conoce esta sesión. Hasta que se migren (P5d a P5f) esas partes muestran un aviso en vez de sus datos.
+  readonly enMigracion: boolean = true;
 
   pestana = signal<Pestana>('compras');
   filtro = signal<FiltroMovimientos>('todos');
@@ -74,6 +78,11 @@ export class Perfil implements OnInit {
   async ngOnInit() {
     const id = this.perfil()?.id;
     if (!id) return;
+
+    if (this.enMigracion) {
+      await this.auth.refrescarPerfil();
+      return;
+    }
 
     this.cargando.set(true);
     try {

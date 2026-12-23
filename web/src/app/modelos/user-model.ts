@@ -1,22 +1,16 @@
-export interface UserModel {
+import type { PerfilPropio, Rol } from '@picture-house/compartido';
 
-id: string;
+// Los tipos de las cuentas son los mismos que usa la API (carpeta compartido/)
+export type { Rol } from '@picture-house/compartido';
+export type UserModel = PerfilPropio;
+
+export interface DatosRegistro {
   nombre: string;
   apellido: string;
   fecha_nacimiento: string;
-  rol: 'cliente'| 'empleado_candy' | 'empleado_entradas' | 'admin';
-  puntos: number;
-  credito: number;
-  created_at: string;
+  email: string;
+  password: string;
 }
-
-export interface SignUpProfile {
-  nombre: string;
-  apellido: string;
-  fecha_nacimiento: string;
-}
-
-export type Rol = 'cliente'| 'empleado_candy' | 'empleado_entradas' | 'admin';
 
 export const RUTA_POR_ROL: Record<Rol, string> = {
   admin: '/admin/homeadmin',

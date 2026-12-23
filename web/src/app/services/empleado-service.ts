@@ -1,50 +1,24 @@
+import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { SupabaseService } from './supabase-service';
-import { Rol } from '../modelos/user-model';
+import type { CuentaPersonal, Rol } from '@picture-house/compartido';
+import { firstValueFrom } from 'rxjs';
 
-// Cuenta de usuario tal como se muestra en la pantalla de empleados
-export interface CuentaPersonal {
-  id: string;
-  email: string;
-  nombre: string;
-  apellido: string;
-  rol: Rol;
-}
-
-const COLUMNAS = 'id, email, nombre, apellido, rol';
-
+// Personal del cine y sus roles (API: módulo usuarios). Todas estas rutas son solo para el admin.
 @Service()
 export class EmpleadoService {
-  private supabase = inject(SupabaseService);
+  private http = inject(HttpClient);
 
   // Personal actual: todas las cuentas con un rol distinto de cliente
-  async getPersonal(): Promise<CuentaPersonal[]> {
-    const { data, error } = await this.supabase.client
-      .from('profiles')
-      .select(COLUMNAS)
-      .neq('rol', 'cliente')
-      .order('apellido');
-
-    if (error) throw error;
-    return data as CuentaPersonal[];
+  getPersonal(): Promise<CuentaPersonal[]> {
+    return firstValueFrom(this.http.get<CuentaPersonal[]>('/api/usuarios/personal'));
   }
 
-  // Busca una cuenta por su email exacto, sin importar mayúsculas (null si no existe).
-  // En ilike, _ y % son comodines: con una barra adelante valen como caracteres comunes.
-  async buscarPorEmail(email: string): Promise<CuentaPersonal | null> {
-    const emailLiteral = email.trim().replace(/[\\%_]/g, '\\$&');
-    const { data, error } = await this.supabase.client
-      .from('profiles')
-      .select(COLUMNAS)
-      .ilike('email', emailLiteral)
-      .maybeSingle();
-
-    if (error) throw error;
-    return data as CuentaPersonal | null;
+  // Busca una cuenta por su email exacto, sin importar mayúsculas. Si no existe, falla con el mensaje para mostrar.
+  buscarPorEmail(email: string): Promise<CuentaPersonal> {
+    return firstValueFrom(this.http.get<CuentaPersonal>('/api/usuarios/buscar', { params: { email } }));
   }
 
-  async cambiarRol(id: string, rol: Rol): Promise<void> {
-    const { error } = await this.supabase.client.from('profiles').update({ rol }).eq('id', id);
-    if (error) throw error;
+  cambiarRol(id: string, rol: Rol): Promise<CuentaPersonal> {
+    return firstValueFrom(this.http.patch<CuentaPersonal>(`/api/usuarios/${id}/rol`, { rol }));
   }
 }

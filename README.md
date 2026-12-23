@@ -15,26 +15,26 @@ El repositorio tiene tres partes (npm workspaces): `web/` (Angular), `api/` (Nes
 npm install
 ```
 
-**Web** (hoy sigue usando Supabase):
+**Web** (las cuentas ya usan la API, que tiene que estar corriendo; el resto sigue en Supabase):
 
 ```bash
 # Crear un proyecto de Supabase, poner la URL y la clave pública en web/src/environments/environment.ts
 # y ejecutar en orden los scripts de supabase/ (000 a 021) en el SQL Editor.
 npm run web                  # http://localhost:4200
-cd web && firebase deploy    # publicar
+cd web && firebase deploy    # publicar (NO desde la rama nest: está a mitad de la migración)
 ```
 
 **API** (necesita Docker Desktop abierto):
 
 ```bash
-cp api/.env.example api/.env # la primera vez
+cp api/.env.example api/.env # la primera vez: completar JWT_SECRET (el archivo explica cómo generarla)
 npm run base                 # Postgres en Docker (npm run base:parar para frenarlo)
 npm run api                  # http://localhost:3000/api — aplica las migraciones pendientes al arrancar
 ```
 
 - Documentación de la API (Swagger): http://localhost:3000/api/docs
 - Estado de la API y la base: http://localhost:3000/api/salud
-- Pruebas: `npm test` (web y API); `npm run test:e2e -w api` (necesita la base levantada)
+- Pruebas: `npm test` (web y API); `npm run test:e2e -w api` (necesita la base levantada; usa una aparte, `cine_pruebas`)
 
 El paso a paso completo (cuentas, roles, despliegue en Firebase Hosting) está en
 [`docs-tp/README-TP.md`](docs-tp/README-TP.md); desde la migración a NestJS, esos comandos se corren dentro de `web/`.

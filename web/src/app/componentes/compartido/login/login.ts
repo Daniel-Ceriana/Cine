@@ -17,23 +17,15 @@ import { ConfirmarSalida, confirmarDescartar } from '../../../guards/salida-guar
 import { Rol, RUTA_POR_ROL } from '../../../modelos/user-model';
 
 
-const rutaPorRol: Record<Rol, string> = {
-  admin: '/admin',
-  empleado_candy: '/candy',
-  empleado_entradas: '/entradas',
-  cliente: '/home',
-};
 
 
-// Acceso rápido para PROBAR la app (P1): una cuenta por rol, creadas por docs/datos-prueba/p1_cargar_datos_prueba.sql.
-// Solo se muestran con ng serve (isDevMode). Ojo: igual quedan escritas en el código publicado; P6 revisa cómo abrir
-// una demo pública con usuarios por rol, acciones bloqueadas y reseteo de datos.
-const CLAVE_RAPIDA = 'Prueba1234';
-const ACCESOS_RAPIDOS = [
-  { etiqueta: 'Cliente', email: 'rapido-cliente@example.com' },
-  { etiqueta: 'Empleado de entradas', email: 'rapido-entradas@example.com' },
-  { etiqueta: 'Empleado de candy', email: 'rapido-candy@example.com' },
-  { etiqueta: 'Admin', email: 'rapido-admin@example.com' },
+// Acceso rápido: una cuenta demo por rol, sin contraseña (POST /api/auth/acceso-rapido). Las crea la API al arrancar si
+// ACCESO_RAPIDO=si. Por ahora los botones se ven solo con ng serve (isDevMode); en la demo pública se muestran desde P5g.
+const ACCESOS_RAPIDOS: { etiqueta: string; rol: Rol }[] = [
+  { etiqueta: 'Cliente', rol: 'cliente' },
+  { etiqueta: 'Empleado de entradas', rol: 'empleado_entradas' },
+  { etiqueta: 'Empleado de candy', rol: 'empleado_candy' },
+  { etiqueta: 'Admin', rol: 'admin' },
 ];
 
 @Component({
@@ -48,6 +40,7 @@ export class Login implements ConfirmarSalida {
   private router = inject(Router);
 
   errorMsg = signal('');
+  entrandoRapido = signal(false);
 
   // en el build de producción isDevMode() es false y la lista queda vacía: no se dibuja nada
   accesosRapidos = isDevMode() ? ACCESOS_RAPIDOS : [];
@@ -74,10 +67,23 @@ private model = signal({
     return confirmarDescartar(this.loginForm().dirty());
   }
 
-  // Completa el formulario con la cuenta de prueba y entra igual que con el botón "Iniciar sesión"
-  entrarComo(email: string) {
-    this.model.set({ email, password: CLAVE_RAPIDA });
-    this.onSubmit(new Event('submit'));
+  async entrarComo(rol: Rol) {
+    this.errorMsg.set('');
+    this.entrandoRapido.set(true);
+    try {
+      await this.auth.accesoRapido(rol);
+      this.irAlInicio();
+    } catch (e: any) {
+      this.errorMsg.set(e?.message ?? 'No se pudo iniciar sesión');
+    } finally {
+      this.entrandoRapido.set(false);
+    }
+  }
+
+  // Cada rol tiene su pantalla de entrada
+  private irAlInicio() {
+    this.loginForm().reset(); // ya se entró: salir no es perder cambios
+    this.router.navigate([RUTA_POR_ROL[this.auth.rol() ?? 'cliente']]);
   }
 
   async onSubmit(event: Event) {
@@ -88,9 +94,7 @@ private model = signal({
       const { email, password} = this.model();
       try {
         await this.auth.signIn(email, password);
-        const rol = await this.auth.getCurrentRole().catch(() => null);
-        this.loginForm().reset(); // ya se envió: salir no es perder cambios
-        this.router.navigate([RUTA_POR_ROL[rol ?? 'cliente']]);
+        this.irAlInicio();
       } catch (e: any) {
         this.errorMsg.set(e?.message ?? 'No se pudo iniciar sesión');
       }

@@ -4,7 +4,7 @@ import type { AccionLog, EntidadLog, Rol } from '@picture-house/compartido';
 import { EntityManager, Repository } from 'typeorm';
 import { LogActividad } from './log-actividad.entity.js';
 
-// Quién hizo la acción. En P5b sale de la sesión (el guard deja el usuario en el pedido).
+// Quién hizo la acción. Sale de la sesión: UsuarioSesion (lo que da @UsuarioActual()) tiene estos campos.
 export interface Actor {
   id: string;
   nombre: string; // nombre y apellido, tal como se va a mostrar en el log

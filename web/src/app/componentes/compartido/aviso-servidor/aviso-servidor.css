@@ -1,0 +1,7 @@
+.despertando {
+    padding: var(--spacing-12) var(--spacing-16);
+    background-color: var(--mostaza);
+    color: var(--tinta);
+    font-size: var(--font-xsmall);
+    text-align: center;
+}

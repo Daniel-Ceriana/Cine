@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module.js';
 import { opcionesBaseDeDatos } from './base-de-datos/opciones.js';
 import { validarVariables, VariablesEntorno } from './configuracion/variables-entorno.js';
 import { LogModule } from './log/log.module.js';
 import { SaludModule } from './salud/salud.module.js';
+import { UsuariosModule } from './usuarios/usuarios.module.js';
 
 // Módulo raíz: Nest arranca desde acá y arma el árbol con todos los módulos que importa.
 @Module({
@@ -21,6 +23,8 @@ import { SaludModule } from './salud/salud.module.js';
         opcionesBaseDeDatos(config.get('DATABASE_URL', { infer: true })),
     }),
 
+    AuthModule, // además de las rutas de sesión, instala los guards para toda la API
+    UsuariosModule,
     LogModule,
     SaludModule,
   ],

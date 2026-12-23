@@ -54,8 +54,8 @@
       <section class="acceso-rapido" aria-labelledby="acceso-rapido-titulo">
         <h2 id="acceso-rapido-titulo" class="acceso-rapido__titulo">Acceso rápido · solo desarrollo</h2>
         <div class="acceso-rapido__botones">
-          @for (a of accesosRapidos; track a.email) {
-            <button type="button" class="btn--secundario" [disabled]="loginForm().submitting()" (click)="entrarComo(a.email)">
+          @for (a of accesosRapidos; track a.rol) {
+            <button type="button" class="btn--secundario" [disabled]="loginForm().submitting() || entrandoRapido()" (click)="entrarComo(a.rol)">
               {{ a.etiqueta }}
             </button>
           }

@@ -50,6 +50,9 @@
           </div>
           @if (esPropia(p)) {
             <p class="propia"><span class="chip">Vos</span> Administrador</p>
+          } @else if (p.tipo !== 'normal') {
+            <!-- cuentas de acceso rápido: la API tampoco deja cambiarles el rol -->
+            <p class="propia"><span class="chip">Demo</span> {{ p.rol | rolUsuario }}</p>
           } @else {
             <select #rol [attr.aria-label]="'Rol de ' + p.nombre + ' ' + p.apellido" [disabled]="guardando()" (change)="cambiarRol(p, rol)">
               @for (r of roles; track r.valor) {

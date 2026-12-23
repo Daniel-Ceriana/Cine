@@ -16,7 +16,8 @@ async function bootstrap() {
     new DocumentBuilder()
       .setTitle('Picture House API')
       .setDescription('API del sistema de venta de entradas del cine. Los errores vienen como { mensaje, campo? }.')
-      .setVersion('0.1.0')
+      .setVersion('0.2.0')
+      .addBearerAuth() // botón "Authorize": pegar ahí el `token` que devuelve el login
       .build(),
   );
   SwaggerModule.setup('api/docs', app, documento);
