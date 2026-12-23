@@ -245,7 +245,7 @@ sequenceDiagram
   Lo que hacen los clientes no se registra, salvo un cambio de rol (misma regla que el script 018).
 - **Cosas que hacía Supabase y quedan pendientes:** límite de intentos en login y registro con `@nestjs/throttler`,
   contraseña de 8 a 128 caracteres y email normalizado (P5b); fechas en hora argentina con una utilidad propia, porque
-  Neon y Render corren en UTC (P5c); dirección con pool de Neon (`-pooler`) en Render (P5a); en TypeORM siempre
+  Neon y Render corren en UTC (P5c); en Render se usa la conexión **directa** de Neon, no la del pool (`-pooler`): Neon la recomienda para migraciones y con una sola instancia el pool no hace falta (P5a); Node fijado en 24 con `.node-version` (sin tope, Render instala el último); en TypeORM siempre
   parámetros, nunca SQL armado pegando texto; encabezados de seguridad (`helmet`, a decidir en P5h); copia de seguridad
   y ventana de recuperación de Neon (verificar en P5h).
 
