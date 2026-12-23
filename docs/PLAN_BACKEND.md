@@ -273,7 +273,7 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
 - **Propietario:** se crea y se sincroniza al arrancar con `PROPIETARIO_EMAIL` y `PROPIETARIO_PASSWORD`.
 - **Registro:** deja la sesión iniciada. **Perfil:** solo lectura.
 - **Límites por IP** (en memoria): login 10 por minuto, registro 5 cada 10 minutos, las demás rutas de `auth` 30 por minuto. En
-  producción la IP sale de `CF-Connecting-IP`; Render no documenta cómo llega, así que hay que comprobarlo al publicar. **En P5h
+  producción la IP sale de `CF-Connecting-IP`; Comprobado en Render (2026-12-23): el intento 11 da 429, cambiar `X-Forwarded-For` no lo esquiva y Cloudflare rechaza un `CF-Connecting-IP` falso. **En P5h
   revisarlo: con Vercel adelante, esa IP va a ser la de Vercel.**
 - **Pruebas e2e:** usan la base `cine_pruebas` y se niegan a correr si `DATABASE_URL` no es local.
 - **Pendiente para P5g:** el cliente demo arranca con 0 puntos y 0 de crédito; mostrar los botones en producción; aviso en el
