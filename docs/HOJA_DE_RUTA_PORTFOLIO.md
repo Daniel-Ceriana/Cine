@@ -15,7 +15,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P2 | Diseñar el paso a paso de la compra (entradas, combos y 2x1): prototipos HTML; se programa en P5 | ✔ Diseño aprobado (2026-12-21) |
 | P3 | Pruebas automáticas, parte 1: base y funciones puras | ✔ Hecha (2026-12-21): 107 pruebas en 10 archivos |
 | P4 | Plan del backend en NestJS (reemplazo de Supabase): `docs/PLAN_BACKEND.md` | ✔ Hecha (2026-12-21) |
-| P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | Pendiente |
+| P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | Pendiente |
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | Pendiente |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | Pendiente |
@@ -49,6 +49,9 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 - `docs-tp/README-TP.md`: el README largo del TP (arquitectura, decisiones, base de datos, seguridad, despliegue).
 - `docs-tp/REQUERIMIENTOS.md` y `docs-tp/Requerimientos.odt`: alcance académico. **No se editan** salvo para
   corregir enlaces (es el registro de lo que pidió la facultad).
+- **Estructura desde P5a (npm workspaces):** `web/` (Angular, sigue con Supabase hasta P5h), `api/` (NestJS) y
+  `compartido/` (solo tipos que usan las dos). `docker-compose.yml` en la raíz levanta el Postgres local. Cómo levantar
+  todo: `README.md`. La API publicada (rama `nest`) está en Render y la base en Neon.
 - `supabase/` (se sube): scripts SQL numerados, hasta `021_ocupacion_por_horario.sql`. Quedan de referencia hasta P5h.
 - `docs/PLAN_BACKEND.md`: **el plan de NestJS** (decisiones de P4 con sus alternativas, inventario, división de P5).
 - `docs/backend/`: esquema real de la base, catálogo exportado y la selección de datos base aprobada.
@@ -57,7 +60,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos (`npm test`).
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5a, la API tiene 27 pruebas unitarias
+  (Vitest) y 2 e2e (`npm run test:e2e -w api`, necesita la base levantada); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -97,7 +101,7 @@ Cómo trabajamos:
 5. Verificá con "ng build" (y "ng test" si corresponde) y decime qué tengo que probar yo en el navegador y en el backend.
 
 Estilo ya decidido (no reabrir): standalone, signals, Signal Forms, @if/@for, servicios con @Service(), un solo
-app.routes.ts, guards canMatch, carga diferida; CSS propio con variables en src/styles.css; reglas críticas del lado del
+app.routes.ts, guards canMatch, carga diferida; CSS propio con variables en web/src/styles.css; reglas críticas del lado del
 servidor (hoy funciones SQL SECURITY DEFINER + RLS activa, scripts numerados en supabase/); accesibilidad (sin <main>
 propio en las pantallas, botones de 44 px, role="alert" en errores); textos y comentarios en español rioplatense.
 
@@ -636,3 +640,12 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
 - P4: 2026-12-21 — Plan completo de NestJS en 6 bloques. Aprendido: comparar el esquema real con los scripts; qué reemplaza a
   la RLS (guards + filtros por dueño); vencimiento "perezoso" para servidores que se duermen; por qué SSE alcanza para el mapa;
   riesgos de una demo pública (no permitir subir archivos, moderar textos con umbrales propios).
+- P5a: 2026-12-22 — Angular pasó a `web/` (con `git mv`, en su propio commit); npm workspaces con `compartido/` (solo
+  tipos, `import type`); Nest 12 en `api/` con Vitest y oxlint (Nest 12 ya no trae Jest ni ESLint); Postgres 17 en Docker;
+  migración inicial escrita a mano con las 24 tablas y los cambios al esquema (`usuarios`, importes `numeric(12,2)`,
+  checks de no negativos, `varchar(n)`, un solo vencimiento por reserva); `@nestjs/config` con validación, Swagger en
+  `/api/docs`, filtro de errores `{ mensaje, campo? }` (también los de Postgres), `LogService` y `/api/salud`. Publicada en
+  Render (Node 24, conexión directa a Neon, migraciones al arrancar porque el plan gratis no tiene comando previo).
+  Aprendido: qué es un módulo, provider, controlador, pipe y filtro; las restricciones se probaron contra la base real;
+  correr `npm ci` con los servidores abiertos rompe `node_modules` en Windows (archivos bloqueados); un prompt de
+  configuración automática de un proveedor (Neon) puede instalar librerías, MCP y escribir secretos: se lee antes.

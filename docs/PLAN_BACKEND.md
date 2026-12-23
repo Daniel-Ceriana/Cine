@@ -249,6 +249,10 @@ sequenceDiagram
   parámetros, nunca SQL armado pegando texto; encabezados de seguridad (`helmet`, a decidir en P5h); copia de seguridad
   y ventana de recuperación de Neon (verificar en P5h).
 
+**Publicación de P5a (2026-12-22):** API en Render, servicio `cine-qm2s` (https://cine-qm2s.onrender.com/api/docs),
+plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm run start:prod -w api`, health check
+`/api/salud`. Base en Neon (proyecto `snowy-cake-18956950`), conexión directa en la variable `DATABASE_URL` de Render.
+
 ### Bloque 6 · División de P5 (2026-12-21)
 
 Se trabaja en una rama aparte (`nest`). La app publicada sigue con Supabase hasta P5h. Cada parte termina con la API y la web
