@@ -12,6 +12,7 @@ import {
   submit,
 } from '@angular/forms/signals';
 import { Auth } from '../../../services/auth';
+import { DemoService } from '../../../services/demo-service';
 import { ConfirmarSalida, confirmarDescartar } from '../../../guards/salida-guard';
 import { rutaParaVolver } from '../../../utilidades/volver';
 import { SelectorFecha } from '../selector-fecha/selector-fecha';
@@ -28,6 +29,7 @@ const EDAD_MINIMA_REGISTRO = 10;
 export class Register implements ConfirmarSalida {
   private auth = inject(Auth);
   private router = inject(Router);
+  protected demo = inject(DemoService);
 
   errorMsg = signal('');
 

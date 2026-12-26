@@ -8,7 +8,8 @@ const MAXIMO_BYTES = 2 * 1024 * 1024; // el mismo límite que la API
 
 // Botón que abre la galería de imágenes aprobadas para elegir una.
 //   <app-selector-galeria carpeta="peliculas" [(url)]="previewUrl" />
-// `url` es la imagen elegida. Subir una nueva la agrega a la galería y la elige; solo puede el propietario.
+// `url` es la imagen elegida. Subir una nueva la agrega a la galería y la elige. Subir y eliminar, solo puede
+// el propietario.
 @Component({
   selector: 'app-selector-galeria',
   styleUrl: './selector-galeria.css',
@@ -27,10 +28,11 @@ export class SelectorGaleria {
   protected imagenes = signal<Imagen[]>([]);
   protected cargando = signal(false);
   protected subiendo = signal(false);
+  protected eliminando = signal(''); // el id de la que se está eliminando
   protected errorMsg = signal('');
 
   // Solo decide qué se muestra: quien lo hace cumplir es la API
-  protected puedeSubir = computed(() => this.auth.perfil()?.tipo === 'propietario');
+  protected esPropietario = computed(() => this.auth.perfil()?.tipo === 'propietario');
 
   private boton = viewChild.required<ElementRef<HTMLButtonElement>>('boton');
 
@@ -56,6 +58,21 @@ export class SelectorGaleria {
     this.abierta.set(false);
     // El botón que tenía el foco desaparece con la galería: se lo devuelve al que la abrió, para no perder el lugar
     afterNextRender(() => this.boton().nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected async eliminar(imagen: Imagen) {
+    if (this.eliminando() || !confirm(`¿Eliminar la imagen ${imagen.nombre}?\n\nNo se puede deshacer.`)) return;
+    this.errorMsg.set('');
+    this.eliminando.set(imagen.id);
+    try {
+      await this.imagenService.eliminar(imagen.id);
+      this.imagenes.update((lista) => lista.filter((i) => i.id !== imagen.id));
+      if (this.url() === imagen.url) this.url.set(''); // era la elegida, todavía sin guardar
+    } catch (e: any) {
+      this.errorMsg.set(e?.message ?? 'No se pudo eliminar la imagen');
+    } finally {
+      this.eliminando.set('');
+    }
   }
 
   protected async subir(event: Event) {

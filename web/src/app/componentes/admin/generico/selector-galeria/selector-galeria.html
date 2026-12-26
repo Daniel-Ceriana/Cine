@@ -5,7 +5,7 @@
 
 <div id="galeria" class="galeria" role="group" aria-label="Galería de imágenes" [hidden]="!abierta()">
   @if (abierta()) {
-    @if (puedeSubir()) {
+    @if (esPropietario()) {
       <div class="imagen">
         <!-- El input nativo queda oculto a la vista (no al teclado) y la etiqueta hace de botón -->
         <input id="galeria-subir" class="solo-lectores" type="file" accept="image/jpeg,image/png,image/webp" [disabled]="subiendo()" (change)="subir($event)" />
@@ -29,6 +29,10 @@
             <button type="button" class="galeria__opcion" [class.galeria__opcion--elegida]="i.url === url()" [attr.aria-pressed]="i.url === url()" [title]="i.nombre" (click)="elegir(i)">
               <img [src]="i.url" [alt]="i.nombre" loading="lazy" />
             </button>
+            <!-- las originales del proyecto no se eliminan -->
+            @if (esPropietario() && !i.base) {
+              <button type="button" class="btn btn--secundario galeria__eliminar" [disabled]="eliminando() !== ''" [attr.aria-label]="'Eliminar ' + i.nombre" (click)="eliminar(i)">{{ eliminando() === i.id ? 'Eliminando...' : 'Eliminar' }}</button>
+            }
           </li>
         }
       </ul>

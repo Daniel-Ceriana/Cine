@@ -50,8 +50,8 @@ export class AdminFuncionesController {
 
   @Get(':id/ocupacion')
   @ApiOperation({ summary: 'Butacas vendidas y reservadas, con los datos de cada compra' })
-  ocupacion(@Param('id', ParseUUIDPipe) id: string): Promise<OcupacionButaca[]> {
-    return this.funciones.ocupacion(id);
+  ocupacion(@Param('id', ParseUUIDPipe) id: string, @UsuarioActual() actor: UsuarioSesion): Promise<OcupacionButaca[]> {
+    return this.funciones.ocupacion(id, actor);
   }
 
   @Post()
@@ -75,8 +75,8 @@ export class AdminFuncionesController {
   @SinCambios()
   @HttpCode(200)
   @ApiOperation({ summary: 'Qué pasaría si se cancelan estas funciones (no cambia nada)' })
-  resumen(@Body() { ids }: ResumenCancelacionDto): Promise<ResumenCancelacion> {
-    return this.funciones.resumenCancelacion(ids);
+  resumen(@Body() { ids }: ResumenCancelacionDto, @UsuarioActual() actor: UsuarioSesion): Promise<ResumenCancelacion> {
+    return this.funciones.resumenCancelacion(ids, actor);
   }
 
   @Post(':id/cancelar')

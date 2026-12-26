@@ -27,6 +27,7 @@ describe('Catálogo (e2e)', () => {
   let base: DataSource;
   let admin: string; // tokens
   let ip = 0;
+  let pedidos = 0;
 
   beforeAll(async () => {
     const modulo = await Test.createTestingModule({ imports: [AppModule] })
@@ -56,7 +57,10 @@ describe('Catálogo (e2e)', () => {
   // ---------------------------------------------------------------- ayudas
 
   const pedir = (metodo: 'get' | 'post' | 'put' | 'delete', ruta: string, token?: string, datos?: object) => {
-    const pedido = request(app.getHttpServer())[metodo](`/api/${ruta}`);
+    // Otra dirección cada vez: todas las pruebas juntas pasan el límite general de pedidos
+    const pedido = request(app.getHttpServer())
+      [metodo](`/api/${ruta}`)
+      .set('cf-connecting-ip', `10.2.${pedidos >> 8}.${pedidos++ & 255}`);
     if (token) pedido.set('Authorization', `Bearer ${token}`);
     return datos ? pedido.send(datos) : pedido;
   };
@@ -515,6 +519,11 @@ describe('Catálogo (e2e)', () => {
       const pagando = await comprar(funcion, 'A3', { estado: 'pendiente' });
 
       const previo = await pedir('post', 'admin/funciones/resumen-cancelacion', admin, { ids: [funcion] }).expect(200);
+      const delDueno = await pedir('post', 'admin/funciones/resumen-cancelacion', await tokenPropietario(), { ids: [funcion] });
+      expect(delDueno.body.anonimas[0].email).toBe('x@example.com'); // solo el propietario ve los emails enteros
+      const ocupacion = await pedir('get', `admin/funciones/${funcion}/ocupacion`, admin).expect(200);
+      expect(ocupacion.body[0].compras.email).toBe('***@example.com');
+
       const res = await pedir('post', `admin/funciones/${funcion}/cancelar`, admin).expect(200);
       expect(res.body).toEqual(previo.body); // lo que se avisó es lo que se hizo
       expect(res.body).toMatchObject({
@@ -523,7 +532,7 @@ describe('Catálogo (e2e)', () => {
         credito_total: 5000,
         compras_anonimas: 1,
         total_anonimas: 6000.5,
-        anonimas: [{ nombre: 'Comprador', email: 'x@example.com', pelicula: 'Dune' }],
+        anonimas: [{ nombre: 'Comprador', email: '***@example.com', pelicula: 'Dune' }],
       });
 
       const [u] = await base.query('select puntos, credito::float from usuarios where id = $1', [usuario]);
@@ -666,6 +675,43 @@ describe('Catálogo (e2e)', () => {
       await subir(dueno, PNG).expect(500);
       expect(archivos.borrar).toHaveBeenCalledWith('prueba/1');
       expect(await base.query('select count(*)::int as n from imagenes')).toEqual([{ n: 1 }]);
+    });
+
+    it('el propietario elimina una que nadie usa: se va de la base y de Cloudinary, y queda en el log', async () => {
+      const dueno = await tokenPropietario();
+      const { id } = (await subir(dueno, PNG).expect(201)).body;
+      await pedir('delete', `admin/imagenes/${id}`, admin).expect(403);
+      expect(archivos.borrar).not.toHaveBeenCalled();
+
+      await pedir('delete', `admin/imagenes/${id}`, dueno).expect(204);
+      expect(archivos.borrar).toHaveBeenCalledWith('prueba/1');
+      expect((await pedir('get', 'admin/imagenes?carpeta=peliculas', admin)).body).toHaveLength(1);
+      expect((await log()).at(-1)).toMatchObject({ accion: 'eliminar', descripcion: 'Eliminó la imagen "poster dune"' });
+      await pedir('delete', `admin/imagenes/${id}`, dueno).expect(404);
+    });
+
+    it('no elimina una en uso, ni aunque la película esté inactiva, ni una original del proyecto', async () => {
+      const dueno = await tokenPropietario();
+      const { id, url } = (await subir(dueno, PNG).expect(201)).body;
+      await crearPelicula({ imagen_url: url, activa: false });
+      const res = await pedir('delete', `admin/imagenes/${id}`, dueno).expect(409);
+      expect(res.body.mensaje).toContain('la película "Dune"');
+
+      const [{ id: original }] = await base.query('select id from imagenes where base');
+      await pedir('delete', `admin/imagenes/${original}`, dueno).expect(409);
+      expect(archivos.borrar).not.toHaveBeenCalled();
+    });
+
+    it('si se elimina justo cuando alguien la elige, nunca queda una película sin su imagen', async () => {
+      const dueno = await tokenPropietario();
+      for (let i = 0; i < 5; i++) {
+        const { id, url } = (await subir(dueno, PNG).expect(201)).body;
+        const [guardar, borrar] = await Promise.all([
+          pedir('post', 'admin/peliculas', admin, datosPelicula({ imagen_url: url })),
+          pedir('delete', `admin/imagenes/${id}`, dueno),
+        ]);
+        expect([[201, 409], [400, 204]]).toContainEqual([guardar.status, borrar.status]);
+      }
     });
   });
 

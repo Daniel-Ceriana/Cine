@@ -1,4 +1,16 @@
-import { Controller, Get, Post, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Imagen } from '@picture-house/compartido';
@@ -39,5 +51,13 @@ export class ImagenesController {
     @UsuarioActual() actor: UsuarioSesion,
   ): Promise<Imagen> {
     return this.imagenes.subir(archivo, carpeta, actor);
+  }
+
+  @Delete(':id')
+  @UseGuards(PropietarioGuard)
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Eliminar una imagen subida que nadie esté usando (solo el propietario)' })
+  eliminar(@Param('id', ParseUUIDPipe) id: string, @UsuarioActual() actor: UsuarioSesion): Promise<void> {
+    return this.imagenes.eliminar(id, actor);
   }
 }

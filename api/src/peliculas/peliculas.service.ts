@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { Genero, Pelicula, ResumenCancelacion } from '@picture-house/compartido';
 import { And, DataSource, EntityManager, FindOptionsWhere, In, LessThan, MoreThan, Repository } from 'typeorm';
 import { ImagenesService } from '../archivos/imagenes.service.js';
+import type { UsuarioSesion } from '../auth/usuario-sesion.js';
 import { momentoAr, momentoLegible } from '../comun/fechas-ar.js';
 import { CancelacionesService } from '../compras/cancelaciones.service.js';
 import { bloquearFunciones, bloquearSalas } from '../funciones/bloqueos.js';
@@ -71,9 +72,9 @@ export class PeliculasService {
   }
 
   // Qué funciones se cancelarían si el estreno pasa a esta fecha
-  async resumenPostergacion(id: string, fecha: string): Promise<ResumenCancelacion> {
+  async resumenPostergacion(id: string, fecha: string, actor: UsuarioSesion): Promise<ResumenCancelacion> {
     const funciones = await this.funciones.find({ where: antesDelEstreno(id, fecha), relations: { pelicula: true, sala: true } });
-    return this.cancelaciones.resumen(funciones);
+    return this.cancelaciones.resumen(funciones, actor);
   }
 
   // ---------------------------------------------------------------- cambios
@@ -88,7 +89,7 @@ export class PeliculasService {
     });
   }
 
-  modificar(id: string, dto: PeliculaDto, actor: Actor): Promise<Pelicula> {
+  modificar(id: string, dto: PeliculaDto, actor: UsuarioSesion): Promise<Pelicula> {
     return this.dataSource.transaction(async (manager) => {
       const repositorio = manager.getRepository(PeliculaEntidad);
       // Primero se bloquea y después se lee con los géneros (ver bloquearFunciones: con un JOIN no se puede bloquear)

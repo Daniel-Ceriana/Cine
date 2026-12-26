@@ -89,6 +89,8 @@ const PROPIAS: Record<string, Parametro | null> = {
 const PERSONAL: Record<string, Rol[]> = {
   'GET /validacion/entrada/:codigo': ['admin', 'empleado_entradas'],
   'POST /validacion/entrada/:codigo': ['admin', 'empleado_entradas'],
+  'POST /validacion/entrada/ejemplo': ['admin', 'empleado_entradas'],
+  'POST /validacion/candy/ejemplo': ['admin', 'empleado_candy'],
   'GET /validacion/candy/:codigo': ['admin', 'empleado_candy'],
   'POST /validacion/candy/:codigo': ['admin', 'empleado_candy'],
   'GET /usuarios/personal': ['admin'],

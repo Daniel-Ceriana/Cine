@@ -10,6 +10,7 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { ContrasenasService } from './contrasenas.service.js';
 import { CuentasInicialesService } from './cuentas-iniciales.service.js';
+import { LimiteGeneralGuard } from './guards/limite-general.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { SesionGuard } from './guards/sesion.guard.js';
 import { ipDelPedido } from './ip-del-pedido.js';
@@ -28,7 +29,7 @@ import { DURACION_TOKEN_CORTO_S, SesionesService } from './sesiones.service.js';
         verifyOptions: { algorithms: ['HS256'] },
       }),
     }),
-    // Límite de intentos. La cuenta se lleva en memoria: alcanza porque hay un solo servidor (se reinicia con él).
+    // Límite de intentos en las rutas que llevan ThrottlerGuard, y contador del límite general (LimiteGeneralGuard). La cuenta se lleva en memoria: alcanza porque hay un solo servidor (se reinicia con él).
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<VariablesEntorno, true>) => ({
@@ -44,6 +45,7 @@ import { DURACION_TOKEN_CORTO_S, SesionesService } from './sesiones.service.js';
     ContrasenasService,
     CuentasInicialesService,
     // APP_GUARD: guards para TODAS las rutas de la API. Corren en este orden.
+    { provide: APP_GUARD, useClass: LimiteGeneralGuard },
     { provide: APP_GUARD, useClass: SesionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],

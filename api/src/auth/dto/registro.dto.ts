@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString, Length, Matches, MaxLength, ValidateBy } from 'class-validator';
 import { edad, esFechaReal } from '../../comun/fechas-ar.js';
 import { SinEspaciosAlrededor } from '../../comun/validadores.js';
+import { SinInsultos } from '../../moderacion/textos.decorators.js';
 import { NormalizarEmail } from './normalizar-email.js';
 
 // Los menores pueden registrarse; la restricción de edad de cada película se controla al comprar
@@ -37,6 +38,7 @@ function EsFechaDeNacimiento() {
 // por eso nadie puede mandar "rol": "admin" al registrarse.
 export class RegistroDto {
   @ApiProperty({ example: 'Ana' })
+  @SinInsultos()
   @SinEspaciosAlrededor()
   @Matches(SOLO_LETRAS, { message: 'El nombre solo puede tener letras' })
   @Length(2, 50, { message: 'El nombre tiene que tener entre 2 y 50 letras' })
@@ -44,6 +46,7 @@ export class RegistroDto {
   nombre!: string;
 
   @ApiProperty({ example: 'Pérez' })
+  @SinInsultos()
   @SinEspaciosAlrededor()
   @Matches(SOLO_LETRAS, { message: 'El apellido solo puede tener letras' })
   @Length(2, 50, { message: 'El apellido tiene que tener entre 2 y 50 letras' })

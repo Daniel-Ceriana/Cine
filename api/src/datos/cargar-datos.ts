@@ -25,6 +25,7 @@ import { SalaEntidad } from '../salas/sala.entity.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { BUTACAS } from './butacas.js';
 import { CATEGORIAS, COMBOS, DIAS_2X1, PRODUCTOS } from './candy.js';
+import { crearFuncionPorEmpezar } from './funcion-por-empezar.js';
 import { GENEROS, PELICULAS } from './peliculas.js';
 
 const DIAS_ATRAS = 3; // para que haya funciones pasadas y ranking de más vendidas
@@ -158,22 +159,9 @@ export async function cargar(manager: EntityManager): Promise<ResumenCarga> {
   }
   await manager.save(funciones);
 
-  // Empieza en media hora (en múltiplos de 5 minutos), sea la hora que sea: se puede validar desde que se cargan los datos
+  // Para probar la validación. Nunca es null: la sala 5 no se usa para otra cosa
   const pelicula = peliculas.find((p) => p.nombre === 'Pochoclo Galáctico')!;
-  const inicio = new Date(Math.ceil((Date.now() + 30 * 60_000) / 300_000) * 300_000);
-  const porEmpezar = await manager.save(
-    manager.create(FuncionEntidad, {
-      peliculaId: pelicula.id,
-      salaId: salas.find((s) => s.numero === 5)!.id,
-      serieId: randomUUID(),
-      inicio,
-      finBloqueo: calcularFinBloqueo(inicio, pelicula.duracionMinutos),
-      idioma: 'castellano',
-      precioBase: 5500,
-      conPreventa: false,
-      activa: true,
-    }),
-  );
+  const porEmpezar = (await crearFuncionPorEmpezar(manager, pelicula, salas.find((s) => s.numero === 5)!.id))!;
 
   const candy = await cargarCandy(manager);
   const compras = await cargarCompras(manager, funciones, porEmpezar);

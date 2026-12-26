@@ -111,4 +111,5 @@ export interface Imagen {
   url: string;
   nombre: string;
   carpeta: CarpetaImagen;
+  base: boolean; // viene con el proyecto: no se puede eliminar
 }

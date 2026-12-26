@@ -76,7 +76,8 @@ export class VariablesEntorno {
   })
   CLOUDINARY_URL?: string;
 
-  // Moderación de textos (P5g): todavía no se usa, por eso es opcional
+  // Moderación de textos con OpenAI. Opcional: sin ella se revisan solo con la lista de palabras (moderacion/)
+  @VacioComoAusente()
   @IsOptional()
   @IsString()
   OPENAI_API_KEY?: string;

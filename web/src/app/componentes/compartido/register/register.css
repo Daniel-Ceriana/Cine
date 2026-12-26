@@ -1,3 +1,14 @@
+.aviso-registro {
+    width: min(560px, 100% - 2 * var(--spacing-16)); /* en el celular no toca los bordes */
+    margin: 0 auto var(--spacing-16);
+    padding: var(--spacing-12) var(--spacing-16);
+    font-size: 1.5rem;
+    text-align: center;
+    background-color: var(--mostaza-suave);
+    border: 2px solid var(--mostaza);
+    border-radius: var(--radio);
+}
+
 .enlace-alterno {
     text-align: center;
     padding-bottom: var(--spacing-36);

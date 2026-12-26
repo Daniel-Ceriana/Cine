@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { form, FormField } from '@angular/forms/signals';
+import { DemoService } from '../../../services/demo-service';
 import { ValidacionService } from '../../../services/validacion-service';
 import { ResultadoCodigo, SeccionValidacion } from '../../../modelos/validacion-model';
 import { DiaArPipe, HoraArPipe } from '../../../pipes/comunes/fechas-ar.pipes';
@@ -43,6 +44,7 @@ const TEXTOS: Record<SeccionValidacion, Textos> = {
 export class ValidarCodigo {
   private route = inject(ActivatedRoute);
   private validacion = inject(ValidacionService);
+  private demo = inject(DemoService);
 
   readonly seccion: SeccionValidacion = this.route.snapshot.data['seccion'];
   readonly textos = TEXTOS[this.seccion];
@@ -55,6 +57,27 @@ export class ValidarCodigo {
   errorMsg = signal('');
   consultando = signal(false);
   validando = signal(false);
+  ejemplo = signal<string | null>(null); // en la demo, un código que se puede usar ahora
+
+  constructor() {
+    // Con cada reinicio cambia el estado de la demo, y los códigos de antes dejan de existir: se pide otro
+    effect(() => {
+      if (this.demo.estado()?.activa) void this.pedirEjemplo();
+    });
+  }
+
+  private async pedirEjemplo() {
+    try {
+      this.ejemplo.set(await this.validacion.ejemplo(this.seccion));
+    } catch {
+      this.ejemplo.set(null); // es una ayuda: sin ella la pantalla funciona igual
+    }
+  }
+
+  usarEjemplo(codigo: string, event: Event) {
+    this.model.set({ codigo });
+    return this.consultar(event);
+  }
 
   async consultar(event: Event) {
     event.preventDefault();
@@ -85,6 +108,7 @@ export class ValidarCodigo {
       this.confirmado.set(await this.validacion.validar(this.model().codigo, this.seccion));
       this.resultado.set(null);
       this.model.set({ codigo: '' }); // listo para el siguiente
+      if (this.demo.activa()) void this.pedirEjemplo(); // el que se mostraba puede ser el que se acaba de usar
     } catch (e: any) {
       // ej.: otro empleado lo validó un instante antes
       this.errorMsg.set(e?.message ?? 'No se pudo validar');

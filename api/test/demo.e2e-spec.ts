@@ -210,6 +210,68 @@ describe('Demo pública (e2e)', () => {
     expect(body.reiniciada_at > antes).toBe(true);
   });
 
+  describe('códigos de ejemplo para validar', () => {
+    const ejemplo = async (seccion: 'entrada' | 'candy', token: string): Promise<string> =>
+      (await pedir('post', `validacion/${seccion}/ejemplo`, token).expect(200)).body.codigo;
+    const validar = (seccion: string, codigo: string, token: string) => pedir('post', `validacion/${seccion}/${codigo}`, token);
+
+    it('siempre hay uno que sirve: cuando se terminan, crea otro en la misma función', async () => {
+      const [compras, funciones] = [await cuantas('compras'), await cuantas('funciones')];
+      const puerta = await entrar('empleado_entradas');
+      const usados = new Set<string>();
+      for (let i = 0; i < 4; i++) {
+        const codigo = await ejemplo('entrada', puerta);
+        expect(await ejemplo('entrada', puerta)).toBe(codigo); // pedirlo no lo gasta
+        await validar('entrada', codigo, puerta).expect(200);
+        usados.add(codigo);
+      }
+      expect(usados.size).toBe(4);
+      expect(await cuantas('compras')).toBe(compras + 2); // los datos traen dos
+      expect(await cuantas('funciones')).toBe(funciones);
+    });
+
+    it('el del candy también sirve en la puerta', async () => {
+      const [puerta, candy] = [await entrar('empleado_entradas'), await entrar('empleado_candy')];
+      for (let i = 0; i < 2; i++) {
+        const codigo = await ejemplo('candy', candy);
+        await validar('candy', codigo, candy).expect(200);
+        await validar('entrada', codigo, puerta).expect(200);
+      }
+    });
+
+    it('cuando la función de los ejemplos termina, arma otra', async () => {
+      await base.query(`update funciones set activa = false where inicio between now() - interval '5 hours' and now() + interval '2 hours'`);
+      const admin = await entrar('admin');
+      await validar('entrada', await ejemplo('entrada', admin), admin).expect(200);
+    });
+
+    it('dos pedidos a la vez no crean dos', async () => {
+      await base.query(`update compras set entrada_validada_at = now()`);
+      const admin = await entrar('admin');
+      const antes = await cuantas('compras');
+      const codigos = await Promise.all([ejemplo('entrada', admin), ejemplo('entrada', admin), ejemplo('entrada', admin)]);
+      expect(new Set(codigos).size).toBe(1);
+      expect(await cuantas('compras')).toBe(antes + 1);
+    });
+
+    it('nunca muestra el código de una compra real, y con todas las salas ocupadas no inventa nada', async () => {
+      await base.query(`update compras set codigo = 'ABCD-2345' where codigo = (select max(codigo) from compras)`);
+      await base.query(`update compras set entrada_validada_at = now() where codigo <> 'ABCD-2345'`);
+      const admin = await entrar('admin');
+      expect(await ejemplo('entrada', admin)).toMatch(/^TEST-0/);
+
+      await base.query('update salas set activa = false');
+      await base.query('update funciones set activa = false');
+      expect(await ejemplo('entrada', admin)).toBeNull();
+    });
+
+    it('pedir un ejemplo no cuenta como un cambio en la demo', async () => {
+      await base.query(`update compras set entrada_validada_at = now()`);
+      await ejemplo('entrada', await entrar('admin'));
+      expect(await base.query('select primer_cambio_at from demo_estado')).toEqual([{ primer_cambio_at: null }]);
+    });
+  });
+
   it('todas las respuestas, también los errores, dicen en qué versión está la demo', async () => {
     const version = async (ruta: string) => (await pedir('get', ruta)).headers['x-demo'];
     const antes = await version('peliculas');

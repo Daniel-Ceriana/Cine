@@ -5,6 +5,13 @@
   <!-- No hay lector de QR: se avisa y solo se puede ingresar el código a mano -->
   <p class="lector" role="note">El lector de QR no está disponible: ingresá el código a mano.</p>
 
+  @if (ejemplo(); as codigo) {
+    <div class="ejemplo">
+      <p>Para probar en la demo: <strong class="texto-ticket">{{ codigo }}</strong></p>
+      <button type="button" class="btn--secundario" [disabled]="consultando() || validando()" (click)="usarEjemplo(codigo, $event)">Usar este código</button>
+    </div>
+  }
+
   <form class="validar__form" (submit)="consultar($event)" novalidate>
     <label for="codigo">Código (ej.: K7Q2-9XMD)</label>
     <div class="validar__campo">

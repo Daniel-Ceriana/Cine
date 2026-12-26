@@ -1,10 +1,12 @@
 import { IsBoolean, IsInt, IsNumber, IsOptional, IsString, Length, Max, Min } from 'class-validator';
 import { SinEspaciosAlrededor } from '../../comun/validadores.js';
+import { Moderado } from '../../moderacion/textos.decorators.js';
 
 const EDAD = 'La edad tiene que ser un número entero entre 0 y 120';
 
 // El tipo no viaja: los que se crean son siempre por edad, y el de primera compra ya existe
 export class CuponDto {
+  @Moderado()
   @SinEspaciosAlrededor()
   @Length(1, 100, { message: 'El nombre tiene que tener entre 1 y 100 caracteres' })
   @IsString({ message: 'El nombre es obligatorio' })

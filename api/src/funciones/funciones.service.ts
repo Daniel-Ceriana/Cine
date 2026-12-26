@@ -3,6 +3,8 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Funcion, OcupacionButaca, ResumenCancelacion } from '@picture-house/compartido';
 import { DataSource, EntityManager, FindOptionsWhere, In, MoreThan, Repository } from 'typeorm';
+import type { UsuarioSesion } from '../auth/usuario-sesion.js';
+import { emailPara } from '../comun/email-tapado.js';
 import { fechaLegible, momentoAr, momentoLegible, partesAr } from '../comun/fechas-ar.js';
 import { CancelacionesService } from '../compras/cancelaciones.service.js';
 import { CompraButaca } from '../compras/compra-butaca.entity.js';
@@ -53,7 +55,7 @@ export class FuncionesService {
   }
 
   // Butacas vendidas, o reservadas con la reserva todavía vigente, con los datos de la compra
-  async ocupacion(funcionId: string): Promise<OcupacionButaca[]> {
+  async ocupacion(funcionId: string, actor: UsuarioSesion): Promise<OcupacionButaca[]> {
     const filas = await this.butacas.find({
       where: [
         { funcionId, estado: 'vendida' },
@@ -72,7 +74,7 @@ export class FuncionesService {
       reservada_hasta: b.estado === 'vendida' ? null : c.expiraAt.toISOString(),
       compras: {
         nombre: c.nombre,
-        email: c.email,
+        email: c.email && emailPara(actor, c.email),
         estado: c.estado as 'pendiente' | 'pagada',
         total: c.total,
         candy_subtotal: c.candySubtotal,
@@ -94,16 +96,16 @@ export class FuncionesService {
 
   // ---------------------------------------------------------------- cancelar
 
-  async resumenCancelacion(ids: string[]): Promise<ResumenCancelacion> {
+  async resumenCancelacion(ids: string[], actor: UsuarioSesion): Promise<ResumenCancelacion> {
     const funciones = await this.funciones.find({
       where: { id: In(ids), activa: true, inicio: MoreThan(new Date()) },
       relations: RELACIONES,
     });
-    return this.cancelaciones.resumen(funciones);
+    return this.cancelaciones.resumen(funciones, actor);
   }
 
   // No se borra: queda activa = false, para conservar el historial
-  cancelar(id: string, actor: Actor): Promise<ResumenCancelacion> {
+  cancelar(id: string, actor: UsuarioSesion): Promise<ResumenCancelacion> {
     return this.dataSource.transaction(async (manager) => {
       // Si dos admin la cancelan a la vez, el segundo espera acá y después la encuentra ya cancelada: no se devuelve dos veces
       const [funcion] = await bloquearFunciones(manager, { id });
@@ -161,7 +163,7 @@ export class FuncionesService {
 
   // Una función, o esa y las siguientes de su serie. En el segundo caso: los días que ya no están se cancelan (con
   // compensación), los que siguen se actualizan y los nuevos se crean. Todo o nada.
-  modificar(id: string, dto: ModificarFuncionesDto, actor: Actor): Promise<number> {
+  modificar(id: string, dto: ModificarFuncionesDto, actor: UsuarioSesion): Promise<number> {
     return this.dataSource.transaction(async (manager) => {
       const pelicula = await this.bloquearPelicula(manager, dto.pelicula_id);
       const salas = await this.salasDelFormato(manager, dto);

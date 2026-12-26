@@ -212,9 +212,22 @@ describe('Cuentas (e2e)', () => {
         accion: 'cambiar_rol',
         entidad: 'empleado',
         entidad_id: persona.usuario.id,
-        descripcion: 'Cambió el rol de Ana Pérez (ana@example.com)',
+        descripcion: 'Cambió el rol de Ana Pérez (an***@example.com)',
         detalle: { cambios: { rol: { antes: 'cliente', despues: 'empleado_candy' } } },
       });
+    });
+
+    it('el admin de la demo ve los emails tapados, aunque busque uno entero; el propietario los ve', async () => {
+      await post('registro', ana);
+      const { token } = await entrarComo('admin');
+      expect((await get('buscar?email=ana@example.com', token).expect(200)).body.email).toBe('an***@example.com');
+      const { body: personal } = await get('personal', token).expect(200);
+      expect(personal.length).toBeGreaterThan(0);
+      for (const { email } of personal) expect(email).toContain('***');
+      expect((await get('yo', token).expect(200)).body.email).not.toContain('***'); // el propio, en su perfil
+
+      const dueno = (await post('login', { email: 'dueno@example.com', password: 'clave-del-propietario' })).body.token;
+      expect((await get('buscar?email=ana@example.com', dueno).expect(200)).body.email).toBe('ana@example.com');
     });
 
     it('nadie cambia su propio rol ni el de una cuenta demo', async () => {
@@ -233,7 +246,7 @@ describe('Cuentas (e2e)', () => {
     it('el propietario es invisible para el admin de la demo', async () => {
       const { token } = await entrarComo('admin');
       const lista = await get('personal', token).expect(200);
-      expect(lista.body.map((c: { email: string }) => c.email)).not.toContain('dueno@example.com');
+      expect(lista.body.map((c: { tipo: string }) => c.tipo)).not.toContain('propietario');
       await get('buscar?email=dueno@example.com', token).expect(404);
       const [{ id }] = await base.query(`select id from usuarios where tipo = 'propietario'`);
       await cambiarRol(id, 'cliente', token).expect(404);

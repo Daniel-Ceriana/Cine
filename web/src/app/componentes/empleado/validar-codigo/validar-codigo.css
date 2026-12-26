@@ -21,6 +21,24 @@
     border-radius: var(--radio);
 }
 
+/* Un código listo para usar (solo en la demo) */
+.ejemplo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8) var(--spacing-16);
+}
+
+.ejemplo p {
+    font-size: 1.6rem;
+}
+
+.ejemplo button {
+    min-height: 44px;
+    font-size: 1.5rem;
+}
+
 .validar__form {
     display: flex;
     flex-direction: column;

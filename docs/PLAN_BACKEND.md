@@ -391,7 +391,7 @@ Etapa 2:
 
 ### P5g · Decisiones de implementación (2026-12-26)
 
-**Etapa 1, datos base y reinicio: hecha.** Etapa 2, protección: pendiente.
+**Etapa 1, datos base y reinicio: hecha.** **Etapa 2, protección: programada**, falta que la pruebe el usuario.
 
 - **Cuándo se reinicia:** 4 horas después del primer cambio (los siguientes no las estiran) o al empezar un día nuevo, lo que llegue
   primero. El día empieza a las 5:00, porque a medianoche todavía hay funciones. Descartados: un cron externo a hora fija y esperar una
@@ -408,9 +408,25 @@ Etapa 2:
   `GET /api/demo`. Preguntar cada tanto mantendría despierto al servidor.
 - **Pósteres:** los 24 están en `picture-house/base` de Cloudinary. Lo que sube el propietario va a `picture-house/subidas`. La web ya no usa
   nada de Supabase.
-- **Para la etapa 2 (decidido):** OpenAI recibe reseñas y textos del admin; los nombres de personas pasan solo por la lista de palabras.
-  Los emails salen tapados para todos menos el propietario. El registro avisa que es una demo y que la cuenta se borra. Límite general de
-  300 pedidos por minuto. Borrar fotos, solo el propietario.
+
+**Etapa 2, protección:**
+- **Textos:** cada DTO marca sus campos. `@SinInsultos()` pasa solo por la lista de palabras (nombres de personas: no se le mandan a
+  OpenAI) y `@Moderado()` pasa por la lista y por OpenAI (reseñas y textos del admin). El pedido a OpenAI lo hace un pipe global después de
+  validar, fuera de cualquier transacción.
+- **Umbrales propios en todas las categorías** (cambia lo previsto en el Bloque 2, que era "acoso desde 0,6 y el resto lo que marque
+  OpenAI"). Motivo: OpenAI marcó por violencia las sinopsis de Terminator 2 y de otras dos películas del catálogo, y el admin no podría ni
+  guardarlas. La violencia y las autolesiones como tema no se miran; las amenazas, el odio, el acoso y lo sexual, sí. Medido el
+  2026-12-26: pasa todo el catálogo; respuesta típica de 0,3 s, la más lenta 1,3 s.
+- **Si OpenAI falla o pasa los 2 s**, el texto se guarda y queda un aviso en el registro del servidor, sin el texto.
+- **Emails:** los tapa la API (`an***@gmail.com`), no la web. Enteros solo para el propietario, y para cada persona los suyos. En el log de
+  actividad van siempre tapados.
+- **Límite general:** 300 pedidos por minuto por persona, sumando todas las rutas. Es el primer guard, antes de tocar la base. Los límites por
+  ruta siguen. En P5h, con Vercel adelante, revisar `ip-del-pedido.ts`: si la IP que llega es la de Vercel, todos comparten la cuenta.
+- **Borrar fotos:** solo el propietario, de a una y nunca las originales. Si está en uso se rechaza y se dice quién la usa. Un candado sobre
+  la fila evita que se borre mientras alguien la elige. En Cloudinary se borran también las copias repartidas (`invalidate`): sin eso, la
+  dirección vieja seguía andando.
+- **Códigos para probar la validación:** `POST /api/validacion/{entrada|candy}/ejemplo`, solo en la demo. Devuelve uno vigente y sin usar, y si
+  no queda crea una compra de ejemplo. Nunca muestra uno de una compra real. No cuenta como cambio de la demo.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

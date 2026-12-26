@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { ResumenCancelacion } from '@picture-house/compartido';
 import { DataSource, EntityManager, In } from 'typeorm';
 import { Notificacion } from '../avisos/notificacion.entity.js';
+import type { UsuarioSesion } from '../auth/usuario-sesion.js';
+import { emailPara } from '../comun/email-tapado.js';
 import { partesAr } from '../comun/fechas-ar.js';
 import { FuncionEntidad } from '../funciones/funcion.entity.js';
 import { Actor, LogService } from '../log/log.service.js';
@@ -21,17 +23,21 @@ export class CancelacionesService {
   ) {}
 
   // Qué pasaría si se cancelan estas funciones: el admin lo ve antes de confirmar. No cambia nada.
-  async resumen(funciones: FuncionEntidad[]): Promise<ResumenCancelacion> {
+  async resumen(funciones: FuncionEntidad[], actor: UsuarioSesion): Promise<ResumenCancelacion> {
     const pagadas = await this.dataSource.getRepository(Compra).find({
       where: { funcionId: In(funciones.map((f) => f.id)), estado: 'pagada' },
     });
-    return resumir(funciones, pagadas);
+    return resumir(funciones, pagadas, actor);
   }
 
   // Da de baja funciones que todavía no empezaron. Recibe el manager de una transacción ya abierta y las funciones ya
   // bloqueadas (bloquearFunciones): o se hace todo (compras, butacas, crédito, puntos, avisos y log) o nada.
-  async cancelarFunciones(manager: EntityManager, funciones: FuncionEntidad[], actor: Actor): Promise<ResumenCancelacion> {
-    if (funciones.length === 0) return resumir([], []);
+  async cancelarFunciones(
+    manager: EntityManager,
+    funciones: FuncionEntidad[],
+    actor: UsuarioSesion,
+  ): Promise<ResumenCancelacion> {
+    if (funciones.length === 0) return resumir([], [], actor);
     const ids = funciones.map((f) => f.id);
 
     // Ordenadas por usuario: si dos cancelaciones a la vez tienen clientes en común, los bloquean en el mismo orden
@@ -56,7 +62,7 @@ export class CancelacionesService {
 
     await manager.update(FuncionEntidad, { id: In(ids) }, { activa: false });
     await this.registrar(manager, funciones, actor);
-    return resumir(funciones, pagadas);
+    return resumir(funciones, pagadas, actor);
   }
 
   // Cancela UNA compra pagada y le devuelve lo que puso. La fila de la compra tiene que venir bloqueada.
@@ -135,7 +141,7 @@ export class CancelacionesService {
 
 const sumar = (compras: Compra[]) => Math.round(compras.reduce((suma, c) => suma + c.total, 0) * 100) / 100;
 
-function resumir(funciones: FuncionEntidad[], pagadas: Compra[]): ResumenCancelacion {
+function resumir(funciones: FuncionEntidad[], pagadas: Compra[], actor: UsuarioSesion): ResumenCancelacion {
   const conCuenta = pagadas.filter((c) => c.usuarioId !== null);
   const anonimas = pagadas.filter((c) => c.usuarioId === null);
   const porId = new Map(funciones.map((f) => [f.id, f]));
@@ -149,7 +155,14 @@ function resumir(funciones: FuncionEntidad[], pagadas: Compra[]): ResumenCancela
       .map(({ nombre, email, codigo, total, funcionId }) => {
         const funcion = porId.get(funcionId)!;
         // una compra pagada siempre tiene nombre y email
-        return { nombre: nombre!, email: email!, codigo, total, pelicula: funcion.pelicula.nombre, inicio: funcion.inicio.toISOString() };
+        return {
+          nombre: nombre!,
+          email: emailPara(actor, email!),
+          codigo,
+          total,
+          pelicula: funcion.pelicula.nombre,
+          inicio: funcion.inicio.toISOString(),
+        };
       })
       .sort((a, b) => a.inicio.localeCompare(b.inicio) || a.nombre.localeCompare(b.nombre)),
   };

@@ -11,6 +11,7 @@ import { ComprasModule } from './compras/compras.module.js';
 import { DemoModule } from './demo/demo.module.js';
 import { FuncionesModule } from './funciones/funciones.module.js';
 import { LogModule } from './log/log.module.js';
+import { ModeracionModule } from './moderacion/moderacion.module.js';
 import { PeliculasModule } from './peliculas/peliculas.module.js';
 import { ReglasVentaModule } from './reglas-venta/reglas-venta.module.js';
 import { ReportesModule } from './reportes/reportes.module.js';
@@ -49,6 +50,7 @@ import { ValidacionModule } from './validacion/validacion.module.js';
     AvisosModule,
     ReportesModule,
     LogModule,
+    ModeracionModule,
     DemoModule,
     SaludModule,
   ],

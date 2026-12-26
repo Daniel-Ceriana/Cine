@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import type { CuentaPersonal, PerfilPropio, Rol } from '@picture-house/compartido';
 import { DataSource, Not, Repository } from 'typeorm';
 import type { UsuarioSesion } from '../auth/usuario-sesion.js';
+import { emailPara, taparEmail } from '../comun/email-tapado.js';
 import { LogService } from '../log/log.service.js';
 import { Usuario } from './usuario.entity.js';
 
@@ -21,6 +22,9 @@ export function aPerfil(u: Usuario): PerfilPropio {
 function aCuenta({ id, email, nombre, apellido, rol, tipo }: Usuario): CuentaPersonal {
   return { id, email, nombre, apellido, rol, tipo };
 }
+
+// La cuenta de otra persona, como la ve quien la pidió
+const aCuentaPara = (actor: UsuarioSesion, u: Usuario): CuentaPersonal => ({ ...aCuenta(u), email: emailPara(actor, u.email) });
 
 @Injectable()
 export class UsuariosService {
@@ -41,7 +45,7 @@ export class UsuariosService {
       where: { rol: Not('cliente'), ...this.sinPropietario(actor) },
       order: { apellido: 'ASC', nombre: 'ASC' },
     });
-    return cuentas.map(aCuenta);
+    return cuentas.map((c) => aCuentaPara(actor, c));
   }
 
   async buscarPorEmail(email: string, actor: UsuarioSesion): Promise<CuentaPersonal> {
@@ -51,7 +55,7 @@ export class UsuariosService {
         mensaje: 'No hay ninguna cuenta con ese email. La persona tiene que registrarse primero.',
       });
     }
-    return aCuenta(cuenta);
+    return aCuentaPara(actor, cuenta);
   }
 
   async cambiarRol(id: string, rol: Rol, actor: UsuarioSesion): Promise<CuentaPersonal> {
@@ -70,7 +74,7 @@ export class UsuariosService {
       if (cuenta.tipo !== 'normal') {
         throw new ForbiddenException({ mensaje: 'Es una cuenta de la demo: su rol no se puede cambiar.' });
       }
-      if (cuenta.rol === rol) return aCuenta(cuenta); // nada que cambiar ni que registrar
+      if (cuenta.rol === rol) return aCuentaPara(actor, cuenta); // nada que cambiar ni que registrar
 
       const antes = cuenta.rol;
       cuenta.rol = rol;
@@ -81,12 +85,12 @@ export class UsuariosService {
           accion: 'cambiar_rol',
           entidad: 'empleado',
           entidadId: cuenta.id,
-          descripcion: `Cambió el rol de ${cuenta.nombre} ${cuenta.apellido} (${cuenta.email})`,
+          descripcion: `Cambió el rol de ${cuenta.nombre} ${cuenta.apellido} (${taparEmail(cuenta.email)})`, // el log lo lee cualquier admin
           detalle: { cambios: { rol: { antes, despues: rol } } },
         },
         manager,
       );
-      return aCuenta(cuenta);
+      return aCuentaPara(actor, cuenta);
     });
   }
 

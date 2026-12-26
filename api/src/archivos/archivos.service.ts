@@ -65,7 +65,8 @@ export class ArchivosService {
   // Si falla, la imagen queda ocupando lugar pero nadie la ve: se anota y se sigue
   async borrar(publicId: string): Promise<void> {
     try {
-      await cloudinary.uploader.destroy(publicId);
+      // invalidate: borra también las copias que Cloudinary reparte por el mundo. Si no, la dirección vieja sigue andando un tiempo
+      await cloudinary.uploader.destroy(publicId, { invalidate: true });
     } catch (e) {
       this.logger.warn(`No se pudo borrar ${publicId}: ${(e as Error).message}`);
     }

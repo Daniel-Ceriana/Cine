@@ -1,6 +1,7 @@
 import type { FormatoSala } from '@picture-house/compartido';
 import { IsBoolean, IsIn, IsInt, IsString, Length, Max, Min } from 'class-validator';
 import { SinEspaciosAlrededor } from '../../comun/validadores.js';
+import { Moderado } from '../../moderacion/textos.decorators.js';
 import { FORMATOS } from '../formatos.js';
 
 export class SalaDto {
@@ -9,6 +10,7 @@ export class SalaDto {
   @IsInt({ message: 'El número de sala tiene que ser un entero' })
   numero!: number;
 
+  @Moderado()
   @SinEspaciosAlrededor()
   @Length(2, 50, { message: 'El nombre tiene que tener entre 2 y 50 caracteres' })
   @IsString({ message: 'El nombre es obligatorio' })

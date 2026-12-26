@@ -11,6 +11,11 @@ export interface ResultadoCodigo {
   compra: CompraValidacion | null; // null = no existe ese código
 }
 
+// Un código para probar la pantalla en la demo. null = no se pudo armar ninguno (por ejemplo, con todas las salas ocupadas)
+export interface CodigoEjemplo {
+  codigo: string | null;
+}
+
 export interface CompraValidacion {
   codigo: string;
   comprador: string | null; // null si es una reserva sin pagar

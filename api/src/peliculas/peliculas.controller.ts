@@ -62,8 +62,12 @@ export class AdminPeliculasController {
 
   @Get(':id/postergacion')
   @ApiOperation({ summary: 'Qué funciones se cancelarían si el estreno pasa a esa fecha (no cambia nada)' })
-  postergacion(@Param('id', ParseUUIDPipe) id: string, @Query() { fecha }: PostergacionDto): Promise<ResumenCancelacion> {
-    return this.peliculas.resumenPostergacion(id, fecha);
+  postergacion(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() { fecha }: PostergacionDto,
+    @UsuarioActual() actor: UsuarioSesion,
+  ): Promise<ResumenCancelacion> {
+    return this.peliculas.resumenPostergacion(id, fecha, actor);
   }
 
   @Post()

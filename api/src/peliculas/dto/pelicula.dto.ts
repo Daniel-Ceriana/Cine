@@ -12,14 +12,17 @@ import {
   Min,
 } from 'class-validator';
 import { EsFecha, SinEspaciosAlrededor } from '../../comun/validadores.js';
+import { Moderado } from '../../moderacion/textos.decorators.js';
 
 // Los mismos límites que muestra el formulario del admin
 export class PeliculaDto {
+  @Moderado()
   @SinEspaciosAlrededor()
   @Length(2, 100, { message: 'El nombre tiene que tener entre 2 y 100 caracteres' })
   @IsString({ message: 'El nombre es obligatorio' })
   nombre!: string;
 
+  @Moderado()
   @SinEspaciosAlrededor()
   @Length(10, 1000, { message: 'La sinopsis tiene que tener entre 10 y 1000 caracteres' })
   @IsString({ message: 'La sinopsis es obligatoria' })

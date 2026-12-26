@@ -1,14 +1,17 @@
 import { IsBoolean, IsInt, IsNumber, IsOptional, IsString, IsUUID, Length, Max, MaxLength, Min } from 'class-validator';
 import { SinEspaciosAlrededor } from '../../comun/validadores.js';
+import { Moderado } from '../../moderacion/textos.decorators.js';
 
 // El orden no viaja acá: uno nuevo va al final de su categoría y se mueve con PUT /admin/productos/orden
 export class ProductoDto {
+  @Moderado()
   @SinEspaciosAlrededor()
   @Length(2, 100, { message: 'El nombre tiene que tener entre 2 y 100 caracteres' })
   @IsString({ message: 'El nombre es obligatorio' })
   nombre!: string;
 
   @IsOptional() // sin descripción: null
+  @Moderado()
   @SinEspaciosAlrededor()
   @MaxLength(300, { message: 'La descripción puede tener hasta 300 caracteres' })
   @IsString({ message: 'La descripción tiene que ser un texto' })

@@ -17,6 +17,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { SinEspaciosAlrededor } from '../../comun/validadores.js';
+import { Moderado } from '../../moderacion/textos.decorators.js';
 
 class ComboItemDto {
   @IsUUID(undefined, { message: 'Alguno de los productos elegidos no es válido' })
@@ -29,12 +30,14 @@ class ComboItemDto {
 }
 
 export class ComboDto {
+  @Moderado()
   @SinEspaciosAlrededor()
   @Length(2, 100, { message: 'El nombre tiene que tener entre 2 y 100 caracteres' })
   @IsString({ message: 'El nombre es obligatorio' })
   nombre!: string;
 
   @IsOptional() // sin descripción: null
+  @Moderado()
   @SinEspaciosAlrededor()
   @MaxLength(300, { message: 'La descripción puede tener hasta 300 caracteres' })
   @IsString({ message: 'La descripción tiene que ser un texto' })

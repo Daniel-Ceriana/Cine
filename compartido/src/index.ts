@@ -54,6 +54,6 @@ export type {
   ProductoElegido,
   Reserva,
 } from './compras.js';
-export type { CompraValidacion, ResultadoCodigo, SeccionValidacion } from './validacion.js';
+export type { CodigoEjemplo, CompraValidacion, ResultadoCodigo, SeccionValidacion } from './validacion.js';
 export type { MiPelicula, PuntuacionPelicula, Resenia, ReseniasDePelicula } from './resenias.js';
 export type { Notificacion, TipoNotificacion } from './avisos.js';

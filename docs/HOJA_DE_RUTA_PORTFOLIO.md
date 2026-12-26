@@ -21,7 +21,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas, probadas a mano. Falta publicarla en Render |
-| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | En curso. Etapa 1 (pósteres, reinicio, cartel y acceso rápido) programada (2026-12-26), falta probarla a mano. Falta la etapa 2 (moderación, emails tapados, aviso en el registro, límite general y borrar fotos) |
+| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | En curso. Etapa 1 (pósteres, reinicio, cartel y acceso rápido) hecha y probada. Etapa 2 (moderación, emails tapados, aviso en el registro, límite general, borrar fotos y códigos de ejemplo) programada (2026-12-26), falta probarla a mano |
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | Pendiente |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
@@ -53,6 +53,7 @@ Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
   hasta P5g.
 - [ ] Abrir en la API de Render `/api/funciones/<id>/butacas/eventos`: la conexión tiene que quedar abierta y mandar el mapa. El mapa en
   vivo solo se probó en local, sin el proxy de Render en el medio.
+- [ ] Cargar `OPENAI_API_KEY` en Render. Sin ella la API anda, pero los textos se revisan solo con la lista de palabras.
 - [ ] Recién con la etapa 2 de P5g lista, poner `MODO_DEMO=si` y `ACCESO_RAPIDO=si` en Render. **Con `MODO_DEMO=si` la API vacía la base de Neon** y carga los
   datos originales. En el registro de Render tiene que aparecer "Demo al día (… ms)": anotar cuánto tardó (en local, 0,3 s).
 - La web publicada (Firebase) no cambia. **No hacer `firebase deploy` desde `nest`.**
@@ -74,8 +75,8 @@ Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde la etapa 1 de P5g son 158 en 19 archivos, y la API tiene 119
-  unitarias (Vitest) y 211 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde la etapa 2 de P5g son 165 en 20 archivos, y la API tiene 155
+  unitarias (Vitest) y 227 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -633,28 +634,6 @@ Explicame cada pieza de Nest que agregamos. Antes de empezar, mostrame el plan d
 Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qué probar y cómo levantar todo en local.
 ```
 
-## Planeado para más tarde
-
-### Eliminar imágenes de la galería (pedido el 2026-12-26)
-**Qué:** poder borrar, de a una, las imágenes subidas, en los tres formularios que las usan (películas, productos y combos).
-
-**Dónde se toca:** los tres formularios usan el mismo componente, `selector-galeria`. El botón va ahí, y las pantallas no cambian.
-En la API, `DELETE /api/admin/imagenes/:id`.
-
-**Lo que hay que cuidar**
-- **Imagen en uso:** películas, productos y combos guardan la dirección de la imagen. Borrar una en uso los deja sin foto.
-  Propuesta: rechazarlo y decir quién la usa ("La usa: Combo Pareja"). Cuentan también los inactivos: una película desactivada
-  puede estar en entradas ya vendidas.
-- **Elegida en el formulario pero sin guardar:** si se borra esa, el formulario queda sin imagen y vuelve a pedir una.
-- **Dos personas a la vez:** una borra la imagen mientras otra guarda un producto con ella. `exigirAprobada` tiene que bloquear
-  la fila de la imagen hasta terminar de guardar.
-- **Orden:** primero la base (con el renglón del log, en la misma transacción) y después Cloudinary. Al revés que al subir: si
-  falla Cloudinary queda un archivo de más que nadie ve, y no una imagen rota.
-- **Imágenes base:** las que vienen con el proyecto no se borran, solo las subidas. Se distinguen por la columna
-  `imagenes.base` (P5g, etapa 1).
-
-**Decidido (2026-12-26):** borra solo el propietario, que es el único que sube. Se hace en la etapa 2 de P5g.
-
 ## Ideas para después (fuera de alcance)
 
 - Recuperar la contraseña por email y confirmar el email al registrarse. Necesita un servicio de envío de emails.
@@ -714,3 +693,7 @@ En la API, `DELETE /api/admin/imagenes/:id`.
   log, todo por la API. La web dejó las librerías de Supabase. Aprendido: para "un solo uso" alcanza un `UPDATE` con condición; contar
   butacas y sumar totales en el mismo `JOIN` cuenta la plata de más; y una prueba que le pregunta las rutas a Nest encuentra la que
   alguien se olvidó de proteger, cosa que una lista a mano no hace.
+- P5g: 2026-12-26 — Demo pública: vuelve sola a su versión original y está cuidada (textos, emails, cantidad de pedidos, fotos). Aprendido:
+  un servicio de IA se calibra con los textos propios (marcaba Terminator 2 como violenta) y no puede ser imprescindible: si no contesta,
+  se sigue sin él. Un pipe global revisa sin que cada controlador se acuerde. Ocultar un dato en la pantalla no lo protege: lo tapa
+  la API. Borrar un archivo no borra las copias que ya se repartieron; se vio recién probando contra Cloudinary de verdad.

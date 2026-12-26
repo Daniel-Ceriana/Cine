@@ -4,11 +4,11 @@ import { Auth } from '../../../../services/auth';
 import { ImagenService } from '../../../../services/imagen-service';
 import { SelectorGaleria } from './selector-galeria';
 
-const poster = { id: 'i1', url: 'https://fotos.test/1.jpg', nombre: 'Pochoclo', carpeta: 'peliculas' };
-const nuevo = { id: 'i2', url: 'https://fotos.test/2.jpg', nombre: 'Nuevo', carpeta: 'peliculas' };
+const poster = { id: 'i1', url: 'https://fotos.test/1.jpg', nombre: 'Pochoclo', carpeta: 'peliculas', base: true };
+const nuevo = { id: 'i2', url: 'https://fotos.test/2.jpg', nombre: 'Nuevo', carpeta: 'peliculas', base: false };
 
 describe('galería de imágenes', () => {
-  const servicio = { getGaleria: vi.fn(), subir: vi.fn() };
+  const servicio = { getGaleria: vi.fn(), subir: vi.fn(), eliminar: vi.fn() };
   let pantalla: ComponentFixture<SelectorGaleria>;
   let html: HTMLElement;
 
@@ -69,6 +69,51 @@ describe('galería de imágenes', () => {
     await subir(archivo);
     expect(html.querySelector('[role=alert]')?.textContent).toContain(mensaje);
     expect(servicio.subir).not.toHaveBeenCalled();
+  });
+
+  describe('eliminar', () => {
+    const botones = () => [...html.querySelectorAll<HTMLButtonElement>('.galeria__eliminar')];
+    const eliminar = async () => {
+      botones()[0].click();
+      await pantalla.whenStable();
+    };
+
+    beforeEach(() => {
+      servicio.getGaleria.mockResolvedValue([nuevo, poster]);
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+    });
+
+    it('el propietario puede eliminar las que subió, no las originales; un admin de la demo, ninguna', async () => {
+      await abrir('propietario');
+      expect(botones().map((b) => b.getAttribute('aria-label'))).toEqual(['Eliminar Nuevo']);
+      TestBed.resetTestingModule();
+      await abrir('demo');
+      expect(botones()).toHaveLength(0);
+    });
+
+    it('la saca de la lista y, si era la elegida, el formulario queda sin imagen', async () => {
+      await abrir('propietario');
+      pantalla.componentRef.setInput('url', nuevo.url);
+      await eliminar();
+      expect(servicio.eliminar).toHaveBeenCalledWith('i2');
+      expect(html.querySelectorAll('.galeria__opcion')).toHaveLength(1);
+      expect(pantalla.componentInstance.url()).toBe('');
+    });
+
+    it('si está en uso, dice quién la usa y queda', async () => {
+      servicio.eliminar.mockRejectedValue(new Error('No se puede eliminar porque está en uso: la película "Dune"'));
+      await abrir('propietario');
+      await eliminar();
+      expect(html.querySelector('[role=alert]')?.textContent).toContain('la película "Dune"');
+      expect(html.querySelectorAll('.galeria__opcion')).toHaveLength(2);
+    });
+
+    it('sin confirmar no elimina', async () => {
+      vi.mocked(window.confirm).mockReturnValue(false);
+      await abrir('propietario');
+      await eliminar();
+      expect(servicio.eliminar).not.toHaveBeenCalled();
+    });
   });
 
   it('si no se puede cargar, muestra el error y deja reintentar', async () => {

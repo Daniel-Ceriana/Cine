@@ -20,6 +20,7 @@ import {
 } from 'class-validator';
 import { NormalizarEmail } from '../../auth/dto/normalizar-email.js';
 import { SinEspaciosAlrededor } from '../../comun/validadores.js';
+import { SinInsultos } from '../../moderacion/textos.decorators.js';
 
 // Cuántas butacas y unidades se permiten lo decide el admin en la configuración, y lo controla el servicio. Los topes de acá solo
 // evitan procesar un pedido absurdo.
@@ -116,6 +117,7 @@ export class PagarDto {
 
   // Los tres que siguen son para quien compra sin cuenta: con cuenta se usan los de la cuenta. Si faltan, lo dice el servicio
   @IsOptional()
+  @SinInsultos()
   @SinEspaciosAlrededor()
   @Length(1, 200, { message: 'El nombre tiene que tener entre 1 y 200 caracteres' })
   @IsString({ message: 'El nombre no es válido' })

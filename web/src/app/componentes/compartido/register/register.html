@@ -2,6 +2,10 @@
 
 <h1 class="titulo-pagina">Crear cuenta</h1>
 
+@if (demo.activa()) {
+  <p class="aviso-registro" role="note"><strong>Es una demo pública:</strong> no uses una contraseña que tengas en otro sitio. Tu cuenta y tus datos se borran en el próximo reinicio.</p>
+}
+
 <div class="contenedor-form">
 
   <form (submit)="onSubmit($event)" novalidate>
