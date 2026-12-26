@@ -16,7 +16,8 @@ const ETIQUETA_CAMPO: Record<string, string> = {
   precio_base: 'Precio base',
   precio: 'Precio',
   costo_puntos: 'Costo en puntos',
-  cantidad_entradas: 'Entradas que incluye',
+  cantidad_entradas: 'Entradas que incluye', // ya no existe, pero está en renglones viejos del log
+  productos: 'Productos',
   activa: 'Activa',
   activo: 'Activo',
   destacada: 'Destacada',

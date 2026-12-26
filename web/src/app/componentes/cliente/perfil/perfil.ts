@@ -46,8 +46,8 @@ export class Perfil implements OnInit {
   perfil = this.auth.perfil;
   email = computed(() => this.perfil()?.email ?? '');
 
-  // Migración a NestJS (P5b): la cuenta ya sale de la API, pero compras, películas, puntos, crédito y notificaciones siguen en
-  // Supabase, que no conoce esta sesión. Hasta que se migren (P5d a P5f) esas partes muestran un aviso en vez de sus datos.
+  // Migración a NestJS: la cuenta, los puntos y el crédito ya salen de la API, pero compras, películas y notificaciones siguen en
+  // Supabase, que no conoce esta sesión. Hasta que se migren (P5e y P5f) esas pestañas muestran un aviso en vez de sus datos.
   readonly enMigracion: boolean = true;
 
   pestana = signal<Pestana>('compras');
@@ -79,30 +79,29 @@ export class Perfil implements OnInit {
     const id = this.perfil()?.id;
     if (!id) return;
 
-    if (this.enMigracion) {
-      await this.auth.refrescarPerfil();
-      return;
-    }
-
     this.cargando.set(true);
     try {
-      // primero se generan los avisos de estrenos cuya venta ya abrió, así aparecen en las notificaciones
-      await this.alertaService.revisar().catch(() => 0);
-
       // el saldo se relee por si cambió desde que se abrió la aplicación (ej.: después de una compra)
-      const [movimientos, notificaciones, compras, movimientosCredito, horas, misPeliculas] = await Promise.all([
-        this.puntosService.getMovimientos(id),
-        this.notificacionService.getMias(id),
-        this.compraService.getMias(id),
-        this.creditoService.getMovimientos(id),
-        this.configuracionService.getValor('horas_cancelacion').catch(() => 2),
-        this.cargarMisPeliculas(),
+      const [movimientos, movimientosCredito] = await Promise.all([
+        this.puntosService.getMovimientos(),
+        this.creditoService.getMovimientos(),
         this.auth.refrescarPerfil(),
       ]);
       this.movimientos.set(movimientos);
+      this.movimientosCredito.set(movimientosCredito);
+      if (this.enMigracion) return;
+
+      // primero se generan los avisos de estrenos cuya venta ya abrió, así aparecen en las notificaciones
+      await this.alertaService.revisar().catch(() => 0);
+
+      const [notificaciones, compras, horas, misPeliculas] = await Promise.all([
+        this.notificacionService.getMias(id),
+        this.compraService.getMias(id),
+        this.configuracionService.getValor('horas_cancelacion').catch(() => 2),
+        this.cargarMisPeliculas(),
+      ]);
       this.notificaciones.set(notificaciones);
       this.compras.set(compras);
-      this.movimientosCredito.set(movimientosCredito);
       this.horasCancelacion.set(horas);
       this.misPeliculas.set(misPeliculas);
     } catch (e: any) {
@@ -172,8 +171,8 @@ export class Perfil implements OnInit {
       await this.compraService.cancelar(compra.id);
       const [compras, movimientosCredito, movimientos, notificaciones] = await Promise.all([
         this.compraService.getMias(id),
-        this.creditoService.getMovimientos(id),
-        this.puntosService.getMovimientos(id),
+        this.creditoService.getMovimientos(),
+        this.puntosService.getMovimientos(),
         this.notificacionService.getMias(id),
         this.auth.refrescarPerfil(),
       ]);

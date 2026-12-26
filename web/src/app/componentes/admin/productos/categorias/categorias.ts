@@ -4,7 +4,7 @@ import { ConfirmarSalida, confirmarDescartar } from '../../../../guards/salida-g
 import { CategoriaProductoService } from '../../../../services/categoria-producto-service';
 import { ProductoService } from '../../../../services/producto-service';
 import { CategoriaProductoModel } from '../../../../modelos/producto-model';
-import { reordenar, siguienteOrden } from '../../../../utilidades/ordenar';
+import { reordenar } from '../../../../utilidades/ordenar';
 import { EstadoCategoriaPipe } from '../../../../pipes/producto/producto.pipes';
 
 const MAX_NOMBRE = 50;
@@ -74,7 +74,7 @@ export class Categorias implements OnInit, ConfirmarSalida {
 
     return this.guardar(async () => {
       // va al final de la lista; después se puede mover con las flechas
-      await this.categoriaService.crear({ nombre, orden: siguienteOrden(this.categorias()), activa: true });
+      await this.categoriaService.crear({ nombre, activa: true });
       this.nombreNuevo.set('');
     });
   }
@@ -86,16 +86,13 @@ export class Categorias implements OnInit, ConfirmarSalida {
     if (!categoria || !nombre) return;
 
     return this.guardar(async () => {
-      await this.categoriaService.modificar(categoria.id, { nombre, orden: categoria.orden, activa: categoria.activa });
+      await this.categoriaService.modificar(categoria.id, { nombre, activa: categoria.activa });
       this.editando.set(null);
     });
   }
 
   mover(desde: number, hacia: number) {
-    return this.guardar(async () => {
-      const cambios = reordenar(this.categorias(), desde, hacia);
-      await Promise.all(cambios.map((x) => this.categoriaService.cambiarOrden(x.id, x.orden)));
-    });
+    return this.guardar(() => this.categoriaService.ordenar(reordenar(this.categorias(), desde, hacia)));
   }
 
   alternarActiva(categoria: CategoriaProductoModel) {
@@ -111,7 +108,6 @@ export class Categorias implements OnInit, ConfirmarSalida {
     return this.guardar(async () => {
       await this.categoriaService.modificar(categoria.id, {
         nombre: categoria.nombre,
-        orden: categoria.orden,
         activa: !categoria.activa,
       });
     });

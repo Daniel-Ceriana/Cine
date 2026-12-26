@@ -2,7 +2,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
+import { BeneficiosModule } from './beneficios/beneficios.module.js';
 import { opcionesBaseDeDatos } from './base-de-datos/opciones.js';
+import { CandyModule } from './candy/candy.module.js';
 import { validarVariables, VariablesEntorno } from './configuracion/variables-entorno.js';
 import { FuncionesModule } from './funciones/funciones.module.js';
 import { LogModule } from './log/log.module.js';
@@ -33,6 +35,8 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     SalasModule,
     FuncionesModule,
     ReglasVentaModule,
+    CandyModule,
+    BeneficiosModule,
     LogModule,
     SaludModule,
   ],

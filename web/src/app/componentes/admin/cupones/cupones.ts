@@ -125,7 +125,6 @@ export class Cupones implements OnInit, ConfirmarSalida {
       ...m,
       nombre: m.nombre.trim(),
       porcentaje: m.porcentaje!, // faltantes ya controló que esté cargado
-      tipo: original?.tipo ?? 'rango_edad',
       activo: original?.activo ?? true,
     };
 
@@ -137,7 +136,7 @@ export class Cupones implements OnInit, ConfirmarSalida {
   }
 
   alternarActivo(cupon: CuponModel) {
-    const { id, created_at, ...datos } = cupon;
+    const { id, created_at, tipo, ...datos } = cupon;
     return this.guardar(async () => {
       await this.cuponService.modificar(id, { ...datos, activo: !cupon.activo });
     });

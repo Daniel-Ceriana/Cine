@@ -63,3 +63,9 @@ export function momentoLegible(momento: Date): string {
   const { fecha, hora } = partesAr(momento);
   return `${fechaLegible(fecha)} ${hora}`;
 }
+
+// Día de la semana en Argentina: 0 = domingo ... 6 = sábado. La función del martes a las 23:00 es del martes, aunque en UTC ya
+// sea miércoles
+export function diaSemanaAr(momento: Date): number {
+  return new Date(`${partesAr(momento).fecha}T00:00:00Z`).getUTCDay();
+}

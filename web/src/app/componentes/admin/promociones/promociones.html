@@ -1,0 +1,44 @@
+<div class="pagina promociones">
+  <h1 class="titulo-pagina">2x1</h1>
+  <p class="intro">
+    En las funciones de los días activos, <strong>de cada 2 butacas una entrada es gratis</strong>. El recargo VIP se paga siempre.
+    No se suma con los cupones: al comprar se aplica el que deja el total más bajo.
+  </p>
+
+  @if (cargando()) {
+    <p>Cargando...</p>
+  }
+  @if (errorMsg()) {
+    <p class="error" role="alert">{{ errorMsg() }}</p>
+  }
+
+  @if (dias().length > 0) {
+    <ul class="lista">
+      @for (d of dias(); track d.dia_semana) {
+        <li class="fila">
+          <p class="sello" [class.sello--inactivo]="!d.activa" aria-hidden="true">2x1</p>
+
+          <div class="fila__info">
+            <h2 class="fila__nombre">{{ nombre(d) }}</h2>
+            <div class="fila__chips">
+              <span class="chip" [class.chip--rojo]="!d.activa">{{ d.activa ? 'Activo' : 'Inactivo' }}</span>
+            </div>
+          </div>
+
+          <div class="fila__acciones">
+            <button
+              type="button"
+              class="btn"
+              [class.btn--secundario]="d.activa"
+              [attr.aria-label]="(d.activa ? 'Desactivar' : 'Activar') + ' el 2x1 del ' + nombre(d).toLowerCase()"
+              [disabled]="guardando()"
+              (click)="alternar(d)">
+              {{ d.activa ? 'Desactivar' : 'Activar' }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="fila__detalle">Cuenta el día de la función, no el de la compra. Los cambios valen para las compras nuevas.</p>
+  }
+</div>

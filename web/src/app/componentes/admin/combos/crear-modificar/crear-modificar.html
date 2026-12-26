@@ -22,15 +22,6 @@
         <section class="bloque">
           <h2>Qué incluye</h2>
 
-          <div class="renglon">
-            <span class="renglon__fijo">Entradas</span>
-            <div class="cantidad" role="group" aria-label="Cantidad de entradas">
-              <button type="button" class="opcion" aria-label="Una entrada menos" [disabled]="entradas() <= 1" (click)="entradas.set(entradas() - 1)">−</button>
-              <span class="cantidad__valor" aria-live="polite">{{ entradas() }}</span>
-              <button type="button" class="opcion" aria-label="Una entrada más" (click)="entradas.set(entradas() + 1)">+</button>
-            </div>
-          </div>
-
           @for (r of renglones(); track $index) {
             <div class="renglon">
               <select [attr.aria-label]="'Producto ' + ($index + 1)" (change)="elegirProducto($index, $any($event.target).value)">
@@ -51,7 +42,7 @@
           }
 
           <button type="button" class="btn btn--secundario agregar" (click)="agregarRenglon()">+ Agregar producto</button>
-          <p class="ayuda">Cada combo cubre esa cantidad de butacas de la compra. El recargo VIP se paga aparte.</p>
+          <p class="ayuda">Solo comida: las entradas se compran aparte.</p>
         </section>
 
         <section class="bloque">
@@ -64,7 +55,7 @@
 
         <section class="bloque">
           <h2>Imagen</h2>
-          <app-selector-imagen [(url)]="previewUrl" [(archivo)]="archivo" ayuda="Mejor si es apaisada, en proporción 4:3" />
+          <app-selector-galeria carpeta="combos" [(url)]="previewUrl" ayuda="Mejor si es apaisada, en proporción 4:3" />
         </section>
 
         <section class="bloque">
@@ -90,10 +81,6 @@
         <p class="previa__nombre">{{ comboForm.nombre().value() || 'Nombre del combo' }}</p>
 
         <dl class="cuenta">
-          <div>
-            <dt>{{ entradas() }} {{ entradas() === 1 ? 'entrada' : 'entradas' }}{{ precioEntrada() === null ? '' : '*' }}</dt>
-            <dd>{{ precioEntrada() === null ? 'sin funciones' : (valorEntradas() | pesos) }}</dd>
-          </div>
           @for (d of detalle(); track d.nombre) {
             <div>
               <dt>{{ d.cantidad }} {{ d.nombre }}</dt>
@@ -119,10 +106,6 @@
             <p class="advertencia" role="note">No es más barato que comprar por separado. Se puede guardar igual, pero no se muestra "Ahorrás".</p>
           }
         }
-        @if (precioEntrada() !== null) {
-          <p class="ayuda">* Con la entrada más barata de las funciones por venir.</p>
-        }
-
         @if (faltantes().length > 0) {
           <ul class="faltantes" [class.faltantes--error]="intentoEnvio()">
             @for (f of faltantes(); track f) {

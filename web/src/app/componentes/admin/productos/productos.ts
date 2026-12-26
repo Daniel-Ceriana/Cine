@@ -77,7 +77,7 @@ export class Productos implements OnInit {
   // Sube o baja un producto dentro de su categoría
   mover(lista: ProductoModel[], desde: number, hacia: number) {
     return this.guardar(async () => {
-      await Promise.all(reordenar(lista, desde, hacia).map((x) => this.productoService.cambiarOrden(x.id, x.orden)));
+      await this.productoService.ordenar(reordenar(lista, desde, hacia));
     });
   }
 
@@ -92,7 +92,7 @@ export class Productos implements OnInit {
       if (!confirm(`${aviso}\n\n¿Desactivar ${producto.nombre}?`)) return;
     }
 
-    const { id, created_at, ...datos } = producto;
+    const { id, created_at, orden, ...datos } = producto;
     this.guardar(async () => {
       await this.productoService.modificar(id, { ...datos, activo: !producto.activo });
     });

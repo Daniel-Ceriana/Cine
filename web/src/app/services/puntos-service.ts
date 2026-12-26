@@ -1,49 +1,29 @@
-import { Service, inject } from '@angular/core';
-import { SupabaseService } from './supabase-service';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { MovimientoPuntos, RecompensaModel } from '../modelos/puntos-model';
 
 @Service()
 export class PuntosService {
-  private supabase = inject(SupabaseService);
+  private http = inject(HttpClient);
 
-  async getRecompensas(): Promise<RecompensaModel[]> {
-    const { data, error } = await this.supabase.client
-      .from('recompensas')
-      .select('*')
-      .order('tipo')
-      .order('nombre');
-
-    if (error) throw error;
-    return data as RecompensaModel[];
+  // Para el admin: activas o no
+  getRecompensas(): Promise<RecompensaModel[]> {
+    return firstValueFrom(this.http.get<RecompensaModel[]>('/api/admin/recompensas'));
   }
 
   // Cuántos puntos cuesta canjear una entrada (null si el canje está desactivado)
   async getCostoEntrada(): Promise<number | null> {
-    const { data, error } = await this.supabase.client
-      .from('recompensas')
-      .select('costo_puntos')
-      .eq('tipo', 'entrada')
-      .eq('activa', true)
-      .maybeSingle();
-
-    if (error) throw error;
-    return data ? Number(data.costo_puntos) : null;
+    const activas = await firstValueFrom(this.http.get<RecompensaModel[]>('/api/recompensas'));
+    return activas.find((r) => r.tipo === 'entrada')?.costo_puntos ?? null;
   }
 
   async modificarRecompensa(id: string, cambios: { costo_puntos: number; activa: boolean }): Promise<void> {
-    const { error } = await this.supabase.client.from('recompensas').update(cambios).eq('id', id);
-    if (error) throw error;
+    await firstValueFrom(this.http.put(`/api/admin/recompensas/${id}`, cambios));
   }
 
-  // Historial de puntos (ganados y canjes) del usuario, del más nuevo al más viejo
-  async getMovimientos(usuarioId: string): Promise<MovimientoPuntos[]> {
-    const { data, error } = await this.supabase.client
-      .from('puntos_movimientos')
-      .select('*')
-      .eq('usuario_id', usuarioId)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return data as MovimientoPuntos[];
+  // Historial de puntos de quien tiene la sesión iniciada, del más nuevo al más viejo
+  getMovimientos(): Promise<MovimientoPuntos[]> {
+    return firstValueFrom(this.http.get<MovimientoPuntos[]>('/api/usuarios/yo/puntos'));
   }
 }

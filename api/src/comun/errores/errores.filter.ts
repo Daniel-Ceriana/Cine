@@ -11,6 +11,11 @@ export const MENSAJES_RESTRICCIONES: Record<string, RespuestaError> = {
   funciones_sin_solapamiento: { mensaje: 'La sala ya tiene otra función en ese horario' },
   salas_numero_unico: { mensaje: 'Ya existe una sala con ese número', campo: 'numero' },
   funciones_sala_id_fkey: { mensaje: 'La sala tiene funciones asociadas. Desactivala en lugar de eliminarla.' },
+  categorias_producto_nombre_unico: { mensaje: 'Ya existe una categoría con ese nombre', campo: 'nombre' },
+  productos_categoria_id_fkey: { mensaje: 'La categoría tiene productos. Desactivala en lugar de eliminarla.' },
+  productos_nombre_por_categoria_unico: { mensaje: 'Ya existe un producto con ese nombre en la categoría', campo: 'nombre' },
+  combo_items_producto_id_fkey: { mensaje: 'El producto está en un combo. Sacalo del combo o desactivalo.' },
+  combos_nombre_unico: { mensaje: 'Ya existe un combo con ese nombre', campo: 'nombre' },
 };
 
 // Códigos de error de Postgres (https://www.postgresql.org/docs/current/errcodes-appendix.html) -> respuesta

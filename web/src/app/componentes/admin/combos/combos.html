@@ -61,7 +61,7 @@
             <div class="fila__precio">
               <p class="texto-ticket precio">{{ c.precio | pesos }}</p>
               @if (ahorra > 0) {
-                <p class="fila__detalle">Ahorra {{ ahorra | pesos }}*</p>
+                <p class="fila__detalle">Ahorra {{ ahorra | pesos }}</p>
               }
             </div>
 
@@ -73,7 +73,6 @@
           </li>
         }
       </ul>
-      <p class="nota">* Aproximado: compara con comprar todo por separado, tomando la entrada más barata de las funciones por venir.</p>
     </div>
   }
 </div>

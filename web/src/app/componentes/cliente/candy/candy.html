@@ -21,9 +21,9 @@
               <p class="producto__descripcion">{{ c.descripcion }}</p>
             }
             <p class="producto__descripcion">
-              Incluye {{ c.cantidad_entradas }} {{ c.cantidad_entradas === 1 ? 'entrada' : 'entradas' }}
+              Incluye
               @for (i of c.combo_items; track i.producto_id) {
-                + {{ i.cantidad }} × {{ i.productos.nombre }}
+                {{ $first ? '' : '+ ' }}{{ i.cantidad }} × {{ i.productos.nombre }}
               }
             </p>
             <p class="producto__precio texto-ticket">{{ c.precio | pesos }}</p>
@@ -38,9 +38,6 @@
               <span class="cantidad__valor texto-ticket" aria-live="polite">{{ cantidadCombo(c) }}</span>
               <button type="button" class="cantidad__boton" (click)="sumarCombo(c)" [disabled]="!puedeSumarCombo(c)" [attr.aria-label]="'Sumar un ' + c.nombre">+</button>
             </div>
-            @if (!puedeSumarCombo(c) && butacasLibres() < c.cantidad_entradas) {
-              <p class="canje__aviso">Necesitás {{ c.cantidad_entradas }} {{ c.cantidad_entradas === 1 ? 'butaca libre' : 'butacas libres' }} para sumarlo.</p>
-            }
           </div>
         </article>
       }

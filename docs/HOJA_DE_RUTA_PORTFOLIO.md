@@ -17,8 +17,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P4 | Plan del backend en NestJS (reemplazo de Supabase): `docs/PLAN_BACKEND.md` | ✔ Hecha (2026-12-21) |
 | P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
-| P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
-| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | Pendiente |
+| P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
+| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Falta publicarla en Render y la prueba a mano (ver "Pendiente al publicar") |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | Pendiente |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | Pendiente |
 | P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | Pendiente |
@@ -45,11 +45,12 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 
 ## Pendiente al publicar
 
-Al subir P5c a la rama `nest` (Render publica la API sola):
-- [ ] **Cargar `CLOUDINARY_URL` en Render** (Environment), con el mismo valor que en `api/.env`. Sin ella la API arranca igual,
-  pero el propietario no puede subir imágenes.
+Al subir P5d a la rama `nest` (Render publica la API sola):
+- [x] ~~Cargar `CLOUDINARY_URL` en Render~~ (hecho).
+- [ ] Después de publicar, abrir `/api/promociones-2x1` en la API de Render: tiene que devolver los 7 días.
 - [ ] Revisar que `PROPIETARIO_PASSWORD` tenga 12 caracteres o más, en Render y en `api/.env`: si no, la API no arranca.
-- La migración `Imagenes` se aplica sola en Neon al arrancar. Neon queda sin catálogo hasta P5g.
+- La migración `CandyBeneficios` se aplica sola en Neon al arrancar. No hay variables nuevas. Neon queda sin catálogo ni candy
+  hasta P5g.
 - La web publicada (Firebase) no cambia. **No hacer `firebase deploy` desde `nest`.**
 
 ## Dónde está cada cosa
@@ -69,8 +70,8 @@ Al subir P5c a la rama `nest` (Render publica la API sola):
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5c son 129 en 13 archivos, y la API tiene 65
-  unitarias (Vitest) y 96 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5d son 135 en 14 archivos, y la API tiene 97
+  unitarias (Vitest) y 141 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -673,3 +674,9 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
   exclusión). Cloudinary no participa de la transacción: se sube primero y se borra si la base falla. Y otra vez, las pruebas en
   verde no alcanzaron: el ranking daba 400 con parámetros (en una dirección todo es texto) y la pantalla lo tapaba; apareció
   recorriendo la app en el navegador.
+- P5d: 2026-12-26 — Candy y beneficios: productos, categorías, combos solo de comida, cupones, canje de puntos y 2x1 por día (con
+  su pantalla); el perfil muestra los historiales de puntos y crédito. Los cálculos de la compra ya están hechos y probados para
+  P5e. Aprendido: una tabla intermedia con datos propios (la cantidad del combo) necesita su entidad; los cálculos de precio como
+  funciones puras se prueban sin base ni servidor; `/yo` toma la cuenta del token, así no hay un id ajeno para pedir; mover con
+  las flechas es un solo pedido con la lista completa, no uno por renglón. Un `null` suelto como respuesta llega vacío: por eso
+  "mi cupón" viaja dentro de un objeto. En el navegador apareció un día cortado en celular que las pruebas no ven.

@@ -5,13 +5,12 @@ import { ConfirmarSalida, confirmarDescartar } from '../../../../guards/salida-g
 import { ProductoService } from '../../../../services/producto-service';
 import { CategoriaProductoService } from '../../../../services/categoria-producto-service';
 import { CategoriaProductoModel, ProductoModel } from '../../../../modelos/producto-model';
-import { siguienteOrden } from '../../../../utilidades/ordenar';
-import { SelectorImagen } from '../../generico/selector-imagen/selector-imagen';
+import { SelectorGaleria } from '../../generico/selector-galeria/selector-galeria';
 import { PesosPipe } from '../../../../pipes/comunes/pesos.pipe';
 
 // Crear o modificar un producto del candy, con su vista previa al costado
 @Component({
-  imports: [FormField, RouterLink, SelectorImagen, PesosPipe],
+  imports: [FormField, RouterLink, SelectorGaleria, PesosPipe],
   selector: 'app-crear-modificar-producto',
   styleUrls: ['../../estilosAdmin/form-admin.css', './crear-modificar.css'],
   templateUrl: './crear-modificar.html',
@@ -27,14 +26,11 @@ export class CrearModificarProducto implements OnInit, ConfirmarSalida {
   guardando = signal(false);
   intentoEnvio = signal(false);
 
-  private productos = signal<ProductoModel[]>([]); // para saber qué lugar le toca en su categoría
   categorias = signal<CategoriaProductoModel[]>([]);
   producto = signal<ProductoModel | null>(null); // el que se modifica
   esEdicion = computed(() => this.producto() !== null);
 
-  // La imagen es obligatoria: al modificar alcanza con la que ya tenía, al crear hay que elegir una
-  archivo = signal<File | null>(null);
-  previewUrl = signal('');
+  previewUrl = signal(''); // la imagen elegida: la guardada u otra de la galería. Es obligatoria
 
   private model = signal({
     nombre: '',
@@ -74,10 +70,9 @@ export class CrearModificarProducto implements OnInit, ConfirmarSalida {
     try {
       const [categorias, productos] = await Promise.all([this.categoriaService.getAll(), this.productoService.getAll()]);
       this.categorias.set(categorias);
-      this.productos.set(productos);
 
       const id = this.route.snapshot.queryParamMap.get('id');
-      if (id) this.cargarProducto(id);
+      if (id) this.cargarProducto(productos.find((p) => p.id === id));
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cargar el producto');
     } finally {
@@ -86,8 +81,7 @@ export class CrearModificarProducto implements OnInit, ConfirmarSalida {
     }
   }
 
-  private cargarProducto(id: string) {
-    const producto = this.productos().find((p) => p.id === id);
+  private cargarProducto(producto: ProductoModel | undefined) {
     if (!producto) throw new Error('El producto no existe');
 
     this.producto.set(producto);
@@ -107,13 +101,6 @@ export class CrearModificarProducto implements OnInit, ConfirmarSalida {
     return confirmarDescartar(this.estado() !== this.estadoInicial());
   }
 
-  // Uno nuevo, o que cambia de categoría, va al final; si no, conserva su lugar. Se mueve con las flechas del listado
-  private ordenPara(categoriaId: string): number {
-    const actual = this.producto();
-    if (actual?.categoria_id === categoriaId) return actual.orden;
-    return siguienteOrden(this.productos().filter((p) => p.categoria_id === categoriaId));
-  }
-
   async guardar(event: Event) {
     event.preventDefault();
     this.errorMsg.set('');
@@ -123,15 +110,13 @@ export class CrearModificarProducto implements OnInit, ConfirmarSalida {
     this.guardando.set(true);
     try {
       const m = this.model();
-      const archivo = this.archivo();
       const producto = this.producto();
       const datos = {
         ...m,
         nombre: m.nombre.trim(),
         descripcion: m.descripcion.trim() || null,
         precio: m.precio!, // faltantes ya controló que esté cargado
-        imagen_url: archivo ? await this.productoService.subirImagen(archivo) : producto!.imagen_url,
-        orden: this.ordenPara(m.categoria_id),
+        imagen_url: this.previewUrl(),
       };
 
       if (producto) await this.productoService.modificar(producto.id, datos);

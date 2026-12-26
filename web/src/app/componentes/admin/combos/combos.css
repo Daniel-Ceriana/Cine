@@ -8,12 +8,6 @@
     font-size: 1.8rem;
 }
 
-.nota {
-    margin: var(--spacing-8) 0;
-    font-size: 1.4rem;
-    color: var(--tinta-suave);
-}
-
 .aviso {
     font-size: 1.4rem;
     font-weight: 600;

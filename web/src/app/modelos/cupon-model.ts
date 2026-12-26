@@ -1,22 +1,7 @@
-export type TipoCupon = 'primera_compra' | 'rango_edad';
+import type { Cupon } from '@picture-house/compartido';
 
-export interface CuponModel {
-  id: string;
-  nombre: string;
-  tipo: TipoCupon;
-  porcentaje: number; // 0 a 100
-  edad_min: number | null; // solo en cupones por rango de edad (inclusive)
-  edad_max: number | null; // null = sin tope
-  activo: boolean;
-  created_at: string;
-}
+export type { CuponAplicable, TipoCupon } from '@picture-house/compartido';
+export type CuponModel = Cupon;
 
-export type CuponPayload = Omit<CuponModel, 'id' | 'created_at'>;
-
-// El cupón que le corresponde hoy a quien está comprando (lo decide la base)
-export interface CuponAplicable {
-  id: string;
-  nombre: string;
-  tipo: TipoCupon;
-  porcentaje: number;
-}
+// El tipo no se manda: los que se crean son siempre por edad, y el de primera compra ya existe
+export type CuponPayload = Omit<Cupon, 'id' | 'created_at' | 'tipo'>;

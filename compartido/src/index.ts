@@ -17,3 +17,16 @@ export type {
   SalaConFunciones,
   ValorConfiguracion,
 } from './catalogo.js';
+export type { CategoriaConProductos, CategoriaProducto, Combo, ComboItem, Producto } from './candy.js';
+export type {
+  Cupon,
+  CuponAplicable,
+  MiCupon,
+  MovimientoCredito,
+  MovimientoPuntos,
+  Promocion2x1,
+  Recompensa,
+  TipoCupon,
+  TipoMovimientoPuntos,
+  TipoRecompensa,
+} from './beneficios.js';

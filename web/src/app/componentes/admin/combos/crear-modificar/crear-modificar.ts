@@ -6,8 +6,7 @@ import { ComboService } from '../../../../services/combo-service';
 import { ProductoService } from '../../../../services/producto-service';
 import { ProductoModel } from '../../../../modelos/producto-model';
 import { ComboConItems } from '../../../../modelos/combo-model';
-import { siguienteOrden } from '../../../../utilidades/ordenar';
-import { SelectorImagen } from '../../generico/selector-imagen/selector-imagen';
+import { SelectorGaleria } from '../../generico/selector-galeria/selector-galeria';
 import { PesosPipe } from '../../../../pipes/comunes/pesos.pipe';
 
 // Un renglón del combo: qué producto y cuántas unidades
@@ -18,7 +17,7 @@ interface RenglonCombo {
 
 // Crear o modificar un combo. Al costado, la cuenta: cuánto vale lo que incluye y cuánto ahorra el cliente
 @Component({
-  imports: [FormField, RouterLink, SelectorImagen, PesosPipe],
+  imports: [FormField, RouterLink, SelectorGaleria, PesosPipe],
   selector: 'app-crear-modificar-combo',
   styleUrls: ['../../estilosAdmin/form-admin.css', './crear-modificar.css'],
   templateUrl: './crear-modificar.html',
@@ -34,20 +33,13 @@ export class CrearModificarCombo implements OnInit, ConfirmarSalida {
   guardando = signal(false);
   intentoEnvio = signal(false);
 
-  private combos = signal<ComboConItems[]>([]); // para saber qué lugar le toca a uno nuevo
   combo = signal<ComboConItems | null>(null); // el que se modifica
   esEdicion = computed(() => this.combo() !== null);
 
   productos = signal<ProductoModel[]>([]);
   renglones = signal<RenglonCombo[]>([{ producto_id: '', cantidad: 1 }]);
-  entradas = signal(1);
 
-  // La imagen es obligatoria: al modificar alcanza con la que ya tenía, al crear hay que elegir una
-  archivo = signal<File | null>(null);
-  previewUrl = signal('');
-
-  // Precio de entrada de referencia (la función por venir más barata). null = no hay funciones cargadas
-  precioEntrada = signal<number | null>(null);
+  previewUrl = signal(''); // la imagen elegida: la guardada u otra de la galería. Es obligatoria
 
   private model = signal({
     nombre: '',
@@ -66,8 +58,7 @@ export class CrearModificarCombo implements OnInit, ConfirmarSalida {
       return producto ? [{ nombre: producto.nombre, cantidad: r.cantidad, total: producto.precio * r.cantidad }] : [];
     }),
   );
-  valorEntradas = computed(() => this.entradas() * (this.precioEntrada() ?? 0));
-  valorSuelto = computed(() => this.detalle().reduce((suma, d) => suma + d.total, 0) + this.valorEntradas());
+  valorSuelto = computed(() => this.detalle().reduce((suma, d) => suma + d.total, 0));
   // Positivo: lo que ahorra el cliente. Negativo: el combo sale más caro que comprar por separado
   ahorro = computed(() => this.valorSuelto() - (this.model().precio ?? 0));
 
@@ -88,25 +79,17 @@ export class CrearModificarCombo implements OnInit, ConfirmarSalida {
   });
 
   // Cambios sin guardar: se compara con una "foto" de cuando se abrió la pantalla
-  private estado = computed(() =>
-    JSON.stringify([this.model(), this.entradas(), this.renglones(), this.previewUrl()]),
-  );
+  private estado = computed(() => JSON.stringify([this.model(), this.renglones(), this.previewUrl()]));
   private estadoInicial = signal(this.estado());
 
   async ngOnInit() {
     this.cargando.set(true);
     try {
-      const [productos, combos, referencia] = await Promise.all([
-        this.productoService.getAll(),
-        this.comboService.getAll(),
-        this.comboService.getPrecioEntradaReferencia().catch(() => null),
-      ]);
+      const [productos, combos] = await Promise.all([this.productoService.getAll(), this.comboService.getAll()]);
       this.productos.set(productos);
-      this.combos.set(combos);
-      this.precioEntrada.set(referencia);
 
       const id = this.route.snapshot.queryParamMap.get('id');
-      if (id) this.cargarCombo(id);
+      if (id) this.cargarCombo(combos.find((c) => c.id === id));
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cargar el combo');
     } finally {
@@ -115,12 +98,10 @@ export class CrearModificarCombo implements OnInit, ConfirmarSalida {
     }
   }
 
-  private cargarCombo(id: string) {
-    const combo = this.combos().find((c) => c.id === id);
+  private cargarCombo(combo: ComboConItems | undefined) {
     if (!combo) throw new Error('El combo no existe');
 
     this.combo.set(combo);
-    this.entradas.set(combo.cantidad_entradas);
     this.renglones.set(combo.combo_items.map((i) => ({ producto_id: i.producto_id, cantidad: i.cantidad })));
     this.previewUrl.set(combo.imagen_url);
     this.model.set({
@@ -168,22 +149,14 @@ export class CrearModificarCombo implements OnInit, ConfirmarSalida {
     this.guardando.set(true);
     try {
       const m = this.model();
-      const archivo = this.archivo();
-      const combo = this.combo();
-
-      await this.comboService.guardar(
-        combo?.id ?? null,
-        {
-          ...m,
-          nombre: m.nombre.trim(),
-          descripcion: m.descripcion.trim() || null,
-          precio: m.precio!, // faltantes ya controló que esté cargado
-          cantidad_entradas: this.entradas(),
-          imagen_url: archivo ? await this.comboService.subirImagen(archivo) : combo!.imagen_url,
-          orden: combo?.orden ?? siguienteOrden(this.combos()), // uno nuevo va al final; se mueve desde el listado
-        },
-        this.renglones(),
-      );
+      await this.comboService.guardar(this.combo()?.id ?? null, {
+        ...m,
+        nombre: m.nombre.trim(),
+        descripcion: m.descripcion.trim() || null,
+        precio: m.precio!, // faltantes ya controló que esté cargado
+        imagen_url: this.previewUrl(),
+        items: this.renglones(),
+      });
 
       this.estadoInicial.set(this.estado()); // ya se guardó: salir no es perder cambios
       this.router.navigate(['/admin/combos']);

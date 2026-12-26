@@ -22,7 +22,8 @@ export type EntidadLog =
   | 'configuracion'
   | 'empleado'
   | 'compra'
-  | 'imagen';
+  | 'imagen'
+  | 'promocion';
 
 // Un campo que cambió, con su valor anterior y el nuevo
 export interface CambioLog {

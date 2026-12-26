@@ -1,0 +1,57 @@
+/* Lo común de los renglones está en estilosAdmin/lista-admin.css */
+.promociones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+    max-width: 860px;
+}
+
+.titulo-pagina {
+    margin: 0;
+}
+
+.intro {
+    font-size: 1.6rem;
+    text-align: center;
+    color: var(--tinta-suave);
+}
+
+/* sello, día y acción */
+.fila {
+    grid-template-columns: 90px minmax(0, 1fr) 150px;
+}
+
+.fila__nombre {
+    font-family: var(--base-font);
+    color: var(--tinta);
+}
+
+.sello {
+    padding: var(--spacing-12) 0;
+    font-family: var(--font-titulo);
+    font-size: 2.2rem;
+    line-height: 1;
+    text-align: center;
+    color: var(--mostaza);
+    background-color: var(--bordo);
+    border-radius: var(--radio);
+}
+
+.sello--inactivo {
+    color: var(--tinta-suave);
+    background-color: var(--crema-borde);
+}
+
+.fila__acciones .btn {
+    width: 100%;
+}
+
+@media (max-width: 860px) {
+    .fila {
+        grid-template-columns: 56px minmax(0, 1fr) 128px;
+    }
+
+    .fila__acciones {
+        grid-column: auto;
+    }
+}

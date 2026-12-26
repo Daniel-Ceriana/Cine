@@ -63,8 +63,6 @@
             [puntosDisponibles]="puntosDisponibles()"
             [combos]="combos()"
             [carritoCombos]="carritoCombos()"
-            [butacasLibres]="butacasLibres()"
-            [precioEntrada]="precioBase() ?? 0"
             (cambio)="actualizarCarrito($event)"
             (cambioCombo)="actualizarCarritoCombos($event)" />
         }
@@ -115,9 +113,6 @@
                   </li>
                 }
               </ul>
-              <p class="resumen__linea resumen__linea--descuento">
-                Entradas incluidas en los combos <span class="texto-ticket">- {{ valorCubierto() | pesos }}</span>
-              </p>
             }
             @if (carrito().length > 0) {
               <h3 class="resumen__subtitulo">Candy</h3>
@@ -242,9 +237,6 @@
               </li>
             }
           </ul>
-          <p class="resumen__linea resumen__linea--descuento">
-            Entradas incluidas en los combos <span class="texto-ticket">- {{ valorCubierto() | pesos }}</span>
-          </p>
         }
         @if (carrito().length > 0) {
           <h3 class="resumen__subtitulo">Candy</h3>

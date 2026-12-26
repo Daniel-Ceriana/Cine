@@ -162,8 +162,8 @@ export class SeleccionButacas implements OnInit, OnDestroy, ConfirmarSalida {
   alcanzanPuntos = computed(
     () => this.saldoPuntos() >= this.puntosUsados() + (this.costoEntradaPuntos() ?? Infinity),
   );
-  // Además de los puntos, hace falta una butaca que no esté cubierta por un combo
-  puedeCanjearOtra = computed(() => this.alcanzanPuntos() && this.butacasLibres() > 0);
+  // Además de los puntos, hace falta una butaca que todavía se pague en dinero
+  puedeCanjearOtra = computed(() => this.alcanzanPuntos() && this.conPuntosValidas().length < this.seleccionadas().length);
 
   // La base vuelve a calcular todo esto al reservar; acá es para mostrarlo antes
   subtotalEntradas = computed(() => this.seleccionadas().reduce((suma, c) => suma + this.precioDe(c), 0));
@@ -174,21 +174,10 @@ export class SeleccionButacas implements OnInit, OnDestroy, ConfirmarSalida {
   puntosCandy = computed(() =>
     this.carrito().reduce((suma, i) => suma + i.conPuntos * (i.producto.costo_puntos ?? 0), 0),
   );
-  // Combos: cada uno cubre sus entradas con butacas que no se paguen con puntos. El precio del combo
-  // reemplaza el valor de esas entradas (el recargo VIP de la butaca se sigue pagando aparte).
-  entradasCubiertas = computed(() =>
-    this.carritoCombos().reduce((suma, i) => suma + i.cantidad * i.combo.cantidad_entradas, 0),
-  );
-  butacasLibres = computed(
-    () => this.seleccionadas().length - this.conPuntosValidas().length - this.entradasCubiertas(),
-  );
-  valorCubierto = computed(() => this.entradasCubiertas() * (this.precioBase() ?? 0));
   precioCombos = computed(() => this.carritoCombos().reduce((suma, i) => suma + i.cantidad * i.combo.precio, 0));
 
   // El cupón y el crédito valen para toda la compra: entradas + combos + candy
-  subtotal = computed(
-    () => this.subtotalEntradas() - this.valorCubierto() + this.precioCombos() + this.subtotalCandy(),
-  );
+  subtotal = computed(() => this.subtotalEntradas() + this.precioCombos() + this.subtotalCandy());
   hayCandyEnVenta = computed(() => this.catalogo().length > 0 || this.combos().length > 0);
   hayAlgoElegido = computed(() => this.carrito().length > 0 || this.carritoCombos().length > 0);
   // '1 × Combo Pareja, 2 × Gaseosa'
@@ -363,17 +352,6 @@ export class SeleccionButacas implements OnInit, OnDestroy, ConfirmarSalida {
     });
   }
 
-  // Si se eligieron menos butacas que las que cubrían los combos, se sacan combos hasta que entren
-  private ajustarCombos() {
-    let sacados = false;
-    while (this.butacasLibres() < 0 && this.carritoCombos().length > 0) {
-      const ultimo = this.carritoCombos()[this.carritoCombos().length - 1];
-      this.actualizarCarritoCombos({ combo: ultimo.combo, cantidad: ultimo.cantidad - 1 });
-      sacados = true;
-    }
-    if (sacados) this.avisoMsg.set('Con las butacas elegidas no entran todos los combos: sacamos alguno. Revisalo en el candy.');
-  }
-
   // Hay una reserva en marcha (con su tiempo corriendo): se está eligiendo el candy o se está por pagar
   private reservaActiva(): boolean {
     return this.paso() === 'candy' || this.paso() === 'pagar';
@@ -386,7 +364,6 @@ export class SeleccionButacas implements OnInit, OnDestroy, ConfirmarSalida {
     this.avisoMsg.set('');
     this.intentoEnvio.set(true);
     if (this.faltantes().length > 0) return;
-    this.ajustarCombos();
 
     this.procesando.set(true);
     try {

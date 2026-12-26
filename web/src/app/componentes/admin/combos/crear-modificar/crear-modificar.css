@@ -11,11 +11,6 @@
     gap: var(--spacing-8);
 }
 
-.renglon__fijo {
-    font-size: 1.6rem;
-    font-weight: 600;
-}
-
 .renglon select {
     min-height: 44px;
 }
@@ -101,10 +96,5 @@
 
     .renglon select {
         grid-column: 1 / -1;
-    }
-
-    .renglon__fijo + .cantidad {
-        grid-column: 1;
-        grid-row: 2;
     }
 }

@@ -1,58 +1,33 @@
-import { Service, inject } from '@angular/core';
-import { SupabaseService } from './supabase-service';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import type { MiCupon } from '@picture-house/compartido';
+import { firstValueFrom } from 'rxjs';
 import { CuponAplicable, CuponModel, CuponPayload } from '../modelos/cupon-model';
 
 @Service()
 export class CuponService {
-  private supabase = inject(SupabaseService);
-  private tabla = 'cupones';
+  private http = inject(HttpClient);
 
   // Primero el de primera compra y después los de edad, del menor al mayor
-  async getAll(): Promise<CuponModel[]> {
-    const { data, error } = await this.supabase.client
-      .from(this.tabla)
-      .select('*')
-      .order('tipo') // alfabético: 'primera_compra' va antes que 'rango_edad'
-      .order('edad_min', { ascending: true, nullsFirst: true });
-
-    if (error) throw error;
-    return data as CuponModel[];
+  getAll(): Promise<CuponModel[]> {
+    return firstValueFrom(this.http.get<CuponModel[]>('/api/admin/cupones'));
   }
 
-  async crear(payload: CuponPayload): Promise<CuponModel> {
-    const { data, error } = await this.supabase.client
-      .from(this.tabla)
-      .insert(payload)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data as CuponModel;
+  crear(payload: CuponPayload): Promise<CuponModel> {
+    return firstValueFrom(this.http.post<CuponModel>('/api/admin/cupones', payload));
   }
 
-  async modificar(id: string, payload: CuponPayload): Promise<CuponModel> {
-    const { data, error } = await this.supabase.client
-      .from(this.tabla)
-      .update(payload)
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data as CuponModel;
+  modificar(id: string, payload: CuponPayload): Promise<CuponModel> {
+    return firstValueFrom(this.http.put<CuponModel>(`/api/admin/cupones/${id}`, payload));
   }
 
   // Las compras que ya lo usaron conservan su descuento: cada una guarda el nombre y el porcentaje que se aplicó
   async eliminar(id: string): Promise<void> {
-    const { error } = await this.supabase.client.from(this.tabla).delete().eq('id', id);
-    if (error) throw error;
+    await firstValueFrom(this.http.delete(`/api/admin/cupones/${id}`));
   }
 
-  // El cupón que le corresponde hoy a quien tiene la sesión iniciada (null si no le corresponde ninguno).
-  // Lo decide la base (función mi_cupon); la misma regla se usa al reservar.
+  // El cupón que le corresponde hoy a quien tiene la sesión iniciada (null si no le corresponde ninguno)
   async getMio(): Promise<CuponAplicable | null> {
-    const { data, error } = await this.supabase.client.rpc('mi_cupon');
-    if (error) throw error;
-    return (data as CuponAplicable | null) ?? null;
+    return (await firstValueFrom(this.http.get<MiCupon>('/api/usuarios/yo/cupon'))).cupon;
   }
 }

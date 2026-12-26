@@ -8,7 +8,7 @@ import { EstadoProductoPipe } from '../../../pipes/producto/producto.pipes';
 import { PesosPipe } from '../../../pipes/comunes/pesos.pipe';
 import { FiltrarPipe } from '../../../pipes/comunes/filtrar.pipe';
 
-// Combos del candy para el admin: una entrada (o más) y productos a un precio fijo.
+// Combos del candy para el admin: varios productos a un precio fijo. Solo comida: las entradas se compran aparte.
 @Component({
   imports: [MenuCrearVer, RouterLink, EstadoProductoPipe, PesosPipe, FiltrarPipe],
   selector: 'app-combos',
@@ -19,8 +19,6 @@ export class Combos implements OnInit {
   private comboService = inject(ComboService);
 
   combos = signal<ComboConItems[]>([]);
-  // Precio de entrada de referencia (la función por venir más barata), para estimar el ahorro. null = no hay funciones
-  private precioEntrada = signal<number | null>(null);
   busqueda = signal('');
   cargando = signal(true);
   guardando = signal(false);
@@ -28,7 +26,6 @@ export class Combos implements OnInit {
 
   async ngOnInit() {
     try {
-      this.precioEntrada.set(await this.comboService.getPrecioEntradaReferencia().catch(() => null));
       await this.cargar();
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudieron cargar los combos');
@@ -41,37 +38,31 @@ export class Combos implements OnInit {
     this.combos.set(await this.comboService.getAll());
   }
 
-  // '2 entradas + 1 Pochoclos grandes + 2 Gaseosa'
+  // '1 Pochoclos grandes + 2 Gaseosa'
   incluye(combo: ComboConItems): string {
-    const entradas = `${combo.cantidad_entradas} ${combo.cantidad_entradas === 1 ? 'entrada' : 'entradas'}`;
-    return [entradas, ...combo.combo_items.map((i) => `${i.cantidad} ${i.productos.nombre}`)].join(' + ');
+    return combo.combo_items.map((i) => `${i.cantidad} ${i.productos.nombre}`).join(' + ');
   }
 
-  // Cuánto menos paga el cliente que comprando todo por separado (0 si no conviene o no se puede estimar)
+  // Cuánto menos paga el cliente que comprando todo por separado (0 si no conviene)
   ahorro(combo: ComboConItems): number {
-    const entrada = this.precioEntrada();
-    if (entrada === null) return 0;
     const productos = combo.combo_items.reduce((suma, i) => suma + i.productos.precio * i.cantidad, 0);
-    return Math.max(0, productos + entrada * combo.cantidad_entradas - combo.precio);
+    return Math.max(0, productos - combo.precio);
   }
 
   // El cliente no ve un combo si alguno de sus productos (o la categoría del producto) está inactivo
   productosInactivos(combo: ComboConItems): string {
     return combo.combo_items
-      .filter((i) => !i.productos.activo || !i.productos.categorias_producto?.activa)
+      .filter((i) => !i.productos.activo || !i.productos.categorias_producto.activa)
       .map((i) => i.productos.nombre)
       .join(', ');
   }
 
   mover(desde: number, hacia: number) {
-    return this.guardar(async () => {
-      const cambios = reordenar(this.combos(), desde, hacia);
-      await Promise.all(cambios.map((x) => this.comboService.cambiarOrden(x.id, x.orden)));
-    });
+    return this.guardar(() => this.comboService.ordenar(reordenar(this.combos(), desde, hacia)));
   }
 
   alternarActivo(combo: ComboConItems) {
-    return this.guardar(() => this.comboService.cambiarActivo(combo.id, !combo.activo));
+    return this.guardar(() => this.comboService.cambiarActivo(combo, !combo.activo));
   }
 
   eliminar(combo: ComboConItems) {

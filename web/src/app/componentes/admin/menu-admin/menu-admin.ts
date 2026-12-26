@@ -33,6 +33,7 @@ const GRUPOS: GrupoAdmin[] = [
     titulo: 'Clientes',
     enlaces: [
       { url: '/admin/cupones', nombre: 'Cupones' },
+      { url: '/admin/promociones', nombre: '2x1' },
       { url: '/admin/puntos', nombre: 'Puntos' },
     ],
   },

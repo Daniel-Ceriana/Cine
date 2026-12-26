@@ -27,6 +27,7 @@ export const ETIQUETA_ENTIDAD: Record<EntidadLog, string> = {
   empleado: 'Empleados',
   compra: 'Validaciones en el cine',
   imagen: 'Imágenes',
+  promocion: '2x1',
 };
 
 // 'crear' -> 'Creó'   ·   'validar_entrada' -> 'Validó una entrada'

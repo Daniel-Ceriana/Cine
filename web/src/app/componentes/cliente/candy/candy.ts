@@ -27,8 +27,6 @@ export class Candy {
   puntosDisponibles = input(0); // saldo que todavía no está comprometido en esta compra
   combos = input<ComboConItems[]>([]); // combos activos (los destacados vienen primero)
   carritoCombos = input<ItemComboCarrito[]>([]);
-  butacasLibres = input(0); // butacas de la compra que todavía puede cubrir un combo
-  precioEntrada = input(0); // precio de la entrada de esta función (para mostrar cuánto se ahorra)
 
   cambio = output<ItemCarrito>(); // cantidad 0 = sacar el producto del carrito
   cambioCombo = output<ItemComboCarrito>(); // cantidad 0 = sacar el combo del carrito
@@ -46,9 +44,8 @@ export class Candy {
     return this.carritoCombos().find((i) => i.combo.id === c.id)?.cantidad ?? 0;
   }
 
-  // Cada combo cubre sus entradas con butacas de la compra que no se paguen con puntos ni estén cubiertas por otro combo
   puedeSumarCombo(c: ComboConItems): boolean {
-    return this.butacasLibres() >= c.cantidad_entradas && this.cantidadCombo(c) < this.maxUnidades();
+    return this.cantidadCombo(c) < this.maxUnidades();
   }
 
   sumarCombo(c: ComboConItems) {
@@ -61,10 +58,9 @@ export class Candy {
     this.cambioCombo.emit({ combo: c, cantidad: this.cantidadCombo(c) - 1 });
   }
 
-  // Lo que costaría todo por separado: las entradas y cada producto
+  // Lo que costaría todo por separado
   valorSuelto(c: ComboConItems): number {
-    const productos = c.combo_items.reduce((suma, i) => suma + i.cantidad * i.productos.precio, 0);
-    return c.cantidad_entradas * this.precioEntrada() + productos;
+    return c.combo_items.reduce((suma, i) => suma + i.cantidad * i.productos.precio, 0);
   }
 
   // Solo se muestra si es mayor a 0: con un precio mayor al valor suelto no hay cartel de ahorro

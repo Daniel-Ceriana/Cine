@@ -73,8 +73,8 @@
       <p>Cargando...</p>
     }
 
-    @if (enMigracion) {
-      <p class="vacio">Las compras, las películas vistas, los historiales y las notificaciones se están mudando al servidor nuevo. Vuelven en las próximas etapas.</p>
+    @if (enMigracion && pestana() !== 'resumen') {
+      <p class="vacio">Las compras, las películas vistas y las notificaciones se están mudando al servidor nuevo. Vuelven en las próximas etapas.</p>
     }
 
     @if (pestana() === 'compras' && !enMigracion) {
@@ -147,7 +147,6 @@
     }
 
     @if (pestana() === 'resumen') {
-      @if (!enMigracion) {
       <section class="bloque ticket">
         <div class="bloque__encabezado">
           <h2>Historial de puntos</h2>
@@ -157,7 +156,7 @@
           </div>
         </div>
 
-        @if (!cargando() && movimientosVisibles().length === 0) {
+        @if (!cargando() && !errorMsg() && movimientosVisibles().length === 0) {
           <p class="vacio">
             {{ filtro() === 'canjes' ? 'Todavía no hiciste ningún canje.' : 'Todavía no tenés movimientos. Ganás 1 punto por cada peso que pagás.' }}
           </p>
@@ -185,7 +184,7 @@
           El crédito se acredita al cancelar una compra y se usa al pagar la próxima. No es lo mismo que los puntos.
         </p>
 
-        @if (!cargando() && movimientosCredito().length === 0) {
+        @if (!cargando() && !errorMsg() && movimientosCredito().length === 0) {
           <p class="vacio">Todavía no tenés movimientos de crédito.</p>
         }
 
@@ -203,8 +202,6 @@
           }
         </ul>
       </section>
-
-      }
 
       <section class="bloque ticket">
         <h2>Mis datos</h2>

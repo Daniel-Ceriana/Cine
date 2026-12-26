@@ -297,9 +297,31 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
 - **Datos de prueba:** `npm run datos -w api` vacía y vuelve a cargar el catálogo de la base local; se niega si no es local.
 - **Convivencia:** "Elegir butacas" muestra la función y un aviso (`enMigracion` en `seleccion-butacas.ts`, sacarlo en P5e). El
   admin ve la ocupación con un refresco cada 15 s. La pantalla de Log sigue leyendo Supabase: los renglones nuevos se ven ahí en P5f.
-- **Para P5d:** productos y combos usan todavía `selector-imagen`; pasarlos a `selector-galeria`.
 - **Para P5e:** al reservar, bloquear la función con `FOR SHARE`: así no se puede cancelar ni mover mientras alguien reserva.
 - **Para P5g:** cargar géneros, butacas y datos base en Neon, y copiar las imágenes de Supabase a Cloudinary.
+
+### P5d · Decisiones de implementación (2026-12-26)
+- **Rutas públicas:** `/api/candy` (productos por categoría), `/api/combos`, `/api/recompensas` y `/api/promociones-2x1`. Con sesión:
+  `/api/usuarios/yo/cupon`, `/yo/puntos` y `/yo/credito`, siempre de la cuenta del token. Los cambios, en `/api/admin/...`.
+- **2x1:** cuenta el **día de la función** en hora argentina, no el de la compra. Son 7 días fijos que se prenden y se apagan. De cada
+  2 butacas, una entrada gratis; el recargo VIP se paga siempre. Vale sin cuenta, en preventa y en todos los formatos.
+- **2x1 y cupón no se suman:** se aplica el que deja el total más bajo; si empatan, el 2x1.
+- **Combos:** solo comida (la migración saca `cantidad_entradas`). Con un producto o una categoría inactivos no se muestran al público;
+  el admin los ve con un aviso. "Ahorra $…" compara contra la comida suelta.
+- **Cupones:** el de primera compra viene en la base (20 %): no se crea, no se borra y no cambia de tipo. El canje de entrada arranca
+  en 5.000 puntos.
+- **Orden:** las flechas mandan la lista completa en un solo pedido, todo o nada, con un renglón de log. Uno nuevo va al final.
+- **Log:** guardar un combo deja un solo renglón, con sus productos. Todo cambio y su renglón van en la misma transacción.
+- **Orden de bloqueo:** categorías → productos → combos. Al guardar un combo, sus productos se bloquean con `FOR KEY SHARE`: no se
+  pueden borrar mientras tanto, pero otros combos los pueden usar a la vez.
+- **Cálculos (`api/src/precios/`):** funciones puras, sin base ni Nest, en centavos: `mejorCupon`, `tiene2x1`, `entradasGratis`,
+  `calcularDesglose` y `mejorUsoDePuntos` (comprobada contra todas las combinaciones posibles en 300 casos al azar).
+- **"Mi cupón"** por ahora está solo en la API; en pantalla aparece con la compra (P5e).
+- **Para P5e:** `calcularDesglose` no controla que alcancen los puntos ni el crédito: lo hace quien reserva, con la cuenta bloqueada.
+  Usar `CuponesService.paraCuenta(id, manager)` dentro de la transacción. El cartel dice "Esta función tiene 2x1". El paso de candy
+  de la web se ajustó lo mínimo para compilar: se rehace según el prototipo.
+- **Para P5f:** la pantalla de Log ya tiene los nombres de lo nuevo, pero sigue leyendo Supabase.
+- **Para P5g:** cargar en Neon el candy, los cupones y las imágenes de la galería.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

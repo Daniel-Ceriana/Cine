@@ -1,20 +1,14 @@
-import { Service, inject } from '@angular/core';
-import { SupabaseService } from './supabase-service';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { MovimientoCredito } from '../modelos/credito-model';
 
 @Service()
 export class CreditoService {
-  private supabase = inject(SupabaseService);
+  private http = inject(HttpClient);
 
-  // Historial de crédito del usuario, del más nuevo al más viejo
-  async getMovimientos(usuarioId: string): Promise<MovimientoCredito[]> {
-    const { data, error } = await this.supabase.client
-      .from('credito_movimientos')
-      .select('*')
-      .eq('usuario_id', usuarioId)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return data as MovimientoCredito[];
+  // Historial de crédito de quien tiene la sesión iniciada, del más nuevo al más viejo
+  getMovimientos(): Promise<MovimientoCredito[]> {
+    return firstValueFrom(this.http.get<MovimientoCredito[]>('/api/usuarios/yo/credito'));
   }
 }

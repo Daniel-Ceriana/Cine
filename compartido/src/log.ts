@@ -24,4 +24,5 @@ export type EntidadLog =
   | 'configuracion'
   | 'empleado'
   | 'compra'
-  | 'imagen';
+  | 'imagen'
+  | 'promocion';

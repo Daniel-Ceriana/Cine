@@ -19,12 +19,13 @@ try {
   exigirBaseLocal(process.env.DATABASE_URL ?? '');
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
   const base = app.get(DataSource);
-  const { peliculas, funciones, compras, funcionConVentas } = await cargarDatos(base);
+  const { peliculas, funciones, compras, productos, combos, funcionConVentas } = await cargarDatos(base);
   const f = await base.getRepository(FuncionEntidad).findOneOrFail({
     where: { id: funcionConVentas },
     relations: { pelicula: true, sala: true },
   });
   console.log(`Datos de prueba cargados: ${peliculas} películas, ${funciones} funciones y ${compras} compras.`);
+  console.log(`Candy: ${productos} productos y ${combos} combos. Con 2x1, los martes y miércoles.`);
   console.log(`Para probar la cancelación: "${f.pelicula.nombre}", ${momentoLegible(f.inicio)}, sala ${f.sala.numero}.`);
   await app.close();
 } catch (e) {

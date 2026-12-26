@@ -102,6 +102,7 @@ export const routes: Routes = [
     { path: 'reportes', loadComponent: () => import('./componentes/admin/reportes/reportes').then(m => m.Reportes) },
     { path: 'puntos', canDeactivate: [confirmarSalidaGuard], loadComponent: () => import('./componentes/admin/puntos/puntos').then(m => m.Puntos) },
     { path: 'configuracion', canDeactivate: [confirmarSalidaGuard], loadComponent: () => import('./componentes/admin/configuracion/configuracion').then(m => m.Configuracion) },
+    { path: 'promociones', loadComponent: () => import('./componentes/admin/promociones/promociones').then(m => m.Promociones) },
     { path: 'cupones', canDeactivate: [confirmarSalidaGuard], loadComponent: () => import('./componentes/admin/cupones/cupones').then(m => m.Cupones) },
   ],
 },

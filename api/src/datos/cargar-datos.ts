@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, In } from 'typeorm';
 import { ImagenEntidad } from '../archivos/imagen.entity.js';
+import { CuponEntidad } from '../beneficios/cupon.entity.js';
+import { Promocion2x1Entidad } from '../beneficios/promocion-2x1.entity.js';
+import { RecompensaEntidad } from '../beneficios/recompensa.entity.js';
+import { CategoriaEntidad } from '../candy/categoria.entity.js';
+import { ComboItemEntidad } from '../candy/combo-item.entity.js';
+import { ComboEntidad } from '../candy/combo.entity.js';
+import { ProductoEntidad } from '../candy/producto.entity.js';
 import { hoyAr, momentoAr, sumarDias } from '../comun/fechas-ar.js';
 import { CompraButaca } from '../compras/compra-butaca.entity.js';
 import { Compra } from '../compras/compra.entity.js';
@@ -12,6 +19,7 @@ import { PeliculaEntidad } from '../peliculas/pelicula.entity.js';
 import { SalaEntidad } from '../salas/sala.entity.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { BUTACAS } from './butacas.js';
+import { CATEGORIAS, COMBOS, DIAS_2X1, PRODUCTOS } from './candy.js';
 import { GENEROS, PELICULAS } from './peliculas.js';
 
 const DIAS_ATRAS = 3; // para que haya funciones pasadas y ranking de más vendidas
@@ -43,7 +51,8 @@ const GRILLA: [sala: number, hora: string, pelicula: string, idioma: 'castellano
 // Lo que se vacía antes de cargar. Las cuentas y las sesiones quedan.
 const TABLAS =
   'compra_butacas, compra_items, compra_combos, compras, puntos_movimientos, credito_movimientos, notificaciones, ' +
-  'resenias, alertas_estreno, funciones, pelicula_generos, peliculas, generos, butacas, salas, imagenes, log_actividad';
+  'resenias, alertas_estreno, funciones, pelicula_generos, peliculas, generos, butacas, salas, imagenes, log_actividad, ' +
+  'combo_items, combos, productos, categorias_producto, cupones, recompensas';
 
 // Si la base está en esta computadora. Es el control que impide vaciar Neon por error.
 export function exigirBaseLocal(url: string): void {
@@ -57,6 +66,8 @@ export interface ResumenCarga {
   peliculas: number;
   funciones: number;
   compras: number;
+  productos: number;
+  combos: number;
   funcionConVentas: string; // para probar la cancelación
 }
 
@@ -121,8 +132,70 @@ export function cargarDatos(base: DataSource): Promise<ResumenCarga> {
     await manager.save(funciones);
 
     const { compras, funcionConVentas } = await cargarCompras(manager, funciones);
-    return { peliculas: peliculas.length, funciones: funciones.length, compras, funcionConVentas };
+    const candy = await cargarCandy(manager);
+    await cargarBeneficios(manager);
+    return { peliculas: peliculas.length, funciones: funciones.length, compras, ...candy, funcionConVentas };
   });
+}
+
+async function cargarCandy(manager: EntityManager) {
+  const deProducto = (imagen: string) => `/productos/${imagen}.svg`;
+  const deCombo = (imagen: string) => `/combos/${imagen}.svg`;
+  // Varios productos comparten imagen, y en la galería cada una va una sola vez
+  await manager.insert(ImagenEntidad, [
+    ...[...new Set(PRODUCTOS.map((p) => p.imagen))].map((i) => ({ url: deProducto(i), nombre: i, carpeta: 'productos' as const })),
+    ...COMBOS.map((c) => ({ url: deCombo(c.imagen), nombre: c.nombre, carpeta: 'combos' as const })),
+  ]);
+
+  const categorias = await manager.save(
+    CATEGORIAS.map((nombre, i) => manager.create(CategoriaEntidad, { nombre, orden: i + 1, activa: true })),
+  );
+  const productos: ProductoEntidad[] = [];
+  for (const categoria of categorias) {
+    const suyos = PRODUCTOS.filter((p) => p.categoria === categoria.nombre);
+    productos.push(
+      ...(await manager.save(
+        suyos.map((p, i) =>
+          manager.create(ProductoEntidad, {
+            categoria,
+            nombre: p.nombre,
+            descripcion: p.descripcion,
+            precio: p.precio,
+            costoPuntos: p.costo_puntos,
+            imagenUrl: deProducto(p.imagen),
+            orden: i + 1,
+            activo: true,
+          }),
+        ),
+      )),
+    );
+  }
+
+  for (const [i, { items, imagen, ...datos }] of COMBOS.entries()) {
+    const combo = await manager.save(
+      manager.create(ComboEntidad, { ...datos, imagenUrl: deCombo(imagen), orden: i + 1, activo: true }),
+    );
+    await manager.insert(
+      ComboItemEntidad,
+      items.map(([nombre, cantidad]) => ({
+        comboId: combo.id,
+        productoId: productos.find((p) => p.nombre === nombre)!.id,
+        cantidad,
+      })),
+    );
+  }
+  return { productos: productos.length, combos: COMBOS.length };
+}
+
+async function cargarBeneficios(manager: EntityManager): Promise<void> {
+  await manager.insert(CuponEntidad, [
+    { nombre: 'Primera compra', tipo: 'primera_compra', porcentaje: 20, activo: true },
+    { nombre: 'Jubilados', tipo: 'rango_edad', porcentaje: 30, edadMin: 51, activo: true },
+  ]);
+  await manager.insert(RecompensaEntidad, { nombre: 'Entrada', tipo: 'entrada', costoPuntos: 5000, activa: true });
+  // Los 7 días existen siempre (los crea la migración): acá solo se prenden y se apagan
+  await manager.updateAll(Promocion2x1Entidad, { activa: false });
+  await manager.update(Promocion2x1Entidad, { diaSemana: In(DIAS_2X1) }, { activa: true });
 }
 
 // Compras para probar la cancelación, el mapa de butacas del admin y el ranking
@@ -182,17 +255,18 @@ async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]
     // Dos entradas, una canjeada con puntos: ganó 5.000 puntos
     const otra = await comprar(elegida, ['E12', 'E13'], { ...deLaCuenta, total: 5000, puntosUsados: 5000 });
 
-    // El saldo, y los movimientos que lo explican
+    // El saldo, y los movimientos que lo explican. Con fechas distintas, para que el historial se lea en orden
     const base = { usuarioId: cliente.id };
+    const hace = (dias: number) => new Date(ahora - dias * 86_400_000);
     await manager.insert(PuntosMovimiento, [
-      { ...base, tipo: 'ajuste', puntos: 6000, descripcion: 'Saldo de prueba' },
-      { ...base, tipo: 'ganado', puntos: 8500, descripcion: 'Compra de prueba', compraId: una.id },
-      { ...base, tipo: 'canje', puntos: -5000, descripcion: 'Entrada con puntos', compraId: otra.id },
-      { ...base, tipo: 'ganado', puntos: 5000, descripcion: 'Compra de prueba', compraId: otra.id },
+      { ...base, tipo: 'ajuste', createdAt: hace(10), puntos: 6000, descripcion: 'Saldo de prueba' },
+      { ...base, tipo: 'ganado', createdAt: hace(4), puntos: 8500, descripcion: 'Compra de prueba', compraId: una.id },
+      { ...base, tipo: 'canje', createdAt: hace(2), puntos: -5000, descripcion: 'Entrada con puntos', compraId: otra.id },
+      { ...base, tipo: 'ganado', createdAt: hace(1), puntos: 5000, descripcion: 'Compra de prueba', compraId: otra.id },
     ]);
     await manager.insert(CreditoMovimiento, [
-      { ...base, monto: 4000, descripcion: 'Saldo de prueba' },
-      { ...base, monto: -1500, descripcion: 'Usado en una compra', compraId: una.id },
+      { ...base, createdAt: hace(10), monto: 4000, descripcion: 'Saldo de prueba' },
+      { ...base, createdAt: hace(4), monto: -1500, descripcion: 'Usado en una compra', compraId: una.id },
     ]);
     await manager.update(Usuario, cliente.id, { puntos: 14_500, credito: 2500 });
   }
