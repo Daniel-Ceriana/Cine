@@ -111,10 +111,7 @@ export class CrearModificarSala implements OnInit, ConfirmarSalida {
       this.estadoInicial.set(this.estado()); // ya se guardó: salir no es perder cambios
       this.router.navigate(['/admin/salas']);
     } catch (e: any) {
-      // 23505 = unique: alguien creó una sala con ese número mientras tanto
-      this.errorMsg.set(
-        e?.code === '23505' ? 'Ya existe una sala con ese número' : (e?.message ?? 'No se pudo guardar la sala'),
-      );
+      this.errorMsg.set(e?.message ?? 'No se pudo guardar la sala');
     } finally {
       this.guardando.set(false);
     }

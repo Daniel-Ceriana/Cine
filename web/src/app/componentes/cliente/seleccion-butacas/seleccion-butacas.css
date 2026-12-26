@@ -48,6 +48,11 @@
     border-color: #5B84A6;
 }
 
+/* la página es una columna flex, que estira a sus hijos: este botón va de su tamaño */
+.volver {
+    align-self: flex-start;
+}
+
 /* ---- Mapa + resumen ---- */
 .contenido {
     display: grid;

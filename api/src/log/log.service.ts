@@ -20,6 +20,45 @@ export interface DatosLog {
   detalle?: Record<string, unknown>;
 }
 
+// Un elemento del catálogo para el log: sus campos con los nombres que se muestran, sin id ni fecha de creación
+export type FotoLog = Record<string, unknown>;
+
+export interface DatosCambio {
+  actor: Actor;
+  entidad: EntidadLog;
+  entidadId: string;
+  nombre: string; // cómo se nombra en la frase: 'la película "Dune"'
+  antes: FotoLog | null; // null = se está creando
+  despues: FotoLog | null; // null = se está eliminando
+}
+
+// Una función adentro de un renglón que junta varias. Misma forma que ItemFuncionLog en la web
+export interface FuncionLog {
+  inicio: string;
+  sala?: number;
+  idioma?: string;
+  precio_base?: number;
+  con_preventa?: boolean;
+  cambios?: ReturnType<typeof diferencias>;
+}
+
+export interface DatosLogFunciones {
+  actor: Actor;
+  accion: 'crear' | 'modificar' | 'cancelar';
+  peliculaId: string;
+  pelicula: string;
+  items: FuncionLog[];
+}
+
+// Qué campos cambiaron entre dos fotos: { campo: { antes, despues } }
+export function diferencias(antes: FotoLog, despues: FotoLog): Record<string, { antes: unknown; despues: unknown }> {
+  const cambios: Record<string, { antes: unknown; despues: unknown }> = {};
+  for (const campo of Object.keys(despues)) {
+    if (antes[campo] !== despues[campo]) cambios[campo] = { antes: antes[campo], despues: despues[campo] };
+  }
+  return cambios;
+}
+
 // @Injectable() marca la clase como "provider": Nest crea UNA instancia y se la pasa (inyecta) a quien la pida en su
 // constructor. Así los servicios de películas, salas, etc. reciben el LogService sin crearlo ellos.
 @Injectable()
@@ -52,5 +91,46 @@ export class LogService {
       detalle: datos.detalle ?? null,
     });
     await repositorio.save(renglon);
+  }
+
+  // Un cambio en el catálogo. La acción y la frase salen de comparar cómo estaba y cómo quedó (antes lo hacía el trigger
+  // log_registrar_cambio). El manager es obligatorio: un cambio del admin y su renglón van siempre en la misma transacción.
+  async registrarCambio({ antes, despues, nombre, ...resto }: DatosCambio, manager: EntityManager): Promise<void> {
+    if (!antes || !despues) {
+      const accion = antes ? 'eliminar' : 'crear';
+      const descripcion = `${antes ? 'Eliminó' : 'Creó'} ${nombre}`;
+      return this.registrar({ ...resto, accion, descripcion, detalle: { datos: antes ?? despues } }, manager);
+    }
+
+    const cambios = diferencias(antes, despues);
+    const campos = Object.keys(cambios);
+    if (campos.length === 0) return; // se guardó sin cambiar nada
+
+    // Si lo único que cambió es activar o desactivar, se cuenta así
+    const soloEstado = campos.length === 1 && (campos[0] === 'activa' || campos[0] === 'activo');
+    const [accion, verbo] = !soloEstado
+      ? (['modificar', 'Modificó'] as const)
+      : despues[campos[0]]
+        ? (['activar', 'Activó'] as const)
+        : (['desactivar', 'Desactivó'] as const);
+    await this.registrar({ ...resto, accion, descripcion: `${verbo} ${nombre}`, detalle: { cambios } }, manager);
+  }
+
+  // Crear, modificar o cancelar varias funciones es UNA acción del admin: un solo renglón, con la lista adentro
+  async registrarFunciones({ actor, accion, peliculaId, pelicula, items }: DatosLogFunciones, manager: EntityManager): Promise<void> {
+    if (items.length === 0) return;
+    const verbo = { crear: 'Creó', modificar: 'Modificó', cancelar: 'Canceló' }[accion];
+    const cuantas = items.length === 1 ? '1 función' : `${items.length} funciones`;
+    await this.registrar(
+      {
+        actor,
+        accion,
+        entidad: 'funcion',
+        entidadId: peliculaId,
+        descripcion: `${verbo} ${cuantas} de "${pelicula}"`,
+        detalle: { funciones: items, cantidad: items.length },
+      },
+      manager,
+    );
   }
 }

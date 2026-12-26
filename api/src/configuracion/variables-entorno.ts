@@ -10,6 +10,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   Max,
   Min,
   MinLength,
@@ -60,6 +61,15 @@ export class VariablesEntorno {
   @IsOptional()
   @Length(12, 128, { message: 'PROPIETARIO_PASSWORD tiene que tener entre 12 y 128 caracteres' })
   PROPIETARIO_PASSWORD?: string;
+
+  // Cuenta de Cloudinary, en un solo dato. Opcional: sin ella anda todo menos subir imágenes.
+  // El mensaje no muestra el valor, porque adentro está el secreto.
+  @VacioComoAusente()
+  @IsOptional()
+  @Matches(/^cloudinary:\/\/[^:@/\s]+:[^:@/\s]+@[^:@/?\s]+$/, {
+    message: 'CLOUDINARY_URL tiene que tener la forma cloudinary://clave:secreto@nombre',
+  })
+  CLOUDINARY_URL?: string;
 
   // Moderación de textos (P5g): todavía no se usa, por eso es opcional
   @IsOptional()

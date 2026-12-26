@@ -2,3 +2,18 @@
 export type { RespuestaError } from './errores.js';
 export type { CuentaPersonal, PerfilPropio, RespuestaSesion, Rol, TipoCuenta } from './usuarios.js';
 export type { AccionLog, EntidadLog } from './log.js';
+export type {
+  AlcanceModificar,
+  CarpetaImagen,
+  FormatoSala,
+  Funcion,
+  Genero,
+  IdiomaFuncion,
+  Imagen,
+  OcupacionButaca,
+  Pelicula,
+  ResumenCancelacion,
+  Sala,
+  SalaConFunciones,
+  ValorConfiguracion,
+} from './catalogo.js';

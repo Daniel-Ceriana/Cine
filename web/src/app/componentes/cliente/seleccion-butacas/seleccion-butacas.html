@@ -29,7 +29,12 @@
       </div>
     }
 
-    @if (paso() === 'elegir' || paso() === 'candy') {
+    @if (enMigracion) {
+      <p class="aviso aviso--info" role="status">La compra de entradas se está mudando al servidor nuevo. Vuelve en las próximas etapas.</p>
+      <a class="btn btn--secundario volver" [routerLink]="['/peliculas', f.pelicula_id]">← Volver a la película</a>
+    }
+
+    @if (!enMigracion && (paso() === 'elegir' || paso() === 'candy')) {
       <!-- ============ PASO 1: elegir butacas · PASO 2 (opcional): sumar candy ============ -->
       @if (avisoMsg()) {
         <p class="aviso aviso--info" role="status">{{ avisoMsg() }}</p>

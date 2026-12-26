@@ -2,12 +2,13 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { form, FormField } from '@angular/forms/signals';
 import { PeliculaModelForm, Genero } from '../../../../modelos/pelicula-model';
+import { FuncionService } from '../../../../services/funcion-service';
 import { PeliculaService } from '../../../../services/peliculas-service';
 import { textoResumenCancelacion } from '../../../../utilidades/resumen-cancelacion';
 import { hoyAr, sumarDias } from '../../../../utilidades/fechas-ar';
 import { ConfirmarSalida, confirmarDescartar } from '../../../../guards/salida-guard';
 import { SelectorFecha } from '../../../compartido/selector-fecha/selector-fecha';
-import { SelectorImagen } from '../../generico/selector-imagen/selector-imagen';
+import { SelectorGaleria } from '../../generico/selector-galeria/selector-galeria';
 import { DuracionPipe } from '../../../../pipes/comunes/duracion.pipe';
 import { FechaNumericaPipe } from '../../../../pipes/comunes/fecha-numerica.pipe';
 import { PesosPipe } from '../../../../pipes/comunes/pesos.pipe';
@@ -18,7 +19,7 @@ const MAX_SINOPSIS = 1000;
 // Crear o modificar una película. A la izquierda se cargan los datos; a la derecha, la vista previa muestra
 // cómo va a quedar la tarjeta y qué falta para guardar.
 @Component({
-  imports: [FormField, RouterLink, SelectorFecha, SelectorImagen, DuracionPipe, FechaNumericaPipe, PesosPipe, RestriccionEdadPipe],
+  imports: [FormField, RouterLink, SelectorFecha, SelectorGaleria, DuracionPipe, FechaNumericaPipe, PesosPipe, RestriccionEdadPipe],
   selector: 'app-crear-modificar',
   styleUrls: ['../../estilosAdmin/form-admin.css', './crear-modificar.css'],
   templateUrl: './crear-modificar.html',
@@ -27,6 +28,7 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private peliculasService = inject(PeliculaService);
+  private funcionService = inject(FuncionService);
 
   readonly edades = ['0', '13', '18'];
   readonly maxSinopsis = MAX_SINOPSIS;
@@ -39,9 +41,9 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
   peliculaId = signal<string | null>(null);
   esEdicion = computed(() => this.peliculaId() !== null);
   private estrenoOriginal = '';
+  private estabaActiva = false;
 
-  archivo = signal<File | null>(null);
-  previewUrl = signal('');
+  previewUrl = signal(''); // la imagen elegida: la guardada u otra de la galería
 
   generos = signal<Genero[]>([]);
   generosElegidos = signal<number[]>([]);
@@ -50,7 +52,6 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
   private model = signal<PeliculaModelForm>({
     nombre: '',
     sinopsis: '',
-    imagen_url: '',
     duracion_minutos: null,
     restriccion_edad: '0',
     fecha_estreno: '',
@@ -113,16 +114,12 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
   }
 
   private async cargarPelicula(id: string) {
-    const [pelicula, generos] = await Promise.all([
-      this.peliculasService.getById(id),
-      this.peliculasService.getGeneroIdsDePelicula(id),
-    ]);
+    const pelicula = await this.peliculasService.getParaAdmin(id);
     const conPreventa = pelicula.dias_preventa > 0;
 
     this.model.set({
       nombre: pelicula.nombre,
       sinopsis: pelicula.sinopsis,
-      imagen_url: pelicula.imagen_url,
       duracion_minutos: pelicula.duracion_minutos,
       restriccion_edad: String(pelicula.restriccion_edad),
       fecha_estreno: pelicula.fecha_estreno,
@@ -133,7 +130,8 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
       destacada: pelicula.destacada,
     });
     this.estrenoOriginal = pelicula.fecha_estreno;
-    this.generosElegidos.set(generos);
+    this.estabaActiva = pelicula.activa;
+    this.generosElegidos.set(pelicula.generos.map((g) => g.id));
     this.previewUrl.set(pelicula.imagen_url);
     this.peliculaId.set(id);
   }
@@ -151,7 +149,7 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
     this.generosElegidos.update((ids) => (ids.includes(id) ? ids.filter((g) => g !== id) : [...ids, id]));
   }
 
-  // Si el estreno se pasa a una fecha posterior, la base cancela (con compensación) las funciones que queden
+  // Si el estreno se pasa a una fecha posterior, la API cancela (con compensación) las funciones que queden
   // antes de esa fecha. Antes de guardar se le muestra al admin cuántas son y a quién afecta.
   private async confirmarPostergacion(): Promise<boolean> {
     const id = this.peliculaId();
@@ -167,6 +165,24 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
     );
   }
 
+  // Una película inactiva sale de la cartelera, pero sus funciones no se cancelan: las entradas vendidas siguen valiendo
+  private async confirmarDesactivacion(): Promise<boolean> {
+    const id = this.peliculaId();
+    if (!id || !this.estabaActiva || this.model().activa) return true;
+
+    const ahora = Date.now();
+    const proximas = (await this.funcionService.getDePelicula(id)).filter(
+      (f) => f.activa && new Date(f.inicio).getTime() > ahora,
+    ).length;
+    if (proximas === 0) return true;
+
+    const funciones = proximas === 1 ? '1 función' : `${proximas} funciones`;
+    return confirm(
+      `La película tiene ${funciones} por venir. No se cancelan y las entradas vendidas siguen valiendo, ` +
+        'pero los clientes no la van a ver ni van a poder comprar más.\n\n¿Desactivar la película?',
+    );
+  }
+
   async guardar(event: Event) {
     event.preventDefault();
     this.errorMsg.set('');
@@ -178,28 +194,24 @@ export class CrearModificar implements OnInit, ConfirmarSalida {
     this.guardando.set(true);
     try {
       // Postergar el estreno cancela las funciones que queden antes de la nueva fecha: se confirma con los números
-      if (!(await this.confirmarPostergacion())) return;
+      if (!(await this.confirmarPostergacion()) || !(await this.confirmarDesactivacion())) return;
 
       const { con_preventa, ...m } = this.model();
-      const archivo = this.archivo();
       const datos = {
         ...m,
         nombre: m.nombre.trim(),
         sinopsis: m.sinopsis.trim(),
-        imagen_url: archivo ? await this.peliculasService.subirImagen(archivo) : m.imagen_url,
+        imagen_url: this.previewUrl(),
         duracion_minutos: m.duracion_minutos!, // faltantes ya controló que esté cargada
         restriccion_edad: Number(m.restriccion_edad),
         dias_preventa: con_preventa ? m.dias_preventa! : 0,
         precio_preventa: con_preventa ? m.precio_preventa! : 0,
+        genero_ids: this.generosElegidos(),
       };
 
       const id = this.peliculaId();
-      const guardada = id ? await this.peliculasService.modificar(id, datos) : await this.peliculasService.crear(datos);
-
-      // Si después fallan los géneros, al reintentar se modifica esta película en vez de crear otra igual
-      this.peliculaId.set(guardada.id);
-      this.estrenoOriginal = guardada.fecha_estreno;
-      await this.peliculasService.setGeneros(guardada.id, this.generosElegidos());
+      if (id) await this.peliculasService.modificar(id, datos);
+      else await this.peliculasService.crear(datos);
 
       this.estadoInicial.set(this.estado()); // ya se guardó: salir no es perder cambios
       this.router.navigate(['/admin/peliculas']);

@@ -1,23 +1,16 @@
-export interface PeliculaModel {
+import type { Pelicula } from '@picture-house/compartido';
 
-  id: string;
-  nombre: string;
-  sinopsis:string;
-  imagen_url:string;
-  duracion_minutos:number;
-  restriccion_edad: number;
-  fecha_estreno: string;
-  precio_preventa: number; // precio especial antes del estreno (0 si no hay preventa)
-  dias_preventa: number; // cuántos días antes del estreno abre la venta (0 = sin preventa)
-  activa:boolean;
-    destacada: boolean;
-  created_at: string;
-}
+// Los tipos del catálogo son los mismos que usa la API (carpeta compartido/)
+export type { Genero } from '@picture-house/compartido';
+export type PeliculaConGeneros = Pelicula;
+export type PeliculaModel = Omit<Pelicula, 'generos'>;
+
+// Lo que se manda al crear o modificar (id y created_at los pone la base). Los géneros van en el mismo pedido.
+export type PeliculaPayload = Omit<PeliculaModel, 'id' | 'created_at'> & { genero_ids: number[] };
 
 export interface PeliculaModelForm {
   nombre: string;
   sinopsis: string;
-  imagen_url: string;
   duracion_minutos: number | null; // null = todavía sin cargar
   restriccion_edad: string;
   fecha_estreno: string;
@@ -26,13 +19,4 @@ export interface PeliculaModelForm {
   dias_preventa: number | null;
   activa: boolean;
   destacada: boolean;
-}
-
-export interface Genero {
-  id: number;
-  nombre: string;
-}
-
-export interface PeliculaConGeneros extends PeliculaModel {
-  generos: Genero[];
 }

@@ -1,6 +1,6 @@
 import { Component, computed, input, model, signal } from '@angular/core';
 
-// Botón para elegir una imagen, para los formularios del admin (película, producto y combo).
+// Botón para elegir una imagen, para los formularios de productos y combos (las películas usan selector-galeria).
 //   <app-selector-imagen [(url)]="previewUrl" [(archivo)]="archivo" />
 // `url` es lo que se muestra en la vista previa: la imagen guardada o, al elegir otra, una dirección temporal.
 // `archivo` es lo que hay que subir al guardar (null = no se cambió).

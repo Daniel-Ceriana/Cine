@@ -64,6 +64,11 @@ export class SeleccionButacas implements OnInit, OnDestroy, ConfirmarSalida {
   private comboService = inject(ComboService);
   private auth = inject(Auth);
 
+  // Migración a NestJS (P5c): la función ya sale de la API, pero reservar, pagar, el cupón, los puntos y el candy siguen en
+  // Supabase, que no conoce estas funciones. Hasta que se migren (P5d y P5e) se ve la función con un aviso y no se llama a nada
+  // de eso.
+  readonly enMigracion: boolean = true;
+
   private funcionId = '';
   private cancelarSuscripcion: (() => void) | null = null;
   private refresco: ReturnType<typeof setInterval> | null = null;
@@ -243,6 +248,11 @@ export class SeleccionButacas implements OnInit, OnDestroy, ConfirmarSalida {
     this.funcionId = this.route.snapshot.paramMap.get('id') ?? '';
     this.cargando.set(true);
     try {
+      if (this.enMigracion) {
+        this.funcion.set(await this.funcionService.getById(this.funcionId));
+        return;
+      }
+
       const [funcion, recargo, maxButacas] = await Promise.all([
         this.funcionService.getById(this.funcionId),
         this.compraService.getRecargoVip(),

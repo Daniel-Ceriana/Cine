@@ -40,6 +40,8 @@ const ETIQUETA_CAMPO: Record<string, string> = {
   categoria_id: 'Categoría',
   codigo: 'Código',
   pelicula: 'Película',
+  generos: 'Géneros',
+  carpeta: 'Carpeta',
 };
 
 const CAMPOS_PESOS = new Set(['precio', 'precio_base', 'precio_preventa']);

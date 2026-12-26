@@ -1,0 +1,41 @@
+<div class="imagen">
+  <button #boton type="button" class="btn btn--secundario imagen__boton" [attr.aria-expanded]="abierta()" aria-controls="galeria" (click)="alternar()">{{ url() ? 'Cambiar imagen' : 'Elegir imagen' }}</button>
+  <span class="imagen__ayuda">{{ ayuda() }}</span>
+</div>
+
+<div id="galeria" class="galeria" role="group" aria-label="Galería de imágenes" [hidden]="!abierta()">
+  @if (abierta()) {
+    @if (puedeSubir()) {
+      <div class="imagen">
+        <!-- El input nativo queda oculto a la vista (no al teclado) y la etiqueta hace de botón -->
+        <input id="galeria-subir" class="solo-lectores" type="file" accept="image/jpeg,image/png,image/webp" [disabled]="subiendo()" (change)="subir($event)" />
+        <label for="galeria-subir" class="btn btn--secundario imagen__boton">{{ subiendo() ? 'Subiendo...' : 'Subir una imagen' }}</label>
+        <span class="imagen__ayuda">JPG, PNG o WebP, de hasta 2 MB</span>
+      </div>
+    } @else {
+      <p class="imagen__ayuda">En esta demo solo el propietario puede subir imágenes nuevas. Elegí una de la galería.</p>
+    }
+
+    @if (errorMsg()) {
+      <p class="error" role="alert">{{ errorMsg() }}</p>
+    }
+
+    @if (cargando()) {
+      <p role="status">Cargando imágenes...</p>
+    } @else if (imagenes().length > 0) {
+      <ul class="galeria__lista">
+        @for (i of imagenes(); track i.id) {
+          <li>
+            <button type="button" class="galeria__opcion" [class.galeria__opcion--elegida]="i.url === url()" [attr.aria-pressed]="i.url === url()" [title]="i.nombre" (click)="elegir(i)">
+              <img [src]="i.url" [alt]="i.nombre" loading="lazy" />
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (errorMsg()) {
+      <button type="button" class="btn btn--secundario imagen__boton" (click)="cargar()">Reintentar</button>
+    } @else {
+      <p>Todavía no hay imágenes en la galería.</p>
+    }
+  }
+</div>

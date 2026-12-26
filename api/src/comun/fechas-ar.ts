@@ -24,3 +24,42 @@ export function edad(nacimiento: string, dia = hoyAr()): number {
   const anios = Number(dia.slice(0, 4)) - Number(nacimiento.slice(0, 4));
   return dia.slice(5) >= nacimiento.slice(5) ? anios : anios - 1;
 }
+
+// ---- Funciones del cine ----
+// Argentina está fija en UTC-3 (no tiene horario de verano desde 2009)
+const DESFASE_AR = '-03:00';
+
+const PARTES_AR = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Argentina/Buenos_Aires',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+// '2026-12-26' + '21:00' (hora argentina) -> el momento exacto, que en la base queda como 2026-12-27 00:00 UTC
+export function momentoAr(fecha: string, hora: string): Date {
+  return new Date(`${fecha}T${hora}:00${DESFASE_AR}`);
+}
+
+// El camino inverso: un momento -> el día y la hora que se ven en Argentina
+export function partesAr(momento: Date): { fecha: string; hora: string } {
+  return { fecha: FORMATO_AR.format(momento), hora: PARTES_AR.format(momento) };
+}
+
+// 'YYYY-MM-DD' + n días. Se calcula en UTC, donde todos los días duran 24 horas
+export function sumarDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+// 'YYYY-MM-DD' -> 'DD/MM/YYYY'
+export function fechaLegible(fecha: string): string {
+  return fecha.split('-').reverse().join('/');
+}
+
+// Un momento -> 'DD/MM/YYYY HH:mm' en hora argentina, para los mensajes
+export function momentoLegible(momento: Date): string {
+  const { fecha, hora } = partesAr(momento);
+  return `${fechaLegible(fecha)} ${hora}`;
+}

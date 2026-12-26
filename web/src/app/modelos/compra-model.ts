@@ -57,9 +57,7 @@ export interface CompraButacaModel {
 export type ButacaOcupada = Pick<CompraButacaModel, 'butaca_codigo' | 'estado' | 'reservada_hasta'>;
 
 // Butaca ocupada de una función, con los datos de la compra (solo para el admin)
-export interface OcupacionButaca extends CompraButacaModel {
-  compras: Pick<CompraModel, 'nombre' | 'email' | 'estado' | 'total' | 'candy_subtotal' | 'candy_descuento' | 'usuario_id' | 'pagada_at' | 'created_at'>;
-}
+export type { OcupacionButaca } from '@picture-house/compartido';
 
 // Lo que se manda a reservar_butacas
 export interface ReservarButacasParams {

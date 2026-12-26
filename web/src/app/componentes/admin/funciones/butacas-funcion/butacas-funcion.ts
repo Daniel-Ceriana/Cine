@@ -12,8 +12,8 @@ import { DiaArPipe, HoraArPipe } from '../../../../pipes/comunes/fechas-ar.pipes
 import { FormatoSalaPipe } from '../../../../pipes/sala/sala.pipes';
 import { TipoButacaPipe } from '../../../../pipes/butaca/butaca.pipes';
 
-// Cada tanto se vuelve a consultar por si se perdió algún aviso de tiempo real
-// y para que las reservas vencidas desaparezcan del mapa.
+// Cada cuánto se vuelve a consultar, para ver las compras nuevas y que las reservas vencidas desaparezcan del mapa.
+// Los avisos en tiempo real vuelven con la compra (P5e).
 const REFRESCO_MS = 15_000;
 
 @Component({
@@ -28,7 +28,6 @@ export class ButacasFuncion implements OnInit, OnDestroy {
   private butacaService = inject(ButacaService);
 
   private funcionId = '';
-  private cancelarSuscripcion: (() => void) | null = null;
   private temporizador: ReturnType<typeof setInterval> | null = null;
 
   funcion = signal<FuncionConRelaciones | null>(null);
@@ -79,11 +78,8 @@ export class ButacasFuncion implements OnInit, OnDestroy {
     this.funcionId = this.route.snapshot.paramMap.get('id') ?? '';
     this.cargando.set(true);
     try {
-      this.funcion.set(await this.funcionService.getById(this.funcionId));
+      this.funcion.set(await this.funcionService.getParaAdmin(this.funcionId));
       await this.cargarOcupacion();
-
-      // Cada vez que alguien reserva, paga o libera una butaca de esta función, se recarga
-      this.cancelarSuscripcion = this.butacaService.suscribirCambios(this.funcionId, () => this.cargarOcupacion());
       this.temporizador = setInterval(() => this.cargarOcupacion(), REFRESCO_MS);
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cargar la función');
@@ -93,7 +89,6 @@ export class ButacasFuncion implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.cancelarSuscripcion?.();
     if (this.temporizador) clearInterval(this.temporizador);
   }
 

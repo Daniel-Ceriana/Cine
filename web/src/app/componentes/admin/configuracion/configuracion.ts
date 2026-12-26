@@ -76,7 +76,7 @@ export class Configuracion implements OnInit, ConfirmarSalida {
     return `Un número ${r.entero ? 'entero ' : ''}entre ${r.minimo} y ${r.maximo.toLocaleString('es-AR')}`;
   }
 
-  // Guarda solo lo que cambió. Si una falla, las anteriores ya quedaron guardadas y el resto sigue como pendiente
+  // Guarda solo lo que cambió, en un solo pedido: o quedan todos o ninguno
   async guardar(event: Event) {
     event.preventDefault();
     if (!this.hayCambios() || this.hayErrores()) return;
@@ -85,11 +85,9 @@ export class Configuracion implements OnInit, ConfirmarSalida {
     this.okMsg.set('');
     this.guardando.set(true);
     try {
-      for (const { clave } of this.cambiadas()) {
-        const valor = this.valores()[clave]!;
-        await this.configuracionService.guardar(clave, valor);
-        this.guardados.update((g) => ({ ...g, [clave]: valor }));
-      }
+      const cambios = this.cambiadas().map(({ clave }) => ({ clave, valor: this.valores()[clave]! }));
+      await this.configuracionService.guardar(cambios);
+      this.guardados.update((g) => ({ ...g, ...Object.fromEntries(cambios.map((c) => [c.clave, c.valor])) }));
       this.okMsg.set('Los cambios se guardaron y ya valen para las próximas compras.');
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo guardar');

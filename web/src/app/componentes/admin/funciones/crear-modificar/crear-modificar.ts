@@ -154,11 +154,11 @@ export class CrearModificarFuncion implements OnInit, ConfirmarSalida {
   }
 
   private async cargarFuncion(id: string) {
-    const funcion = await this.funcionService.getById(id);
+    const funcion = await this.funcionService.getParaAdmin(id);
     const { fecha, hora } = partesAr(funcion.inicio);
 
     // si es parte de una serie, se precargan los días de esta función en adelante
-    const serie = funcion.serie_id ? await this.funcionService.getSerieDesde(funcion.serie_id, funcion.inicio) : [];
+    const serie = await this.funcionService.getSerieDesde(funcion);
 
     this.model.set({
       pelicula_id: funcion.pelicula_id,
@@ -218,7 +218,7 @@ export class CrearModificarFuncion implements OnInit, ConfirmarSalida {
     const base = this.funcionBase();
     if (!base?.serie_id) return true;
 
-    const serie = await this.funcionService.getSerieDesde(base.serie_id, base.inicio);
+    const serie = await this.funcionService.getSerieDesde(base);
     const aCancelar = serie.filter((s) => !fechas.includes(partesAr(s.inicio).fecha));
     if (aCancelar.length === 0) return true;
 

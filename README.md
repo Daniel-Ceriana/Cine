@@ -15,7 +15,7 @@ El repositorio tiene tres partes (npm workspaces): `web/` (Angular), `api/` (Nes
 npm install
 ```
 
-**Web** (las cuentas ya usan la API, que tiene que estar corriendo; el resto sigue en Supabase):
+**Web** (las cuentas y el catálogo ya usan la API, que tiene que estar corriendo; el resto sigue en Supabase):
 
 ```bash
 # Crear un proyecto de Supabase, poner la URL y la clave pública en web/src/environments/environment.ts
@@ -30,6 +30,7 @@ cd web && firebase deploy    # publicar (NO desde la rama nest: está a mitad de
 cp api/.env.example api/.env # la primera vez: completar JWT_SECRET (el archivo explica cómo generarla)
 npm run base                 # Postgres en Docker (npm run base:parar para frenarlo)
 npm run api                  # http://localhost:3000/api — aplica las migraciones pendientes al arrancar
+npm run datos -w api         # carga películas, salas, funciones y compras de prueba (vacía antes el catálogo local)
 ```
 
 - Documentación de la API (Swagger): http://localhost:3000/api/docs

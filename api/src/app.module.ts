@@ -4,7 +4,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { opcionesBaseDeDatos } from './base-de-datos/opciones.js';
 import { validarVariables, VariablesEntorno } from './configuracion/variables-entorno.js';
+import { FuncionesModule } from './funciones/funciones.module.js';
 import { LogModule } from './log/log.module.js';
+import { PeliculasModule } from './peliculas/peliculas.module.js';
+import { ReglasVentaModule } from './reglas-venta/reglas-venta.module.js';
+import { SalasModule } from './salas/salas.module.js';
 import { SaludModule } from './salud/salud.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 
@@ -25,6 +29,10 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 
     AuthModule, // además de las rutas de sesión, instala los guards para toda la API
     UsuariosModule,
+    PeliculasModule, // trae también ArchivosModule (la galería) y ComprasModule (la compensación al cancelar)
+    SalasModule,
+    FuncionesModule,
+    ReglasVentaModule,
     LogModule,
     SaludModule,
   ],

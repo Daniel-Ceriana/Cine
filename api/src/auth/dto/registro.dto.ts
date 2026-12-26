@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
 import { IsEmail, IsString, Length, Matches, MaxLength, ValidateBy } from 'class-validator';
 import { edad, esFechaReal } from '../../comun/fechas-ar.js';
+import { SinEspaciosAlrededor } from '../../comun/validadores.js';
 import { NormalizarEmail } from './normalizar-email.js';
 
 // Los menores pueden registrarse; la restricción de edad de cada película se controla al comprar
@@ -9,8 +9,6 @@ export const EDAD_MINIMA_REGISTRO = 10;
 const EDAD_MAXIMA = 120;
 
 const SOLO_LETRAS = /^[\p{L}\s'-]+$/u;
-const SinEspaciosAlrededor = () =>
-  Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value));
 
 // Decorador de validación propio: class-validator no trae uno para "una fecha de nacimiento razonable"
 function EsFechaDeNacimiento() {

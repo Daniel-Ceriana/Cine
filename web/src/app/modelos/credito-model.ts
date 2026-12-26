@@ -8,9 +8,5 @@ export interface MovimientoCredito {
   created_at: string;
 }
 
-// Fila de la tabla configuracion (valores que el admin puede cambiar)
-export interface ConfiguracionModel {
-  clave: string;
-  valor: number;
-  descripcion: string | null;
-}
+// Un valor de la tabla configuracion (los que el admin puede cambiar)
+export type { ValorConfiguracion as ConfiguracionModel } from '@picture-house/compartido';

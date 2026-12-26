@@ -273,11 +273,33 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
 - **Propietario:** se crea y se sincroniza al arrancar con `PROPIETARIO_EMAIL` y `PROPIETARIO_PASSWORD`.
 - **Registro:** deja la sesión iniciada. **Perfil:** solo lectura.
 - **Límites por IP** (en memoria): login 10 por minuto, registro 5 cada 10 minutos, las demás rutas de `auth` 30 por minuto. En
-  producción la IP sale de `CF-Connecting-IP`; Comprobado en Render (2026-12-23): el intento 11 da 429, cambiar `X-Forwarded-For` no lo esquiva y Cloudflare rechaza un `CF-Connecting-IP` falso. **En P5h
+  producción la IP sale de `CF-Connecting-IP`. Comprobado en Render (2026-12-23): el intento 11 da 429, otra persona desde otra red no queda bloqueada, cambiar `X-Forwarded-For` no lo esquiva y Cloudflare rechaza un `CF-Connecting-IP` falso. **En P5h
   revisarlo: con Vercel adelante, esa IP va a ser la de Vercel.**
 - **Pruebas e2e:** usan la base `cine_pruebas` y se niegan a correr si `DATABASE_URL` no es local.
 - **Pendiente para P5g:** el cliente demo arranca con 0 puntos y 0 de crédito; mostrar los botones en producción; aviso en el
   registro. **Para P5h:** que el service worker no intercepte `/api/docs`.
+
+### P5c · Decisiones de implementación (2026-12-26)
+- **Rutas:** las públicas muestran solo lo activo y por venir; las de `/api/admin/...` muestran todo y piden rol admin.
+- **Películas:** no se borran, se desactivan: salen de la cartelera y la ficha pública da 404, pero sus funciones y las entradas
+  vendidas siguen valiendo (la web lo avisa antes). Los géneros viajan en el mismo pedido que la película.
+- **Salas:** se borran solo si nunca tuvieron funciones. Con funciones por venir no cambian de formato.
+- **Funciones:** la sala la asigna la API entre las libres del formato; todo o nada. Con ventas **o una reserva vigente** solo
+  cambian el precio y la preventa. Las que ya empezaron no se modifican. Fechas y horas se piden y se validan en hora argentina.
+- **Superposición:** se bloquean las filas de las salas del formato mientras se elige; además la base tiene una restricción de
+  exclusión, por si algo se saltea el servicio.
+- **Orden de bloqueo:** película → salas → funciones → compras → usuarios. Respetarlo evita que dos pedidos se traben entre sí.
+- **Cancelar:** en una sola transacción cancela la función y sus compras, libera las butacas, acredita el total como crédito,
+  devuelve los puntos canjeados, avisa y deja el renglón en el log. Las compras sin cuenta se devuelven en la respuesta para contactarlas.
+- **Imágenes:** galería en la tabla `imagenes`; la API rechaza una dirección que no esté ahí (salvo la que la película ya tenía).
+  Subir, solo el propietario (`PropietarioGuard`): JPG, PNG o WebP de hasta 2 MB, mirando los primeros bytes y no el nombre.
+- **Configuración:** todos los valores en un pedido, todo o nada.
+- **Datos de prueba:** `npm run datos -w api` vacía y vuelve a cargar el catálogo de la base local; se niega si no es local.
+- **Convivencia:** "Elegir butacas" muestra la función y un aviso (`enMigracion` en `seleccion-butacas.ts`, sacarlo en P5e). El
+  admin ve la ocupación con un refresco cada 15 s. La pantalla de Log sigue leyendo Supabase: los renglones nuevos se ven ahí en P5f.
+- **Para P5d:** productos y combos usan todavía `selector-imagen`; pasarlos a `selector-galeria`.
+- **Para P5e:** al reservar, bloquear la función con `FOR SHARE`: así no se puede cancelar ni mover mientras alguien reserva.
+- **Para P5g:** cargar géneros, butacas y datos base en Neon, y copiar las imágenes de Supabase a Cloudinary.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

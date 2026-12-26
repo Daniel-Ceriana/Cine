@@ -16,8 +16,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P3 | Pruebas automáticas, parte 1: base y funciones puras | ✔ Hecha (2026-12-21): 107 pruebas en 10 archivos |
 | P4 | Plan del backend en NestJS (reemplazo de Supabase): `docs/PLAN_BACKEND.md` | ✔ Hecha (2026-12-21) |
 | P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
-| P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | Programada y publicada en Render (2026-12-23). Falta confirmar la prueba a mano |
-| P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | Pendiente |
+| P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
+| P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | Programada (2026-12-26). Falta la prueba a mano y publicarla (ver "Pendiente al publicar") |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | Pendiente |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | Pendiente |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | Pendiente |
@@ -43,6 +43,15 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 
 > Las sesiones que antes se llamaban P1 a P6 (pruebas, CI, QR, README) ahora son P3 y P8 a P12.
 
+## Pendiente al publicar
+
+Al subir P5c a la rama `nest` (Render publica la API sola):
+- [ ] **Cargar `CLOUDINARY_URL` en Render** (Environment), con el mismo valor que en `api/.env`. Sin ella la API arranca igual,
+  pero el propietario no puede subir imágenes.
+- [ ] Revisar que `PROPIETARIO_PASSWORD` tenga 12 caracteres o más, en Render y en `api/.env`: si no, la API no arranca.
+- La migración `Imagenes` se aplica sola en Neon al arrancar. Neon queda sin catálogo hasta P5g.
+- La web publicada (Firebase) no cambia. **No hacer `firebase deploy` desde `nest`.**
+
 ## Dónde está cada cosa
 
 - `README.md` (raíz): presentación del proyecto. Hoy provisorio; lo rehace P12.
@@ -60,8 +69,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5b son 116 en 11 archivos, y la API tiene 50
-  unitarias (Vitest) y 27 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5c son 129 en 13 archivos, y la API tiene 65
+  unitarias (Vitest) y 96 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -657,3 +666,10 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
   dos tokens y qué detecta la rotación; 401 contra 403; Argon2 para contraseñas y SHA-256 para claves al azar; cerrar las rutas
   por defecto. Y una prueba que pasa no alcanza: la de "dos pestañas" seguía en verde sin el bloqueo, hubo que forzar el cruce.
   Un `.env` con dos `DATABASE_URL` usa la última: la API local estaba apuntando a Neon.
+- P5c: 2026-12-26 — Catálogo de punta a punta: películas, salas, funciones, reglas de venta y galería; en Angular, los servicios
+  pasaron a `HttpClient` y las pantallas quedaron iguales. Aprendido: una relación se lee en una sola consulta con JOIN y se
+  declara de un solo lado si nadie la recorre al revés; una transacción deja todo o nada, pero no evita que dos admin elijan la
+  misma sala: para eso se bloquean filas, siempre en el mismo orden; la base tiene la última palabra (restricción de
+  exclusión). Cloudinary no participa de la transacción: se sube primero y se borra si la base falla. Y otra vez, las pruebas en
+  verde no alcanzaron: el ranking daba 400 con parámetros (en una dirección todo es texto) y la pantalla lo tapaba; apareció
+  recorriendo la app en el navegador.

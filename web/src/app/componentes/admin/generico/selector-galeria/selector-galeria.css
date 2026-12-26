@@ -1,0 +1,69 @@
+.imagen {
+    position: relative; /* el input oculto (solo-lectores) queda contenido acá */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
+}
+
+.imagen__boton {
+    min-height: 44px;
+    font-size: 1.5rem;
+}
+
+.imagen__ayuda,
+.error {
+    font-size: 1.4rem;
+}
+
+.imagen__ayuda {
+    color: var(--tinta-suave);
+}
+
+/* el foco está en el input oculto: se marca en la etiqueta, que es lo que se ve */
+.imagen input:focus-visible + label {
+    outline: 3px solid var(--rojo-oscuro);
+    outline-offset: 2px;
+}
+
+.galeria:not([hidden]) {
+    display: grid;
+    gap: var(--spacing-12);
+    margin-top: var(--spacing-12);
+}
+
+/* Con muchas imágenes se desplaza adentro: el formulario no se estira */
+.galeria__lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--spacing-8);
+    max-height: 420px;
+    padding: 4px;
+    overflow-y: auto;
+}
+
+.galeria__opcion {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--bordo);
+    border: 3px solid var(--crema-borde);
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.galeria__opcion:hover {
+    border-color: var(--mostaza);
+}
+
+.galeria__opcion--elegida,
+.galeria__opcion--elegida:hover {
+    border-color: var(--rojo);
+}
+
+.galeria__opcion img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+}

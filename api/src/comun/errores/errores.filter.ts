@@ -9,6 +9,8 @@ export const MENSAJES_RESTRICCIONES: Record<string, RespuestaError> = {
   usuarios_email_unico: { mensaje: 'Ya hay una cuenta con ese email', campo: 'email' },
   compra_butacas_unica: { mensaje: 'Alguna de las butacas elegidas ya no está disponible' },
   funciones_sin_solapamiento: { mensaje: 'La sala ya tiene otra función en ese horario' },
+  salas_numero_unico: { mensaje: 'Ya existe una sala con ese número', campo: 'numero' },
+  funciones_sala_id_fkey: { mensaje: 'La sala tiene funciones asociadas. Desactivala en lugar de eliminarla.' },
 };
 
 // Códigos de error de Postgres (https://www.postgresql.org/docs/current/errcodes-appendix.html) -> respuesta
@@ -20,6 +22,7 @@ const ERRORES_POSTGRES: Record<string, { estado: HttpStatus; mensaje: string }> 
   '23502': { estado: HttpStatus.BAD_REQUEST, mensaje: 'Falta un dato obligatorio' }, // not null
   '22001': { estado: HttpStatus.BAD_REQUEST, mensaje: 'Un texto supera el largo permitido' }, // varchar(n)
   '22P02': { estado: HttpStatus.BAD_REQUEST, mensaje: 'Algún dato tiene un formato inválido' }, // ej. uuid mal escrito
+  '40P01': { estado: HttpStatus.CONFLICT, mensaje: 'Otra persona estaba cambiando lo mismo. Probá de nuevo' }, // deadlock
 };
 
 // Mensaje por estado HTTP, para los errores que arma Nest solo (ruta inexistente, JSON mal formado...) y que vienen
@@ -30,7 +33,7 @@ const MENSAJES_HTTP: Partial<Record<number, string>> = {
   403: 'No tenés permiso para hacer esto',
   404: 'No se encontró lo que buscabas',
   409: 'El pedido choca con datos existentes',
-  413: 'El pedido es demasiado grande',
+  413: 'El archivo o los datos enviados son demasiado grandes',
   429: 'Hiciste demasiados pedidos. Esperá un momento y volvé a intentar',
 };
 

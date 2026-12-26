@@ -1,23 +1,13 @@
-export type TipoButaca = 'normal' | 'accesible' | 'vip';
-export type FormatoSala = '2D' | '3D' | '4D' | '5D';
+import type { FormatoSala, Sala } from '@picture-house/compartido';
 
-export interface SalaModel {
-  id: string;
-  numero: number;
-  nombre: string;
-  formato: FormatoSala; // toda función de la sala se proyecta en este formato
-  activa: boolean;
-  created_at: string;
-}
-
-// Sala con cuántas funciones tiene, para la administración
-export interface SalaConFunciones extends SalaModel {
-  funciones: number; // todas las que tuvo alguna vez: con alguna, la base no deja eliminarla
-  proximas: number; // activas y por venir
-}
+// Los mismos tipos que usa la API (carpeta compartido/)
+export type { FormatoSala, SalaConFunciones } from '@picture-house/compartido';
+export type SalaModel = Sala;
 
 // lo que se manda al crear/modificar (id y created_at los pone la base)
 export type SalaPayload = Omit<SalaModel, 'id' | 'created_at'>;
+
+export type TipoButaca = 'normal' | 'accesible' | 'vip';
 
 export interface SalaModelForm {
   numero: number | null; // null = sin cargar
