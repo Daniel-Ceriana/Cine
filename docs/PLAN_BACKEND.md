@@ -323,6 +323,29 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
 - **Para P5f:** la pantalla de Log ya tiene los nombres de lo nuevo, pero sigue leyendo Supabase.
 - **Para P5g:** cargar en Neon el candy, los cupones y las imágenes de la galería.
 
+### P5e · Decisiones de implementación (2026-12-26)
+
+**Etapa 1, la API: hecha.** Etapa 2, las pantallas: pendiente.
+
+- **Rutas:** mapa en `/api/funciones/:id/butacas` y, en vivo, `/butacas/eventos`. `POST /api/reservas/calculo` dice cuánto saldría sin
+  reservar. `/api/reservas`: crear, ver, `PUT :id` (lo elegido), `PUT :id/butacas`, `POST :id/cuenta`, `POST :id/pago` y `DELETE`. Las
+  compras hechas: `/api/usuarios/yo/compras` (y `/:id/cancelar`) y `POST /api/entradas/buscar` (código + email).
+- **Sesión opcional** (`@SesionOpcional()`): sin token se compra como visitante; con uno vencido o falso responde 401, no sigue como
+  visitante. La reserva de una cuenta solo la ve su dueño; la de un visitante, quien tenga el id.
+- **Huella:** cada cálculo trae un código que lo resume y se manda al pagar. El pago recalcula con la cuenta bloqueada: si dan
+  distinto (precio, 2x1, saldo, un producto que se dejó de vender) no cobra y pide confirmar la cuenta nueva.
+- **Orden de bloqueo:** función (`FOR SHARE`) → compras (por id) → usuario. Varias personas compran a la vez para la misma función, y
+  el admin espera para cancelarla.
+- **Vencimiento:** las reservas vencidas no se borran, solo sueltan sus butacas cuando otra persona las pide (cambia lo dicho en el
+  Bloque 3). Así se puede volver a reservar con todo lo elegido. Pedir las mismas butacas no estira el tiempo.
+- **Si te ganan una butaca**, el error dice cuál (`motivo` y `butacas`) y se conservan las que ya tenías.
+- **Mapa en vivo:** manda cuántos segundos le quedan a cada reserva, no la hora, porque el reloj de quien mira puede estar mal. Los
+  avisos viven en la memoria del servidor: sirve con uno solo. Con varios haría falta `LISTEN/NOTIFY` de Postgres.
+- **Límites por conexión:** 10 reservas cada 10 minutos, además del máximo de butacas por compra. En local casi no hay límite.
+- **Edad:** con cuenta se controla al reservar y al pagar; sin cuenta se pide una declaración al pagar.
+- **Cancelar:** hasta `horas_cancelacion` antes y sin nada usado. Vuelve como crédito, y la primera compra se recupera.
+- **Para la etapa 2:** `ErrorApi` de la web tiene que conservar `motivo` y `butacas`.
+
 ### Bloque 6 · División de P5 (2026-12-21)
 
 Se trabaja en una rama aparte (`nest`). La app publicada sigue con Supabase hasta P5h. Cada parte termina con la API y la web

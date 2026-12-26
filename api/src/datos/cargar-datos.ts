@@ -16,6 +16,7 @@ import { FuncionEntidad } from '../funciones/funcion.entity.js';
 import { calcularFinBloqueo } from '../funciones/horarios.js';
 import { GeneroEntidad } from '../peliculas/genero.entity.js';
 import { PeliculaEntidad } from '../peliculas/pelicula.entity.js';
+import { ButacaEntidad } from '../salas/butaca.entity.js';
 import { SalaEntidad } from '../salas/sala.entity.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { BUTACAS } from './butacas.js';
@@ -79,7 +80,7 @@ export function cargarDatos(base: DataSource): Promise<ResumenCarga> {
     await manager.query(`truncate ${TABLAS}`);
     const hoy = hoyAr();
 
-    await manager.createQueryBuilder().insert().into('butacas', Object.keys(BUTACAS[0])).values(BUTACAS).execute();
+    await manager.insert(ButacaEntidad, BUTACAS);
     const salas = await manager.save(SALAS.map((s) => manager.create(SalaEntidad, { ...s, activa: true })));
     const generos = await manager.save(GENEROS.map((nombre) => manager.create(GeneroEntidad, { nombre })));
 

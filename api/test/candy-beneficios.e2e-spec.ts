@@ -464,6 +464,7 @@ describe('Candy y beneficios (e2e)', () => {
   });
 
   it('la migración se puede deshacer y volver a aplicar', async () => {
+    await base.undoLastMigration(); // la de la compra (P5e), que vino después
     await base.undoLastMigration();
     await base.runMigrations();
     expect((await pedir('get', 'promociones-2x1').expect(200)).body).toHaveLength(7);

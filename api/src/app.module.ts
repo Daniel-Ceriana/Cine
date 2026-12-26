@@ -6,6 +6,7 @@ import { BeneficiosModule } from './beneficios/beneficios.module.js';
 import { opcionesBaseDeDatos } from './base-de-datos/opciones.js';
 import { CandyModule } from './candy/candy.module.js';
 import { validarVariables, VariablesEntorno } from './configuracion/variables-entorno.js';
+import { ComprasModule } from './compras/compras.module.js';
 import { FuncionesModule } from './funciones/funciones.module.js';
 import { LogModule } from './log/log.module.js';
 import { PeliculasModule } from './peliculas/peliculas.module.js';
@@ -31,12 +32,13 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
 
     AuthModule, // además de las rutas de sesión, instala los guards para toda la API
     UsuariosModule,
-    PeliculasModule, // trae también ArchivosModule (la galería) y ComprasModule (la compensación al cancelar)
+    PeliculasModule, // trae también ArchivosModule (la galería)
     SalasModule,
     FuncionesModule,
     ReglasVentaModule,
     CandyModule,
     BeneficiosModule,
+    ComprasModule,
     LogModule,
     SaludModule,
   ],

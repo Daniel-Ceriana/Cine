@@ -1,3 +1,4 @@
+import type { Relation } from 'typeorm';
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { numerico } from '../base-de-datos/transformadores.js';
 import { Compra } from './compra.entity.js';
@@ -10,9 +11,9 @@ export class CompraButaca {
   @Column({ name: 'compra_id', type: 'uuid' })
   compraId!: string;
 
-  @ManyToOne(() => Compra)
+  @ManyToOne(() => Compra, (compra) => compra.butacas)
   @JoinColumn({ name: 'compra_id' })
-  compra!: Compra;
+  compra!: Relation<Compra>;
 
   @Column({ name: 'funcion_id', type: 'uuid' })
   funcionId!: string;
@@ -21,7 +22,7 @@ export class CompraButaca {
   butacaCodigo!: string;
 
   @Column({ type: 'numeric', precision: 12, scale: 2, transformer: numerico })
-  precio!: number;
+  precio!: number; // lo que se cobra en dinero: con puntos o gratis por el 2x1, solo el recargo VIP
 
   @Column({ name: 'con_puntos', type: 'boolean', default: false })
   conPuntos!: boolean;

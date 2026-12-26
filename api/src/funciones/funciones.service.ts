@@ -318,7 +318,7 @@ export class FuncionesService {
   }
 
   // Funciones con entradas vendidas o con alguien pagando en este momento
-  // (P5e: la reserva tiene que bloquear la función con FOR SHARE antes de insertar, para no colarse entre este control y el guardado)
+  // (la reserva bloquea la función con FOR SHARE antes de insertar: no se puede colar entre este control y el guardado)
   private async conVentasOReservas(manager: EntityManager, funciones: FuncionEntidad[]): Promise<Set<string>> {
     const funcionId = In(funciones.map((f) => f.id));
     const compras = await manager.getRepository(Compra).find({

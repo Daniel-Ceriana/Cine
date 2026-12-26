@@ -89,8 +89,8 @@ export interface OcupacionButaca {
   estado: 'reservada' | 'vendida';
   reservada_hasta: string | null; // null si ya está vendida
   compras: {
-    nombre: string;
-    email: string;
+    nombre: string | null; // null: alguien sin cuenta que todavía no llegó al pago
+    email: string | null;
     estado: 'pendiente' | 'pagada';
     total: number;
     candy_subtotal: number;

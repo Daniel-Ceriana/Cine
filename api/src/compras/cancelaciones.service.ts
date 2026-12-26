@@ -8,10 +8,11 @@ import { Actor, LogService } from '../log/log.service.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { CompraButaca } from './compra-butaca.entity.js';
 import { Compra } from './compra.entity.js';
+import { puntosGanados } from './compra.json.js';
 import { CreditoMovimiento, PuntosMovimiento } from './movimientos.entity.js';
 
 // Qué les pasa a las compras cuando se cancela. Lo usan la cancelación de funciones, la modificación de una serie (los días
-// que se sacan) y la postergación de un estreno. En P5e, también la cancelación que hace el cliente.
+// que se sacan) y la postergación de un estreno. También la cancelación que hace el cliente (compras.service.ts).
 @Injectable()
 export class CancelacionesService {
   constructor(
@@ -74,10 +75,7 @@ export class CancelacionesService {
       lock: { mode: 'for_no_key_update' },
     });
 
-    // Se ganó 1 punto por cada peso pagado en dinero. Se redondea a centavos antes de cortar los decimales: en JavaScript una
-    // resta puede dar 9,9999999 en vez de 10.
-    const ganados = Math.floor(Math.round((compra.total - compra.creditoUsado) * 100) / 100);
-    const aQuitar = Math.min(ganados, usuario.puntos);
+    const aQuitar = Math.min(puntosGanados(compra), usuario.puntos);
     await manager.update(Usuario, usuarioId, {
       credito: usuario.credito + compra.total,
       puntos: usuario.puntos - aQuitar + compra.puntosUsados,
@@ -150,7 +148,8 @@ function resumir(funciones: FuncionEntidad[], pagadas: Compra[]): ResumenCancela
     anonimas: anonimas
       .map(({ nombre, email, codigo, total, funcionId }) => {
         const funcion = porId.get(funcionId)!;
-        return { nombre, email, codigo, total, pelicula: funcion.pelicula.nombre, inicio: funcion.inicio.toISOString() };
+        // una compra pagada siempre tiene nombre y email
+        return { nombre: nombre!, email: email!, codigo, total, pelicula: funcion.pelicula.nombre, inicio: funcion.inicio.toISOString() };
       })
       .sort((a, b) => a.inicio.localeCompare(b.inicio) || a.nombre.localeCompare(b.nombre)),
   };

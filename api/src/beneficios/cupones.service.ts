@@ -26,13 +26,12 @@ export class CuponesService {
     return cupones.map(aCupon);
   }
 
-  // El que le corresponde hoy a una cuenta. Recibe el manager para que la compra (P5e) lo calcule en su misma transacción
+  // El que le corresponde hoy a una cuenta. Recibe el manager para que la compra lo calcule en su misma transacción
   async paraCuenta(usuarioId: string, manager: EntityManager = this.dataSource.manager): Promise<CuponAplicable | null> {
-    const [usuario, yaCompro, cupones] = await Promise.all([
-      manager.findOneByOrFail(Usuario, { id: usuarioId }),
-      manager.existsBy(Compra, { usuarioId, estado: 'pagada' }), // una compra cancelada no cuenta: el cupón se recupera
-      manager.findBy(CuponEntidad, { activo: true }),
-    ]);
+    // De a una: adentro de una transacción todas usan la misma conexión, y no puede llevar dos consultas a la vez
+    const usuario = await manager.findOneByOrFail(Usuario, { id: usuarioId });
+    const yaCompro = await manager.existsBy(Compra, { usuarioId, estado: 'pagada' }); // una cancelada no cuenta: el cupón se recupera
+    const cupones = await manager.findBy(CuponEntidad, { activo: true });
     const mejor = mejorCupon(cupones.map(aCupon), {
       edad: edad(usuario.fechaNacimiento),
       yaCompro,

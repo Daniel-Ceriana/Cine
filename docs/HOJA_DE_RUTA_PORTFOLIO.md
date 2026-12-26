@@ -18,8 +18,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
-| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Falta publicarla en Render y la prueba a mano (ver "Pendiente al publicar") |
-| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | Pendiente |
+| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
+| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | En curso. Etapa 1 (la API) hecha (2026-12-26). Falta la etapa 2 (las pantallas) |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | Pendiente |
 | P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | Pendiente |
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | Pendiente |
@@ -45,11 +45,11 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 
 ## Pendiente al publicar
 
-Al subir P5d a la rama `nest` (Render publica la API sola):
+Al subir P5d y la etapa 1 de P5e a la rama `nest` (Render publica la API sola):
 - [x] ~~Cargar `CLOUDINARY_URL` en Render~~ (hecho).
 - [ ] Después de publicar, abrir `/api/promociones-2x1` en la API de Render: tiene que devolver los 7 días.
 - [ ] Revisar que `PROPIETARIO_PASSWORD` tenga 12 caracteres o más, en Render y en `api/.env`: si no, la API no arranca.
-- La migración `CandyBeneficios` se aplica sola en Neon al arrancar. No hay variables nuevas. Neon queda sin catálogo ni candy
+- Las migraciones `CandyBeneficios` y `CompraNueva` se aplican solas en Neon al arrancar. No hay variables nuevas. Neon queda sin catálogo ni candy
   hasta P5g.
 - La web publicada (Firebase) no cambia. **No hacer `firebase deploy` desde `nest`.**
 
@@ -70,8 +70,8 @@ Al subir P5d a la rama `nest` (Render publica la API sola):
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5d son 135 en 14 archivos, y la API tiene 97
-  unitarias (Vitest) y 141 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5d son 135 en 14 archivos, y la API (etapa 1 de P5e) tiene 104
+  unitarias (Vitest) y 166 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -628,6 +628,31 @@ Objetivo: dejar armado el esqueleto, sin funcionalidades todavía:
 Explicame cada pieza de Nest que agregamos. Antes de empezar, mostrame el plan de esta parte y esperá mi "dale".
 Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qué probar y cómo levantar todo en local.
 ```
+
+## Planeado para más tarde
+
+### Eliminar imágenes de la galería (pedido el 2026-12-26)
+**Qué:** poder borrar, de a una, las imágenes subidas, en los tres formularios que las usan (películas, productos y combos).
+
+**Dónde se toca:** los tres formularios usan el mismo componente, `selector-galeria`. El botón va ahí, y las pantallas no cambian.
+En la API, `DELETE /api/admin/imagenes/:id`.
+
+**Lo que hay que cuidar**
+- **Imagen en uso:** películas, productos y combos guardan la dirección de la imagen. Borrar una en uso los deja sin foto.
+  Propuesta: rechazarlo y decir quién la usa ("La usa: Combo Pareja"). Cuentan también los inactivos: una película desactivada
+  puede estar en entradas ya vendidas.
+- **Elegida en el formulario pero sin guardar:** si se borra esa, el formulario queda sin imagen y vuelve a pedir una.
+- **Dos personas a la vez:** una borra la imagen mientras otra guarda un producto con ella. `exigirAprobada` tiene que bloquear
+  la fila de la imagen hasta terminar de guardar.
+- **Orden:** primero la base (con el renglón del log, en la misma transacción) y después Cloudinary. Al revés que al subir: si
+  falla Cloudinary queda un archivo de más que nadie ve, y no una imagen rota.
+- **Imágenes base:** las que vienen con el proyecto no se borran, solo las subidas. Hoy se distinguen por `public_id`, pero en P5g
+  las base también van a estar en Cloudinary: ahí va a hacer falta otra marca.
+
+**A decidir:** si borra cualquier admin o solo el propietario. Propuesta: solo el propietario, que es el único que sube; en la demo
+pública cualquiera entra como admin.
+
+**Cuándo:** antes de P5g o junto con ella, que es donde se cargan las imágenes base.
 
 ## Ideas para después (fuera de alcance)
 

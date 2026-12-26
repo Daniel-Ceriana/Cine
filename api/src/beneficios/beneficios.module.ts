@@ -21,5 +21,6 @@ import { RecompensaEntidad } from './recompensa.entity.js';
   ],
   controllers: [BeneficiosController, MisBeneficiosController, AdminCuponesController, AdminBeneficiosController],
   providers: [BeneficiosService, CuponesService],
+  exports: [CuponesService], // la compra pregunta qué cupón le corresponde a la cuenta
 })
 export class BeneficiosModule {}

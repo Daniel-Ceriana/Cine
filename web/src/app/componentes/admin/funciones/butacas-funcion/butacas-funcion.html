@@ -54,9 +54,9 @@
             </span>
             <dl class="detalle__datos">
               <dt>Comprador</dt>
-              <dd>{{ o.compras.nombre }}</dd>
+              <dd>{{ o.compras.nombre ?? 'Todavía no lo dijo' }}</dd>
               <dt>Email</dt>
-              <dd>{{ o.compras.email }}</dd>
+              <dd>{{ o.compras.email ?? '—' }}</dd>
               <dt>Cuenta</dt>
               <dd>{{ o.compras.usuario_id ? 'Usuario registrado' : 'Sin sesión (anónimo)' }}</dd>
               <dt>Precio de la butaca</dt>
