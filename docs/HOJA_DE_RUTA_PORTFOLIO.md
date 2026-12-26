@@ -17,7 +17,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P4 | Plan del backend en NestJS (reemplazo de Supabase): `docs/PLAN_BACKEND.md` | ✔ Hecha (2026-12-21) |
 | P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
-| P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | Programada (2026-12-26). Falta la prueba a mano y publicarla (ver "Pendiente al publicar") |
+| P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | Pendiente |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | Pendiente |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | Pendiente |
