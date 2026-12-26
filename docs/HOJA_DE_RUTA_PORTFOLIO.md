@@ -18,11 +18,11 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
-| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
+| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver `docs/PUBLICACION.md`) |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas, probadas a mano. Falta publicarla en Render |
-| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | En curso. Etapa 1 (pósteres, reinicio, cartel y acceso rápido) hecha y probada. Etapa 2 (moderación, emails tapados, aviso en el registro, límite general, borrar fotos y códigos de ejemplo) programada (2026-12-26), falta probarla a mano |
-| P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | Pendiente |
+| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | ✔ Hecha (2026-12-26), en dos etapas: reinicio de la demo y protección. Probada a mano. Falta publicarla en Render (ver `docs/PUBLICACION.md`) |
+| P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | En curso. Código listo (2026-12-26); falta publicar, con los pasos de `docs/PUBLICACION.md` |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
 | P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | Pendiente |
@@ -45,18 +45,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 
 ## Pendiente al publicar
 
-Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
-- [x] ~~Cargar `CLOUDINARY_URL` en Render~~ (hecho).
-- [ ] Después de publicar, abrir `/api/promociones-2x1` en la API de Render: tiene que devolver los 7 días.
-- [ ] Revisar que `PROPIETARIO_PASSWORD` tenga 12 caracteres o más, en Render y en `api/.env`: si no, la API no arranca.
-- Las migraciones `CandyBeneficios` y `CompraNueva` se aplican solas en Neon al arrancar. No hay variables nuevas. Neon queda sin catálogo ni candy
-  hasta P5g.
-- [ ] Abrir en la API de Render `/api/funciones/<id>/butacas/eventos`: la conexión tiene que quedar abierta y mandar el mapa. El mapa en
-  vivo solo se probó en local, sin el proxy de Render en el medio.
-- [ ] Cargar `OPENAI_API_KEY` en Render. Sin ella la API anda, pero los textos se revisan solo con la lista de palabras.
-- [ ] Recién con la etapa 2 de P5g lista, poner `MODO_DEMO=si` y `ACCESO_RAPIDO=si` en Render. **Con `MODO_DEMO=si` la API vacía la base de Neon** y carga los
-  datos originales. En el registro de Render tiene que aparecer "Demo al día (… ms)": anotar cuánto tardó (en local, 0,3 s).
-- La web publicada (Firebase) no cambia. **No hacer `firebase deploy` desde `nest`.**
+Los pasos, las variables y las pruebas en producción están en `docs/PUBLICACION.md`. **`MODO_DEMO=si` vacía la base de Neon.**
 
 ## Dónde está cada cosa
 
@@ -75,8 +64,8 @@ Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde la etapa 2 de P5g son 165 en 20 archivos, y la API tiene 155
-  unitarias (Vitest) y 227 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde la etapa 2 de P5g son 165 en 20 archivos, y la API tiene 159
+  unitarias (Vitest) y 229 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 

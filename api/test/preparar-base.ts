@@ -31,6 +31,7 @@ Object.assign(process.env, {
   ENTORNO: 'produccion', // así se prueba también que la cookie sale con Secure
   ACCESO_RAPIDO: 'si',
   MODO_DEMO: 'no', // si no, cada prueba arrancaría vaciando y cargando la base
+  CLAVE_PROXY: 'clave-de-vercel-para-las-pruebas-0123456789',
   OPENAI_API_KEY: '', // ninguna prueba le pide nada a OpenAI
   PROPIETARIO_EMAIL: 'dueno@example.com',
   PROPIETARIO_PASSWORD: 'clave-del-propietario',

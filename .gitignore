@@ -55,6 +55,9 @@ skills-lock.json
 CLAUDE.md
 
 
+# Copias de bases de datos: tienen datos personales
+/copias/
+
 # Variables de entorno con secretos (claves, contraseñas). Solo se sube el .env.example
 .env
 .env.*

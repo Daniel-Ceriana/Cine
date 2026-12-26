@@ -75,6 +75,27 @@ describe('Protección de la demo (e2e)', () => {
     });
   });
 
+  it('por Vercel cuenta a cada visitante, y sin la clave no se puede inventar la IP', async () => {
+    const vercel = '76.76.21.21';
+    const visitar = (visitante: string, clave: string) =>
+      pedir('get', 'demo', undefined, undefined, vercel).set('x-forwarded-for', `${visitante}, ${vercel}`).set('x-clave-proxy', clave);
+    const clave = process.env.CLAVE_PROXY!;
+
+    for (let i = 0; i < PEDIDOS_POR_MINUTO; i++) await visitar('190.0.0.1', clave).expect(200);
+    await visitar('190.0.0.1', clave).expect(429);
+    await visitar('190.0.0.2', clave).expect(200);
+
+    for (let i = 0; i < PEDIDOS_POR_MINUTO; i++) await visitar(`6.6.${i >> 8}.${i & 255}`, 'inventada').expect(200);
+    await visitar('6.6.6.6', 'inventada').expect(429);
+  });
+
+  it('manda los encabezados de seguridad y no cuenta con qué está hecha', async () => {
+    const { headers } = await pedir('get', 'demo').expect(200);
+    expect(headers).toMatchObject({ 'x-content-type-options': 'nosniff', 'content-security-policy': expect.any(String) });
+    expect(headers).not.toHaveProperty('x-powered-by');
+    expect(headers).not.toHaveProperty('access-control-allow-origin');
+  });
+
   it('límite general: cuenta todas las rutas juntas, y a cada persona por separado', async () => {
     const mia = '10.8.0.1';
     const rutas = ['demo', 'salas', 'generos'];

@@ -46,6 +46,14 @@ export class VariablesEntorno {
   @IsIn(['local', 'produccion'], { message: 'ENTORNO tiene que ser "local" o "produccion"' })
   ENTORNO: 'local' | 'produccion' = 'produccion';
 
+  // La misma que tiene Vercel: así la API reconoce los pedidos que pasaron por la web (auth/ip-del-pedido.ts). Opcional: sin ella
+  // anda todo, pero quienes entran por la web comparten el límite de pedidos.
+  @VacioComoAusente()
+  @IsOptional()
+  @MinLength(32, { message: 'CLAVE_PROXY tiene que tener 32 caracteres o más' })
+  @IsString()
+  CLAVE_PROXY?: string;
+
   // Botones para entrar sin contraseña con las cuentas demo. Es "si"/"no" y no true/false porque en process.env todo
   // es texto, y al convertirlo a boolean el texto "false" da true.
   @IsIn(['si', 'no'], { message: 'ACCESO_RAPIDO tiene que ser "si" o "no"' })

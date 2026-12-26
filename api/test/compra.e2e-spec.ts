@@ -546,6 +546,7 @@ describe('Compra (e2e)', () => {
       conexion.on('error', error);
       conexion.on('response', (res) => {
         expect(res.headers['content-type']).toContain('text/event-stream');
+        expect(res.headers['access-control-allow-origin']).toBe('*'); // la web se conecta desde otro dominio
         res.on('data', (parte) => (recibido += parte));
         res.on('error', () => {}); // al cortarla nosotros
         listo();

@@ -391,7 +391,7 @@ Etapa 2:
 
 ### P5g · Decisiones de implementación (2026-12-26)
 
-**Etapa 1, datos base y reinicio: hecha.** **Etapa 2, protección: programada**, falta que la pruebe el usuario.
+**Etapa 1, datos base y reinicio: hecha.** **Etapa 2, protección: hecha.**
 
 - **Cuándo se reinicia:** 4 horas después del primer cambio (los siguientes no las estiran) o al empezar un día nuevo, lo que llegue
   primero. El día empieza a las 5:00, porque a medianoche todavía hay funciones. Descartados: un cron externo a hora fija y esperar una
@@ -427,6 +427,21 @@ Etapa 2:
   dirección vieja seguía andando.
 - **Códigos para probar la validación:** `POST /api/validacion/{entrada|candy}/ejemplo`, solo en la demo. Devuelve uno vigente y sin usar, y si
   no queda crea una compra de ejemplo. Nunca muestra uno de una compra real. No cuenta como cambio de la demo.
+
+### P5h · Decisiones de implementación (2026-12-26)
+
+**Etapa 1, código: hecha y probada en local.** Falta publicar. Los pasos y las variables están en `docs/PUBLICACION.md`.
+
+- **IP del visitante:** Vercel agrega `x-clave-proxy` con una clave secreta y la API le cree el `x-forwarded-for` solo si coincide. Entrando
+  directo a Render se usa la IP de Cloudflare, como antes. Descartado: creerle siempre, porque alcanzaría con inventar una IP por pedido.
+- **Entrar directo a Render** queda permitido (Swagger y mapa en vivo).
+- **Mapa en vivo:** la web publicada se conecta directo a Render, porque Vercel corta a los 2 minutos los pedidos que reenvía. CORS solo en esa
+  ruta y para cualquier sitio: es pública y no dice de quién es cada butaca.
+- **Encabezados de seguridad:** `helmet` en la API y a mano en `web/vercel.json`. La política de contenido no deja correr código escrito dentro
+  de la página; por eso `inlineCritical` está en `false` en `angular.json` (Angular agregaba uno para cargar el CSS).
+- **Firebase:** una página que lleva a la dirección nueva y un service worker con el mismo nombre que el viejo, que borra la copia guardada y
+  se da de baja. Sin eso, quien tenía la app instalada seguiría abriendo la vieja.
+- **Orden:** publicar desde `nest`, probar y recién después pasar a `main`. Supabase se borra dos semanas después, con una copia guardada.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

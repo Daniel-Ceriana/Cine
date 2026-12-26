@@ -1,9 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { inject, isDevMode, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ButacaOcupada, CambioButaca, OcupacionButaca } from '../modelos/compra-model';
 
 const REINTENTO_MS = 5000;
+
+// Publicada, la web le habla a la API por su propio dominio: Vercel reenvía /api (vercel.json). La conexión en vivo es la excepción: va
+// directo a Render, porque Vercel corta a los 2 minutos. Si cambia esta dirección, cambia también en vercel.json (dos veces).
+const API_DIRECTA = isDevMode() ? '' : 'https://cine-qm2s.onrender.com';
 
 @Service()
 export class ButacaService {
@@ -27,7 +31,7 @@ export class ButacaService {
 
     const conectar = () => {
       // ngsw-bypass: que el service worker no se meta en este pedido, porque no termina nunca
-      fuente = new EventSource(`/api/funciones/${funcionId}/butacas/eventos?ngsw-bypass=true`);
+      fuente = new EventSource(`${API_DIRECTA}/api/funciones/${funcionId}/butacas/eventos?ngsw-bypass=true`);
       fuente.addEventListener('open', alConectar);
       fuente.addEventListener('butacas', (e) => alCambiar(JSON.parse((e as MessageEvent<string>).data)));
       fuente.addEventListener('error', () => {

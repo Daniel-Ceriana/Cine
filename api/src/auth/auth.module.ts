@@ -13,7 +13,7 @@ import { CuentasInicialesService } from './cuentas-iniciales.service.js';
 import { LimiteGeneralGuard } from './guards/limite-general.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 import { SesionGuard } from './guards/sesion.guard.js';
-import { ipDelPedido } from './ip-del-pedido.js';
+import { entornoProxy, ipDelPedido } from './ip-del-pedido.js';
 import { Sesion } from './sesion.entity.js';
 import { DURACION_TOKEN_CORTO_S, SesionesService } from './sesiones.service.js';
 
@@ -34,7 +34,7 @@ import { DURACION_TOKEN_CORTO_S, SesionesService } from './sesiones.service.js';
       inject: [ConfigService],
       useFactory: (config: ConfigService<VariablesEntorno, true>) => ({
         throttlers: [{ ttl: 60_000, limit: 30 }],
-        getTracker: (pedido) => ipDelPedido(pedido, config.get('ENTORNO', { infer: true })),
+        getTracker: (pedido) => ipDelPedido(pedido, entornoProxy(config)),
       }),
     }),
   ],

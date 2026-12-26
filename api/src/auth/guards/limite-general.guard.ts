@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { ThrottlerException, ThrottlerStorage } from '@nestjs/throttler';
 import type { Request } from 'express';
 import type { VariablesEntorno } from '../../configuracion/variables-entorno.js';
-import { ipDelPedido } from '../ip-del-pedido.js';
+import { entornoProxy, ipDelPedido } from '../ip-del-pedido.js';
 
 export const PEDIDOS_POR_MINUTO = 300;
 const MINUTO = 60_000;
@@ -20,7 +20,7 @@ export class LimiteGeneralGuard implements CanActivate {
 
   async canActivate(contexto: ExecutionContext): Promise<boolean> {
     const pedido = contexto.switchToHttp().getRequest<Request>();
-    const ip = ipDelPedido(pedido, this.config.get('ENTORNO', { infer: true }));
+    const ip = ipDelPedido(pedido, entornoProxy(this.config));
     const { isBlocked } = await this.contador.increment(`general-${ip}`, MINUTO, PEDIDOS_POR_MINUTO, MINUTO, 'general');
     if (isBlocked) throw new ThrottlerException(); // 429: el mensaje lo pone ErroresFilter
     return true;

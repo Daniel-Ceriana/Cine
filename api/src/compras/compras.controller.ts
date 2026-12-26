@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   MessageEvent,
   Param,
@@ -50,6 +51,9 @@ export class MapaController {
   // SSE (Server-Sent Events): el navegador abre un pedido común y el servidor lo deja abierto y va escribiendo. Va en un solo
   // sentido, que es lo que hace falta (con WebSocket iría en los dos). @Sse() de Nest se suscribe al Observable y escribe cada
   // valor; cuando el navegador se va, se da de baja solo.
+  // La web publicada se conecta directo a Render y no por Vercel, que corta los pedidos a los 2 minutos. Al ser otro dominio, el
+  // navegador exige este permiso (CORS). Solo lo tiene esta ruta: es pública, no usa la sesión y no dice de quién es cada butaca.
+  @Header('Access-Control-Allow-Origin', '*')
   @Sse('eventos')
   @ApiOperation({ summary: 'Cambios del mapa en vivo (SSE): eventos "butacas" y "latido"' })
   eventos(@Param('id', ParseUUIDPipe) id: string): Observable<MessageEvent> {
