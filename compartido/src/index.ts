@@ -1,7 +1,17 @@
 // Punto de entrada de @picture-house/compartido: todo lo que se exporta acá lo pueden importar web/ y api/.
 export type { MotivoError, RespuestaError } from './errores.js';
 export type { CuentaPersonal, PerfilPropio, RespuestaSesion, Rol, TipoCuenta } from './usuarios.js';
-export type { AccionLog, EntidadLog } from './log.js';
+export type {
+  AccionLog,
+  CambioLog,
+  DetalleLog,
+  EntidadLog,
+  ItemFuncionLog,
+  ItemProductoLog,
+  RenglonLog,
+  UsuarioLog,
+} from './log.js';
+export type { FilaOcupacion, FilaRanking, FilaReporte, Rankings } from './reportes.js';
 export type {
   AlcanceModificar,
   CarpetaImagen,

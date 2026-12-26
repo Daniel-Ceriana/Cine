@@ -20,7 +20,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
-| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | En curso. Etapa 1 (validación, reseñas, alertas y notificaciones) hecha (2026-12-26). Falta la etapa 2 (reporte, gráficos, log y sacar Supabase de la web) |
+| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas. La 1 está probada a mano; falta probar la 2 (reporte, gráficos, log y web sin Supabase) y publicarla en Render |
 | P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | Pendiente |
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | Pendiente |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
@@ -45,7 +45,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 
 ## Pendiente al publicar
 
-Al subir P5d, P5e y la etapa 1 de P5f a la rama `nest` (Render publica la API sola):
+Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
 - [x] ~~Cargar `CLOUDINARY_URL` en Render~~ (hecho).
 - [ ] Después de publicar, abrir `/api/promociones-2x1` en la API de Render: tiene que devolver los 7 días.
 - [ ] Revisar que `PROPIETARIO_PASSWORD` tenga 12 caracteres o más, en Render y en `api/.env`: si no, la API no arranca.
@@ -61,7 +61,7 @@ Al subir P5d, P5e y la etapa 1 de P5f a la rama `nest` (Render publica la API so
 - `docs-tp/README-TP.md`: el README largo del TP (arquitectura, decisiones, base de datos, seguridad, despliegue).
 - `docs-tp/REQUERIMIENTOS.md` y `docs-tp/Requerimientos.odt`: alcance académico. **No se editan** salvo para
   corregir enlaces (es el registro de lo que pidió la facultad).
-- **Estructura desde P5a (npm workspaces):** `web/` (Angular, sigue con Supabase hasta P5h), `api/` (NestJS) y
+- **Estructura desde P5a (npm workspaces):** `web/` (Angular; desde P5f usa solo la API, salvo los pósteres, que siguen en Supabase hasta P5g), `api/` (NestJS) y
   `compartido/` (solo tipos que usan las dos). `docker-compose.yml` en la raíz levanta el Postgres local. Cómo levantar
   todo: `README.md`. La API publicada (rama `nest`) está en Render y la base en Neon.
 - `supabase/` (se sube): scripts SQL numerados, hasta `021_ocupacion_por_horario.sql`. Quedan de referencia hasta P5h.
@@ -72,8 +72,8 @@ Al subir P5d, P5e y la etapa 1 de P5f a la rama `nest` (Render publica la API so
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde la etapa 1 de P5f son 153 en 17 archivos, y la API tiene 113
-  unitarias (Vitest) y 180 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5f son 155 en 18 archivos, y la API tiene 113
+  unitarias (Vitest) y 200 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -407,8 +407,8 @@ anterior, la de Supabase.
   sección P2. Incluye las promociones 2x1 y su pantalla de admin, y los combos solo de comida.
 
 **Anotado en P1**
-- Al sacar `supabase-js`, volver a medir el paquete inicial (hoy 515 kB con un límite de aviso de 500 kB) y recién ahí decidir
-  los límites de `angular.json`.
+- Sin `supabase-js`, el paquete inicial mide 315 kB (en P1 eran 515, con un aviso a los 500): el límite de `angular.json` ya no se
+  pasa. Falta decidir si se lo baja.
 
 **Qué tiene que quedar**
 - Los usuarios demo creados de forma reproducible (script o semilla, no a mano).
@@ -711,3 +711,7 @@ pública cualquiera entra como admin.
   en el medio y "Mis compras" y "Mi entrada" conectadas. Aprendido: si la cuenta puede cambiar entre que se ve y se paga, no alcanza
   con recalcular: hay que mostrarla y pedir que se confirme (la huella). Al mapa le sirven más los segundos que la hora. Un
   servicio puede vivir lo que vive una pantalla. Las variables en `em` se agrandan al anidarse; se vio recién en el navegador.
+- P5f: 2026-12-26 — Validación con un código que sirve una vez en la puerta y otra en el candy, reseñas, alertas, reporte, gráficos y
+  log, todo por la API. La web dejó las librerías de Supabase. Aprendido: para "un solo uso" alcanza un `UPDATE` con condición; contar
+  butacas y sumar totales en el mismo `JOIN` cuenta la plata de más; y una prueba que le pregunta las rutas a Nest encuentra la que
+  alguien se olvidó de proteger, cosa que una lista a mano no hace.

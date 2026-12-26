@@ -1,38 +1,25 @@
-import { Service, inject } from '@angular/core';
-import { SupabaseService } from './supabase-service';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { FiltrosLog, LogModel, UsuarioLog } from '../modelos/log-model';
-import { aIsoAr, sumarDias } from '../utilidades/fechas-ar';
 
-// El log lo escribe la base con triggers: acá solo se lee.
+// El log lo escribe la API con cada cambio del personal: acá solo se lee.
 @Service()
 export class LogService {
-  private supabase = inject(SupabaseService);
+  private http = inject(HttpClient);
 
-  // Una página del log, de lo más nuevo a lo más viejo. `desdeIndice` es cuántos renglones ya se mostraron.
-  // El día "hasta" entra completo: se pide hasta el comienzo del día siguiente.
-  async getPagina(filtros: FiltrosLog, desdeIndice: number, cantidad: number): Promise<LogModel[]> {
-    let consulta = this.supabase.client
-      .from('log_actividad')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .order('id')
-      .range(desdeIndice, desdeIndice + cantidad - 1);
-
-    if (filtros.usuarioId) consulta = consulta.eq('usuario_id', filtros.usuarioId);
-    if (filtros.accion) consulta = consulta.eq('accion', filtros.accion);
-    if (filtros.entidad) consulta = consulta.eq('entidad', filtros.entidad);
-    if (filtros.desde) consulta = consulta.gte('created_at', aIsoAr(filtros.desde, '00:00'));
-    if (filtros.hasta) consulta = consulta.lt('created_at', aIsoAr(sumarDias(filtros.hasta, 1), '00:00'));
-
-    const { data, error } = await consulta;
-    if (error) throw error;
-    return data as LogModel[];
+  // Una página, de lo más nuevo a lo más viejo. `saltear` es cuántos renglones ya se mostraron.
+  getPagina(filtros: FiltrosLog, saltear: number, cantidad: number): Promise<LogModel[]> {
+    const params: Record<string, string | number> = { desde: filtros.desde, hasta: filtros.hasta, saltear, cantidad };
+    // '' = todos: ese filtro no se manda
+    if (filtros.usuarioId) params['usuario_id'] = filtros.usuarioId;
+    if (filtros.accion) params['accion'] = filtros.accion;
+    if (filtros.entidad) params['entidad'] = filtros.entidad;
+    return firstValueFrom(this.http.get<LogModel[]>('/api/admin/log', { params }));
   }
 
-  // Las cuentas que tienen actividad (vista log_usuarios), por nombre
-  async getUsuarios(): Promise<UsuarioLog[]> {
-    const { data, error } = await this.supabase.client.from('log_usuarios').select('*').order('usuario_nombre');
-    if (error) throw error;
-    return data as UsuarioLog[];
+  // Las cuentas que tienen actividad, por nombre
+  getUsuarios(): Promise<UsuarioLog[]> {
+    return firstValueFrom(this.http.get<UsuarioLog[]>('/api/admin/log/usuarios'));
   }
 }

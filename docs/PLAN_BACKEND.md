@@ -361,7 +361,8 @@ Etapa 2, las pantallas:
 
 ### P5f · Decisiones de implementación (2026-12-26)
 
-**Etapa 1, clientes y empleados: hecha.** Etapa 2 (reporte, gráficos, log, prueba de datos ajenos y salida de Supabase): pendiente.
+**Etapa 1, clientes y empleados: hecha.** **Etapa 2, reporte, gráficos, log, prueba de datos ajenos y web sin
+Supabase: hecha.**
 
 - **Validación:** un solo código por compra, que sirve en dos sectores (puerta y candy). Cada uno lo usa una sola vez y usarlo en uno
   no lo gasta en el otro. `GET` consulta y `POST` confirma, en `/api/validacion/entrada/:codigo` (empleado de entradas) y
@@ -374,9 +375,19 @@ Etapa 2, las pantallas:
   dormido no correrían. Usan `precioVigente`, la misma regla de la compra.
 - **Datos de prueba:** `npm run datos -w api` crea una función que empieza en media hora y muestra dos códigos para validar, uno con
   candy y otro sin.
-- **Para la etapa 2:** la regla de lint de "datos con dueño" se reemplaza por la prueba que recorre todas las rutas (decidido). El reporte
-  suma la columna "Entradas 2x1". La web deja las librerías y la clave de Supabase, pero los pósteres siguen en su almacenamiento hasta
-  P5g: la regla de imágenes de `ngsw-config.json` se queda hasta entonces.
+
+Etapa 2:
+- **Reportes:** `GET /api/admin/reportes/facturacion`, `/rankings` y `/ocupacion`, con `desde` y `hasta` en días de Argentina. Son SQL a
+  mano con parámetros: agrupar y sumar es de la base, y no hay entidades que devolver. Mismas reglas que las funciones SQL 016, 017 y 021.
+- **Entradas gratis por 2x1:** cuentan como vendidas y se informan aparte. No están marcadas butaca por butaca: salen de
+  `descuento_2x1 / precio_entrada`, que se guardan en la compra.
+- **Log:** `GET /api/admin/log` (filtros y páginas) y `/log/usuarios`. Solo lectura: no hay ruta que lo cambie.
+- **Datos ajenos:** la regla de lint se reemplazó por `api/test/acceso.e2e-spec.ts`. Le pide a Nest todas las rutas y cada una tiene que
+  estar declarada ahí, con quién la usa y de quién es su `:id`; una ruta nueva sin declarar hace fallar la prueba. Controla los 401 y 403,
+  que ninguna consulta de otra persona muestre algo de Ana y que nada de lo que haga otra persona cambie sus datos. Lo ajeno responde 404,
+  no 403: no se confirma que existe. No abre la ruta de eventos en vivo, porque nunca termina de responder.
+- **Web sin Supabase:** se fueron las dos librerías, el servicio y la clave. Los pósteres siguen en su almacenamiento hasta P5g: la regla
+  de imágenes de `ngsw-config.json` se queda hasta entonces, y **el proyecto de Supabase no se puede dar de baja todavía**.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

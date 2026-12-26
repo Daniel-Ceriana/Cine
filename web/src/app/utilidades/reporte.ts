@@ -13,6 +13,7 @@ export const COLUMNAS_REPORTE: ColumnaReporte[] = [
   { clave: 'compras', titulo: 'Compras', corto: 'Compras', tipo: 'entero' },
   { clave: 'entradas', titulo: 'Entradas vendidas', corto: 'Entradas', tipo: 'entero' },
   { clave: 'entradas_con_puntos', titulo: 'Entradas con puntos', corto: 'Con puntos', tipo: 'entero' },
+  { clave: 'entradas_2x1', titulo: 'Entradas gratis por 2x1', corto: 'Gratis 2x1', tipo: 'entero' },
   { clave: 'ventas_entradas', titulo: 'Ventas en entradas ($)', corto: 'Ventas entradas', tipo: 'pesos' },
   { clave: 'ventas_candy', titulo: 'Ventas en candy ($)', corto: 'Ventas candy', tipo: 'pesos' },
   { clave: 'ventas_total', titulo: 'Ventas totales ($)', corto: 'Ventas totales', tipo: 'pesos' },

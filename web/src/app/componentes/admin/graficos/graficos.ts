@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ReporteService } from '../../../services/reporte-service';
-import { FilaRanking } from '../../../modelos/ranking-model';
+import { FilaRanking, Rankings } from '../../../modelos/ranking-model';
 import { FilaReporte } from '../../../modelos/reporte-model';
 import { FilaOcupacion } from '../../../modelos/ocupacion-model';
 import { Grafico } from '../../compartido/grafico/grafico';
@@ -34,9 +34,7 @@ export class Graficos implements OnInit {
   esActual = computed(() => this.periodo().desde === periodoDe(this.vista(), hoyAr()).desde);
 
   private facturacion = signal<FilaReporte[]>([]); // la del período anterior y la del elegido, juntas
-  private peliculas = signal<FilaRanking[]>([]);
-  private productos = signal<FilaRanking[]>([]);
-  private combos = signal<FilaRanking[]>([]);
+  private masVendidos = signal<Rankings>({ peliculas: [], productos: [], combos: [] });
   private ocupacion = signal<FilaOcupacion[]>([]);
   cargando = signal(false);
   errorMsg = signal('');
@@ -66,9 +64,9 @@ export class Graficos implements OnInit {
   });
 
   rankings = computed(() => [
-    this.ranking('Películas más vistas', 'entradas', this.peliculas()),
-    this.ranking('Productos más vendidos', 'unidades', this.productos(), 'Sin contar los que vienen en un combo.'),
-    this.ranking('Combos más vendidos', 'unidades', this.combos()),
+    this.ranking('Películas más vistas', 'entradas', this.masVendidos().peliculas),
+    this.ranking('Productos más vendidos', 'unidades', this.masVendidos().productos, 'Sin contar los que vienen en un combo.'),
+    this.ranking('Combos más vendidos', 'unidades', this.masVendidos().combos),
   ]);
 
   horarios = computed(() => {
@@ -124,19 +122,15 @@ export class Graficos implements OnInit {
     this.errorMsg.set('');
     this.cargando.set(true);
     try {
-      const [facturacion, peliculas, productos, combos, ocupacion] = await Promise.all([
+      const [facturacion, rankings, ocupacion] = await Promise.all([
         this.reporteService.getFacturacion(this.anterior().desde, hasta), // los dos períodos son seguidos
-        this.reporteService.getRanking('peliculas', desde, hasta),
-        this.reporteService.getRanking('productos', desde, hasta),
-        this.reporteService.getRanking('combos', desde, hasta),
+        this.reporteService.getRankings(desde, hasta),
         // Si falla solo la ocupación, los demás gráficos se ven igual
         this.reporteService.getOcupacion(desde, hasta).catch(() => null),
       ]);
       if (consulta !== this.consulta) return;
       this.facturacion.set(facturacion);
-      this.peliculas.set(peliculas);
-      this.productos.set(productos);
-      this.combos.set(combos);
+      this.masVendidos.set(rankings);
       this.ocupacion.set(ocupacion ?? []);
       this.errorOcupacion.set(ocupacion ? '' : 'No se pudo cargar la ocupación.');
     } catch (e: any) {

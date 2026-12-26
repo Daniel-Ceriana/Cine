@@ -15,7 +15,7 @@ const DIAS_INICIALES = 7;
 // Las acciones que sacan algo: van en rojo
 const ACCIONES_BAJA = ['eliminar', 'cancelar', 'desactivar'];
 
-// Log de actividad del admin y los empleados. Lo escriben triggers de la base: acá solo se filtra y se lee.
+// Log de actividad del admin y los empleados. Lo escribe la API con cada cambio: acá solo se filtra y se lee.
 @Component({
   imports: [FormField, RolUsuarioPipe, DiaArPipe, HoraArPipe],
   selector: 'app-log',

@@ -1,7 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { AccionLog, EntidadLog, Rol } from '@picture-house/compartido';
-import { EntityManager, Repository } from 'typeorm';
+import type {
+  AccionLog,
+  DetalleLog,
+  EntidadLog,
+  RenglonLog,
+  Rol,
+  UsuarioLog,
+} from '@picture-house/compartido';
+import {
+  And,
+  EntityManager,
+  FindOptionsWhere,
+  LessThan,
+  MoreThanOrEqual,
+  Repository,
+} from 'typeorm';
+import { exigirPeriodo } from '../comun/dto/periodo.dto.js';
+import { momentoAr, sumarDias } from '../comun/fechas-ar.js';
+import { FiltrosLogDto } from './dto/filtros-log.dto.js';
 import { LogActividad } from './log-actividad.entity.js';
 
 // Quién hizo la acción. Sale de la sesión: UsuarioSesion (lo que da @UsuarioActual()) tiene estos campos.
@@ -51,10 +68,14 @@ export interface DatosLogFunciones {
 }
 
 // Qué campos cambiaron entre dos fotos: { campo: { antes, despues } }
-export function diferencias(antes: FotoLog, despues: FotoLog): Record<string, { antes: unknown; despues: unknown }> {
+export function diferencias(
+  antes: FotoLog,
+  despues: FotoLog,
+): Record<string, { antes: unknown; despues: unknown }> {
   const cambios: Record<string, { antes: unknown; despues: unknown }> = {};
   for (const campo of Object.keys(despues)) {
-    if (antes[campo] !== despues[campo]) cambios[campo] = { antes: antes[campo], despues: despues[campo] };
+    if (antes[campo] !== despues[campo])
+      cambios[campo] = { antes: antes[campo], despues: despues[campo] };
   }
   return cambios;
 }
@@ -67,6 +88,53 @@ export class LogService {
     // El repositorio es el objeto de TypeORM para leer y escribir una tabla (acá, log_actividad)
     @InjectRepository(LogActividad) private readonly repositorio: Repository<LogActividad>,
   ) {}
+
+  // Una página, de lo más nuevo a lo más viejo. El día "hasta" entra completo
+  async buscar(filtros: FiltrosLogDto): Promise<RenglonLog[]> {
+    exigirPeriodo(filtros);
+    const desde = momentoAr(filtros.desde, '00:00');
+    const hasta = momentoAr(sumarDias(filtros.hasta, 1), '00:00');
+    const where: FindOptionsWhere<LogActividad> = {
+      createdAt: And(MoreThanOrEqual(desde), LessThan(hasta)),
+    };
+    // Los filtros vacíos no se agregan: TypeORM no acepta un undefined en el where, justamente para que un filtro que falta no
+    // termine trayendo todo sin que nadie se entere
+    if (filtros.usuario_id) where.usuarioId = filtros.usuario_id;
+    if (filtros.accion) where.accion = filtros.accion as AccionLog;
+    if (filtros.entidad) where.entidad = filtros.entidad as EntidadLog;
+
+    const renglones = await this.repositorio.find({
+      where,
+      order: { createdAt: 'DESC', id: 'ASC' }, // el id desempata: sin él, dos del mismo momento podrían repetirse entre páginas
+      skip: filtros.saltear,
+      take: filtros.cantidad,
+    });
+    return renglones.map((r) => ({
+      id: r.id,
+      created_at: r.createdAt.toISOString(),
+      usuario_id: r.usuarioId,
+      usuario_nombre: r.usuarioNombre,
+      usuario_rol: r.usuarioRol,
+      accion: r.accion,
+      entidad: r.entidad,
+      entidad_id: r.entidadId,
+      descripcion: r.descripcion,
+      detalle: r.detalle as DetalleLog | null,
+    }));
+  }
+
+  // Cada cuenta con actividad una sola vez, con el nombre y el rol de su último renglón (distinct on)
+  usuarios(): Promise<UsuarioLog[]> {
+    return this.repositorio.query<UsuarioLog[]>(
+      `select * from (
+         select distinct on (usuario_id) usuario_id, usuario_nombre, usuario_rol
+           from log_actividad
+          where usuario_id is not null
+          order by usuario_id, created_at desc
+       ) cuentas
+       order by usuario_nombre`,
+    );
+  }
 
   // Reemplaza a los 12 triggers de Supabase: cada servicio lo llama después de un cambio del personal.
   // `manager`: si el cambio va dentro de una transacción, se pasa su EntityManager para que el renglón del log quede
@@ -95,11 +163,17 @@ export class LogService {
 
   // Un cambio en el catálogo. La acción y la frase salen de comparar cómo estaba y cómo quedó (antes lo hacía el trigger
   // log_registrar_cambio). El manager es obligatorio: un cambio del admin y su renglón van siempre en la misma transacción.
-  async registrarCambio({ antes, despues, nombre, ...resto }: DatosCambio, manager: EntityManager): Promise<void> {
+  async registrarCambio(
+    { antes, despues, nombre, ...resto }: DatosCambio,
+    manager: EntityManager,
+  ): Promise<void> {
     if (!antes || !despues) {
       const accion = antes ? 'eliminar' : 'crear';
       const descripcion = `${antes ? 'Eliminó' : 'Creó'} ${nombre}`;
-      return this.registrar({ ...resto, accion, descripcion, detalle: { datos: antes ?? despues } }, manager);
+      return this.registrar(
+        { ...resto, accion, descripcion, detalle: { datos: antes ?? despues } },
+        manager,
+      );
     }
 
     const cambios = diferencias(antes, despues);
@@ -113,11 +187,17 @@ export class LogService {
       : despues[campos[0]]
         ? (['activar', 'Activó'] as const)
         : (['desactivar', 'Desactivó'] as const);
-    await this.registrar({ ...resto, accion, descripcion: `${verbo} ${nombre}`, detalle: { cambios } }, manager);
+    await this.registrar(
+      { ...resto, accion, descripcion: `${verbo} ${nombre}`, detalle: { cambios } },
+      manager,
+    );
   }
 
   // Crear, modificar o cancelar varias funciones es UNA acción del admin: un solo renglón, con la lista adentro
-  async registrarFunciones({ actor, accion, peliculaId, pelicula, items }: DatosLogFunciones, manager: EntityManager): Promise<void> {
+  async registrarFunciones(
+    { actor, accion, peliculaId, pelicula, items }: DatosLogFunciones,
+    manager: EntityManager,
+  ): Promise<void> {
     if (items.length === 0) return;
     const verbo = { crear: 'Creó', modificar: 'Modificó', cancelar: 'Canceló' }[accion];
     const cuantas = items.length === 1 ? '1 función' : `${items.length} funciones`;

@@ -2,24 +2,22 @@
 
 Sistema de venta de entradas para un cine: cartelera, selección de butacas en tiempo real, compra de entradas y candy,
 puntos y crédito, validación de entradas por código QR y panel de administración con reportes y gráficos.
-PWA hecha con **Angular 22** y **Supabase** (autenticación, PostgreSQL con RLS, almacenamiento y tiempo real).
+PWA hecha con **Angular 22**, con una API propia en **NestJS** y **PostgreSQL**.
 
 > Este README se está rehaciendo como presentación del proyecto (pruebas automáticas, CI y escáner de QR en camino).
 
 ## Cómo correrlo
 
-El repositorio tiene tres partes (npm workspaces): `web/` (Angular), `api/` (NestJS, en construcción) y `compartido/`
+El repositorio tiene tres partes (npm workspaces): `web/` (Angular), `api/` (NestJS) y `compartido/`
 (tipos que usan las dos). Se instala todo junto desde la raíz:
 
 ```bash
 npm install
 ```
 
-**Web** (las cuentas, el catálogo, el candy y los beneficios ya usan la API, que tiene que estar corriendo; el resto sigue en Supabase):
+**Web** (necesita la API corriendo):
 
 ```bash
-# Crear un proyecto de Supabase, poner la URL y la clave pública en web/src/environments/environment.ts
-# y ejecutar en orden los scripts de supabase/ (000 a 021) en el SQL Editor.
 npm run web                  # http://localhost:4200
 cd web && firebase deploy    # publicar (NO desde la rama nest: está a mitad de la migración)
 ```

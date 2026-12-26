@@ -2,7 +2,7 @@ import { CambioLog, DetalleLog, ItemFuncionLog, ItemProductoLog, LogModel } from
 import { ETIQUETA_ROL } from '../pipes/usuario/rol-usuario.pipe';
 import { etiquetaCorta, partesAr } from './fechas-ar';
 
-// Cómo se leen los campos que guardan los triggers: nombres de campo y valores en lenguaje del cine.
+// Cómo se leen los campos que guarda el log: nombres de campo y valores en lenguaje del cine.
 
 const ETIQUETA_CAMPO: Record<string, string> = {
   nombre: 'Nombre',

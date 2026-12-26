@@ -18,6 +18,7 @@ import { FuncionEntidad } from '../funciones/funcion.entity.js';
 import { calcularFinBloqueo } from '../funciones/horarios.js';
 import { GeneroEntidad } from '../peliculas/genero.entity.js';
 import { PeliculaEntidad } from '../peliculas/pelicula.entity.js';
+import { tiene2x1 } from '../precios/dos-por-uno.js';
 import { ReseniaEntidad } from '../resenias/resenia.entity.js';
 import { ButacaEntidad } from '../salas/butaca.entity.js';
 import { SalaEntidad } from '../salas/sala.entity.js';
@@ -238,6 +239,7 @@ async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]
   const comprar = async (f: FuncionEntidad, butacas: string[], datos: Partial<Compra> = {}) => {
     const total = datos.total ?? f.precioBase * butacas.length;
     const estado = datos.estado ?? 'pagada';
+    const enDinero = butacas.length - (datos.descuento2x1 ?? 0) / f.precioBase; // las últimas son las gratis del 2x1
     const compra = await manager.save(
       manager.create(Compra, {
         nombre: 'Visitante de prueba',
@@ -249,6 +251,7 @@ async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]
         codigo: `TEST-${String(++codigo).padStart(4, '0')}`,
         estado,
         total,
+        precioEntrada: f.precioBase,
         pagadaAt: estado === 'pagada' ? new Date(Math.min(ahora, f.inicio.getTime()) - 3_600_000) : null,
       }),
     );
@@ -258,7 +261,8 @@ async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]
         compraId: compra.id,
         funcionId: f.id,
         butacaCodigo,
-        precio: datos.puntosUsados && i === 0 ? 0 : f.precioBase, // con puntos, la primera entrada no se paga en dinero
+        // con puntos, la primera entrada no se paga en dinero
+        precio: (datos.puntosUsados && i === 0) || i >= enDinero ? 0 : f.precioBase,
         conPuntos: !!datos.puntosUsados && i === 0,
         estado: estado === 'pagada' ? ('vendida' as const) : ('reservada' as const),
       })),
@@ -316,6 +320,13 @@ async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]
     estado: 'pendiente',
     expiraAt: new Date(ahora + 30 * 60_000), // 30 minutos, para llegar a verla en el mapa
   });
+
+  // Cuatro entradas en un día de 2x1: se pagan dos (para el reporte)
+  const con2x1 = funciones.find((f) => f.inicio.getTime() > ahora && tiene2x1(f.inicio, DIAS_2X1));
+  if (con2x1) {
+    const mitad = con2x1.precioBase * 2;
+    await comprar(con2x1, ['G8', 'G9', 'G10', 'G11'], { subtotal: mitad * 2, total: mitad, descuento2x1: mitad });
+  }
 
   // Las reseñas son de las cuentas demo, y cada una fue a ver la película: es la misma regla que para cualquiera
   const cuentas = await manager.findBy(Usuario, { tipo: 'demo' });

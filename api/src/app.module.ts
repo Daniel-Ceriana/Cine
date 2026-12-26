@@ -12,6 +12,7 @@ import { FuncionesModule } from './funciones/funciones.module.js';
 import { LogModule } from './log/log.module.js';
 import { PeliculasModule } from './peliculas/peliculas.module.js';
 import { ReglasVentaModule } from './reglas-venta/reglas-venta.module.js';
+import { ReportesModule } from './reportes/reportes.module.js';
 import { ReseniasModule } from './resenias/resenias.module.js';
 import { SalasModule } from './salas/salas.module.js';
 import { SaludModule } from './salud/salud.module.js';
@@ -45,6 +46,7 @@ import { ValidacionModule } from './validacion/validacion.module.js';
     ValidacionModule,
     ReseniasModule,
     AvisosModule,
+    ReportesModule,
     LogModule,
     SaludModule,
   ],
