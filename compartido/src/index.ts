@@ -15,6 +15,7 @@ export type {
   ResumenCancelacion,
   Sala,
   SalaConFunciones,
+  TipoButaca,
   ValorConfiguracion,
 } from './catalogo.js';
 export type { CategoriaConProductos, CategoriaProducto, Combo, ComboItem, Producto } from './candy.js';
@@ -42,3 +43,6 @@ export type {
   ProductoElegido,
   Reserva,
 } from './compras.js';
+export type { CompraValidacion, ResultadoCodigo, SeccionValidacion } from './validacion.js';
+export type { MiPelicula, PuntuacionPelicula, Resenia, ReseniasDePelicula } from './resenias.js';
+export type { Notificacion, TipoNotificacion } from './avisos.js';

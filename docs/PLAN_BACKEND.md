@@ -95,7 +95,7 @@ Mover Angular a `web/` es el **primer paso de P5a**, en un commit propio y sin o
 | Bloque | Tema | Estado |
 |---|---|---|
 | 1 | Carpeta, alcance, base y acceso a datos, dónde van las reglas, imágenes | ✔ Decidido |
-| 2 | Autenticación y roles, qué reemplaza a la RLS | ✔ Decidido, programado en P5b (falta elegir cómo se controla el acceso a datos ajenos) |
+| 2 | Autenticación y roles, qué reemplaza a la RLS | ✔ Decidido, programado en P5b (el acceso a datos ajenos se controla con una prueba: ver P5f) |
 | 2b | Demo pública y reinicio de los datos (P6 y P7, pero cambia el diseño desde el principio) | ✔ Decidido (falta el criterio exacto del reinicio) |
 | 3 | Compra: reserva, doble venta, vencimiento, tiempo real | ✔ Decidido |
 | 4 | API: REST o GraphQL, validación, documentación, errores; archivos | ✔ Decidido |
@@ -358,7 +358,25 @@ Etapa 2, las pantallas:
   compra, para que un enlace armado no mande a otro lado.
 - **`ErrorApi`** conserva `motivo` y `butacas`: la pantalla decide por el motivo, no por el texto.
 - **Tamaños de letra en `rem`** en los CSS de la compra: las variables `--font-*` están en `em` y se agrandan al anidarse.
-- **Convivencia:** en el perfil, "Mis películas" y las notificaciones siguen con el aviso hasta P5f.
+
+### P5f · Decisiones de implementación (2026-12-26)
+
+**Etapa 1, clientes y empleados: hecha.** Etapa 2 (reporte, gráficos, log, prueba de datos ajenos y salida de Supabase): pendiente.
+
+- **Validación:** un solo código por compra, que sirve en dos sectores (puerta y candy). Cada uno lo usa una sola vez y usarlo en uno
+  no lo gasta en el otro. `GET` consulta y `POST` confirma, en `/api/validacion/entrada/:codigo` (empleado de entradas) y
+  `/api/validacion/candy/:codigo` (empleado de candy); el admin, en los dos. Vale desde 60 minutos antes de la función hasta que termina.
+- **Un solo uso sin bloqueos:** `UPDATE ... WHERE entrada_validada_at IS NULL`. Si confirman dos a la vez, a la segunda no le queda
+  ninguna fila para cambiar y responde 409 con quién lo usó y cuándo. Queda en el log, en la misma transacción.
+- **Reseñas:** `GET /api/peliculas/:id/resenias` trae todo en un pedido (promedio, la propia, las demás y si puede reseñar). La propia se
+  cambia en `/mi-resenia`: no hay un id ajeno para pedir. El autor sale como "Ana P." y no se dice de qué cuenta es cada una.
+- **Alertas:** se revisan cuando la persona entra (`POST /api/usuarios/yo/alertas/revisar`), sin tareas programadas: con Render
+  dormido no correrían. Usan `precioVigente`, la misma regla de la compra.
+- **Datos de prueba:** `npm run datos -w api` crea una función que empieza en media hora y muestra dos códigos para validar, uno con
+  candy y otro sin.
+- **Para la etapa 2:** la regla de lint de "datos con dueño" se reemplaza por la prueba que recorre todas las rutas (decidido). El reporte
+  suma la columna "Entradas 2x1". La web deja las librerías y la clave de Supabase, pero los pósteres siguen en su almacenamiento hasta
+  P5g: la regla de imágenes de `ngsw-config.json` se queda hasta entonces.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

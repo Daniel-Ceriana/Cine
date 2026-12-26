@@ -1,35 +1,23 @@
-import { Service, inject } from '@angular/core';
-import { SupabaseService } from './supabase-service';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { NotificacionModel } from '../modelos/notificacion-model';
 
+// Las de quien tiene la sesión iniciada: la API saca la cuenta de la sesión, no se manda ningún id
 @Service()
 export class NotificacionService {
-  private supabase = inject(SupabaseService);
-  private tabla = 'notificaciones';
+  private http = inject(HttpClient);
 
-  async getMias(usuarioId: string): Promise<NotificacionModel[]> {
-    const { data, error } = await this.supabase.client
-      .from(this.tabla)
-      .select('*')
-      .eq('usuario_id', usuarioId)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return data as NotificacionModel[];
+  // De la más nueva a la más vieja
+  getMias(): Promise<NotificacionModel[]> {
+    return firstValueFrom(this.http.get<NotificacionModel[]>('/api/usuarios/yo/notificaciones'));
   }
 
   async marcarLeida(id: string): Promise<void> {
-    const { error } = await this.supabase.client.from(this.tabla).update({ leida: true }).eq('id', id);
-    if (error) throw error;
+    await firstValueFrom(this.http.put(`/api/usuarios/yo/notificaciones/${id}/leida`, null));
   }
 
-  async marcarTodasLeidas(usuarioId: string): Promise<void> {
-    const { error } = await this.supabase.client
-      .from(this.tabla)
-      .update({ leida: true })
-      .eq('usuario_id', usuarioId)
-      .eq('leida', false);
-
-    if (error) throw error;
+  async marcarTodasLeidas(): Promise<void> {
+    await firstValueFrom(this.http.put('/api/usuarios/yo/notificaciones/leidas', null));
   }
 }

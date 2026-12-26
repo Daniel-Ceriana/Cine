@@ -19,8 +19,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
-| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta la prueba a mano de las pantallas y publicar |
-| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | Pendiente |
+| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
+| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | En curso. Etapa 1 (validación, reseñas, alertas y notificaciones) hecha (2026-12-26). Falta la etapa 2 (reporte, gráficos, log y sacar Supabase de la web) |
 | P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | Pendiente |
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | Pendiente |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
@@ -45,7 +45,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 
 ## Pendiente al publicar
 
-Al subir P5d y P5e a la rama `nest` (Render publica la API sola):
+Al subir P5d, P5e y la etapa 1 de P5f a la rama `nest` (Render publica la API sola):
 - [x] ~~Cargar `CLOUDINARY_URL` en Render~~ (hecho).
 - [ ] Después de publicar, abrir `/api/promociones-2x1` en la API de Render: tiene que devolver los 7 días.
 - [ ] Revisar que `PROPIETARIO_PASSWORD` tenga 12 caracteres o más, en Render y en `api/.env`: si no, la API no arranca.
@@ -72,8 +72,8 @@ Al subir P5d y P5e a la rama `nest` (Render publica la API sola):
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5e son 148 en 16 archivos, y la API tiene 104
-  unitarias (Vitest) y 166 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde la etapa 1 de P5f son 153 en 17 archivos, y la API tiene 113
+  unitarias (Vitest) y 180 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 

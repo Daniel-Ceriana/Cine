@@ -1,32 +1,25 @@
-import { Service, inject } from '@angular/core';
-import { SupabaseService } from './supabase-service';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { ResultadoCodigo, SeccionValidacion } from '../modelos/validacion-model';
 
-// Validación de entradas y candy por código. Toda la lógica (permisos, horario, un solo uso)
-// está en las funciones SQL; acá solo se las llama.
+// Validación de entradas y candy por código. Las reglas (horario, un solo uso por sector) y los permisos los controla la API.
 @Service()
 export class ValidacionService {
-  private supabase = inject(SupabaseService);
+  private http = inject(HttpClient);
 
   // Muestra qué compra es y si se puede validar ahora, sin modificar nada
-  async consultar(codigo: string, seccion: SeccionValidacion): Promise<ResultadoCodigo> {
-    const { data, error } = await this.supabase.client.rpc('evaluar_codigo', {
-      p_codigo: codigo,
-      p_seccion: seccion,
-    });
-
-    if (error) throw error;
-    return data as ResultadoCodigo;
+  consultar(codigo: string, seccion: SeccionValidacion): Promise<ResultadoCodigo> {
+    return firstValueFrom(this.http.get<ResultadoCodigo>(this.ruta(codigo, seccion)));
   }
 
-  // Marca la sección como usada. Si el código ya se usó, la función SQL lanza un error con el motivo.
-  async validar(codigo: string, seccion: SeccionValidacion): Promise<ResultadoCodigo> {
-    const { data, error } = await this.supabase.client.rpc('validar_codigo', {
-      p_codigo: codigo,
-      p_seccion: seccion,
-    });
+  // Marca el código como usado en ese sector. Si ya se usó, da error con quién y cuándo.
+  validar(codigo: string, seccion: SeccionValidacion): Promise<ResultadoCodigo> {
+    return firstValueFrom(this.http.post<ResultadoCodigo>(this.ruta(codigo, seccion), null));
+  }
 
-    if (error) throw error;
-    return data as ResultadoCodigo;
+  // Lo que se escribió puede traer espacios o barras: encodeURIComponent evita que cambien la dirección
+  private ruta(codigo: string, seccion: SeccionValidacion): string {
+    return `/api/validacion/${seccion}/${encodeURIComponent(codigo.trim())}`;
   }
 }

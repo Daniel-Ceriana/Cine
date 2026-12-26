@@ -1,5 +1,7 @@
 // El catálogo tal como lo devuelve la API. Lo usan los servicios de Nest y los modelos de Angular.
 
+export type TipoButaca = 'normal' | 'accesible' | 'vip';
+
 export type FormatoSala = '2D' | '3D' | '4D' | '5D';
 export type IdiomaFuncion = 'castellano' | 'subtitulada';
 

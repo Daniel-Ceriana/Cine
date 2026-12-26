@@ -4,7 +4,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { Auth } from '../../../services/auth';
 import { confirmarDescartar } from '../../../guards/salida-guard';
 import { ReseniaService } from '../../../services/resenia-service';
-import { MAX_COMENTARIO_RESENIA, PuntuacionPelicula, ReseniaConAutor } from '../../../modelos/resenia-model';
+import { MAX_COMENTARIO_RESENIA, ReseniasDePelicula } from '../../../modelos/resenia-model';
 import { Estrellas } from '../../compartido/estrellas/estrellas';
 import { PuntuacionPipe } from '../../../pipes/pelicula/puntuacion.pipe';
 import { DiaArPipe } from '../../../pipes/comunes/fechas-ar.pipes';
@@ -12,7 +12,7 @@ import { DiaArPipe } from '../../../pipes/comunes/fechas-ar.pipes';
 const RESENIAS_VISIBLES = 5;
 
 // Reseñas de una película: promedio, la reseña propia (si la persona ya la vio) y las de los demás.
-// La base controla que solo reseñe quien vio la película y que haya una reseña por persona.
+// La API controla que solo reseñe quien vio la película y que haya una reseña por persona.
 @Component({
   imports: [Estrellas, FormField, RouterLink, PuntuacionPipe, DiaArPipe],
   selector: 'app-resenias-pelicula',
@@ -27,9 +27,7 @@ export class ReseniasPelicula implements OnInit {
 
   readonly maxComentario = MAX_COMENTARIO_RESENIA;
 
-  resenias = signal<ReseniaConAutor[]>([]);
-  puntuacion = signal<PuntuacionPelicula | null>(null);
-  puedeResenar = signal(false); // la cuenta vio la película
+  private datos = signal<ReseniasDePelicula | null>(null);
   verTodas = signal(false);
   cargando = signal(false);
   guardando = signal(false);
@@ -44,10 +42,12 @@ export class ReseniasPelicula implements OnInit {
   reseniaForm = form(this.model);
 
   tieneSesion = computed(() => this.auth.perfil() !== null);
-  miResenia = computed(() => this.resenias().find((r) => r.usuario_id === this.auth.perfil()?.id) ?? null);
+  promedio = computed(() => this.datos()?.promedio ?? null);
+  cantidad = computed(() => this.datos()?.cantidad ?? 0);
+  puedeResenar = computed(() => this.datos()?.puede_resenar ?? false); // la cuenta vio la película
 
-  // Las de los demás (la propia se ve y se edita arriba)
-  otras = computed(() => this.resenias().filter((r) => r.usuario_id !== this.auth.perfil()?.id));
+  miResenia = computed(() => this.datos()?.mia ?? null);
+  otras = computed(() => this.datos()?.otras ?? []); // las de los demás: la propia se ve y se edita arriba
   visibles = computed(() => (this.verTodas() ? this.otras() : this.otras().slice(0, RESENIAS_VISIBLES)));
 
   faltantes = computed<string[]>(() => {
@@ -66,14 +66,7 @@ export class ReseniasPelicula implements OnInit {
   private async cargar() {
     this.cargando.set(true);
     try {
-      const [resenias, puntuacion, puede] = await Promise.all([
-        this.reseniaService.getDePelicula(this.peliculaId()),
-        this.reseniaService.getPuntuacion(this.peliculaId()),
-        this.tieneSesion() ? this.reseniaService.puedeResenar(this.peliculaId()).catch(() => false) : Promise.resolve(false),
-      ]);
-      this.resenias.set(resenias);
-      this.puntuacion.set(puntuacion);
-      this.puedeResenar.set(puede);
+      this.datos.set(await this.reseniaService.getDePelicula(this.peliculaId()));
       this.cargarFormulario();
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudieron cargar las reseñas');
@@ -94,11 +87,6 @@ export class ReseniasPelicula implements OnInit {
   // Lo consulta la pantalla del detalle (canDeactivate): hay cambios si se escribió algo o se tocaron las estrellas
   puedeSalir(): boolean {
     return confirmarDescartar(this.reseniaForm().dirty() || this.estrellas() !== this.estrellasGuardadas());
-  }
-
-  autor(r: ReseniaConAutor): string {
-    if (!r.profiles) return 'Usuario';
-    return `${r.profiles.nombre} ${r.profiles.apellido.charAt(0)}.`;
   }
 
   async guardar(event: Event) {

@@ -1,3 +1,4 @@
+import type { Rol } from '@picture-house/compartido';
 import { randomUUID } from 'node:crypto';
 import { DataSource, EntityManager, In } from 'typeorm';
 import { ImagenEntidad } from '../archivos/imagen.entity.js';
@@ -9,6 +10,7 @@ import { ComboItemEntidad } from '../candy/combo-item.entity.js';
 import { ComboEntidad } from '../candy/combo.entity.js';
 import { ProductoEntidad } from '../candy/producto.entity.js';
 import { hoyAr, momentoAr, sumarDias } from '../comun/fechas-ar.js';
+import { CompraItemEntidad } from '../compras/compra-item.entity.js';
 import { CompraButaca } from '../compras/compra-butaca.entity.js';
 import { Compra } from '../compras/compra.entity.js';
 import { CreditoMovimiento, PuntosMovimiento } from '../compras/movimientos.entity.js';
@@ -16,6 +18,7 @@ import { FuncionEntidad } from '../funciones/funcion.entity.js';
 import { calcularFinBloqueo } from '../funciones/horarios.js';
 import { GeneroEntidad } from '../peliculas/genero.entity.js';
 import { PeliculaEntidad } from '../peliculas/pelicula.entity.js';
+import { ReseniaEntidad } from '../resenias/resenia.entity.js';
 import { ButacaEntidad } from '../salas/butaca.entity.js';
 import { SalaEntidad } from '../salas/sala.entity.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
@@ -31,6 +34,7 @@ const SALAS = [
   { numero: 2, nombre: 'Sala 2', formato: '3D', precio: 6500 },
   { numero: 3, nombre: 'Sala 3', formato: '4D', precio: 8000 },
   { numero: 4, nombre: 'Sala 4', formato: '5D', precio: 9500 },
+  { numero: 5, nombre: 'Sala 5', formato: '2D', precio: 5500 }, // la función que está por empezar, para probar la validación
 ] as const;
 
 // Qué se da en cada sala, todos los días
@@ -47,6 +51,14 @@ const GRILLA: [sala: number, hora: string, pelicula: string, idioma: 'castellano
   [4, '14:00', 'Cortina Roja', 'castellano'], // se estrena en 3 días y está en preventa
   [4, '17:30', 'Harry Potter y la piedra filosofal', 'castellano'],
   [4, '20:30', 'Terminator 2: El juicio final', 'subtitulada'],
+];
+
+const RESENIAS: [rol: Rol, pelicula: string, estrellas: number, comentario: string | null][] = [
+  ['cliente', 'Pochoclo Galáctico', 5, 'Me reí de principio a fin. Fui con mis sobrinos y quieren volver.'],
+  ['empleado_entradas', 'Pochoclo Galáctico', 4, 'Muy divertida, aunque el final se hace un poco largo.'],
+  ['empleado_candy', 'Pochoclo Galáctico', 4, null],
+  ['admin', 'El Último Proyector', 5, 'Una carta de amor al cine de barrio.'],
+  ['empleado_candy', 'Noche de Estreno', 3, 'Entretenida, pero esperaba más.'],
 ];
 
 // Lo que se vacía antes de cargar. Las cuentas y las sesiones quedan.
@@ -70,6 +82,7 @@ export interface ResumenCarga {
   productos: number;
   combos: number;
   funcionConVentas: string; // para probar la cancelación
+  porEmpezar: { conCandy: string; sinCandy: string }; // códigos para probar la validación
 }
 
 // Vacía el catálogo y las compras y los vuelve a cargar, con fechas relativas a hoy. Todo en una transacción.
@@ -118,6 +131,7 @@ export function cargarDatos(base: DataSource): Promise<ResumenCarga> {
         funciones.push(
           manager.create(FuncionEntidad, {
             peliculaId: pelicula.id,
+            pelicula,
             salaId: sala.id,
             serieId,
             inicio,
@@ -132,10 +146,27 @@ export function cargarDatos(base: DataSource): Promise<ResumenCarga> {
     }
     await manager.save(funciones);
 
-    const { compras, funcionConVentas } = await cargarCompras(manager, funciones);
+    // Empieza en media hora (en múltiplos de 5 minutos), sea la hora que sea: se puede validar desde que se cargan los datos
+    const pelicula = peliculas.find((p) => p.nombre === 'Pochoclo Galáctico')!;
+    const inicio = new Date(Math.ceil((Date.now() + 30 * 60_000) / 300_000) * 300_000);
+    const porEmpezar = await manager.save(
+      manager.create(FuncionEntidad, {
+        peliculaId: pelicula.id,
+        salaId: salas.find((s) => s.numero === 5)!.id,
+        serieId: randomUUID(),
+        inicio,
+        finBloqueo: calcularFinBloqueo(inicio, pelicula.duracionMinutos),
+        idioma: 'castellano',
+        precioBase: 5500,
+        conPreventa: false,
+        activa: true,
+      }),
+    );
+
     const candy = await cargarCandy(manager);
+    const compras = await cargarCompras(manager, funciones, porEmpezar);
     await cargarBeneficios(manager);
-    return { peliculas: peliculas.length, funciones: funciones.length, compras, ...candy, funcionConVentas };
+    return { peliculas: peliculas.length, funciones: funciones.length + 1, ...candy, ...compras };
   });
 }
 
@@ -199,8 +230,8 @@ async function cargarBeneficios(manager: EntityManager): Promise<void> {
   await manager.update(Promocion2x1Entidad, { diaSemana: In(DIAS_2X1) }, { activa: true });
 }
 
-// Compras para probar la cancelación, el mapa de butacas del admin y el ranking
-async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]) {
+// Compras para probar la cancelación, el mapa de butacas del admin, el ranking, la validación y las reseñas
+async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[], porEmpezar: FuncionEntidad) {
   const ahora = Date.now();
   let codigo = 0;
 
@@ -265,11 +296,18 @@ async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]
       { ...base, tipo: 'canje', createdAt: hace(2), puntos: -5000, descripcion: 'Entrada con puntos', compraId: otra.id },
       { ...base, tipo: 'ganado', createdAt: hace(1), puntos: 5000, descripcion: 'Compra de prueba', compraId: otra.id },
     ]);
+    // Fue a ver dos películas: una ya la reseñó y la otra le falta
+    const vistas = ['Pochoclo Galáctico', 'El Último Proyector'].map((n) => pasadas.findLast((f) => f.pelicula.nombre === n)!);
+    for (const [i, f] of vistas.entries()) {
+      const { id } = await comprar(f, ['G10'], { ...deLaCuenta, entradaValidadaAt: f.inicio });
+      const descripcion = `Compra para ${f.pelicula.nombre}`;
+      await manager.insert(PuntosMovimiento, { ...base, tipo: 'ganado', createdAt: hace(3 - i), puntos: f.precioBase, descripcion, compraId: id });
+    }
     await manager.insert(CreditoMovimiento, [
       { ...base, createdAt: hace(10), monto: 4000, descripcion: 'Saldo de prueba' },
       { ...base, createdAt: hace(4), monto: -1500, descripcion: 'Usado en una compra', compraId: una.id },
     ]);
-    await manager.update(Usuario, cliente.id, { puntos: 14_500, credito: 2500 });
+    await manager.update(Usuario, cliente.id, { puntos: 24_500, credito: 2500 });
   }
   await comprar(elegida, ['H8', 'H9', 'H10'], { nombre: 'Marta Sin Cuenta', email: 'marta@example.com' });
   await comprar(elegida, ['S14'], {
@@ -278,5 +316,32 @@ async function cargarCompras(manager: EntityManager, funciones: FuncionEntidad[]
     estado: 'pendiente',
     expiraAt: new Date(ahora + 30 * 60_000), // 30 minutos, para llegar a verla en el mapa
   });
-  return { compras: codigo, funcionConVentas: elegida.id };
+
+  // Las reseñas son de las cuentas demo, y cada una fue a ver la película: es la misma regla que para cualquiera
+  const cuentas = await manager.findBy(Usuario, { tipo: 'demo' });
+  for (const [rol, nombre, estrellas, comentario] of RESENIAS) {
+    const cuenta = cuentas.find((c) => c.rol === rol);
+    const f = pasadas.find((p) => p.pelicula.nombre === nombre);
+    if (!cuenta || !f) continue;
+    if (rol !== 'cliente') {
+      const butaca = `L${10 + cuentas.indexOf(cuenta)}`;
+      await comprar(f, [butaca], { usuarioId: cuenta.id, nombre: `${cuenta.nombre} ${cuenta.apellido}`, email: cuenta.email });
+    }
+    await manager.insert(ReseniaEntidad, { peliculaId: f.peliculaId, usuarioId: cuenta.id, estrellas, comentario });
+  }
+
+  // Dos códigos listos para validar: uno sirve en la puerta y en el candy, y el otro solo en la puerta
+  const total = porEmpezar.precioBase * 2 + 8500 + 2 * 3500;
+  const deCandy = { subtotal: total, total, tieneCandy: true, candySubtotal: 15_500 };
+  const conCandy = await comprar(porEmpezar, ['F10', 'F11'], { nombre: 'Carla Con Candy', email: 'carla@example.com', ...deCandy });
+  await manager.insert(CompraItemEntidad, [
+    { compraId: conCandy.id, nombre: 'Pochoclos grandes', cantidad: 1, precioUnitario: 8500 },
+    { compraId: conCandy.id, nombre: 'Gaseosa', cantidad: 2, precioUnitario: 3500 },
+  ]);
+  const sinCandy = await comprar(porEmpezar, ['F14'], { nombre: 'Sergio Sin Candy', email: 'sergio@example.com' });
+  return {
+    compras: codigo,
+    funcionConVentas: elegida.id,
+    porEmpezar: { conCandy: conCandy.codigo, sinCandy: sinCandy.codigo },
+  };
 }

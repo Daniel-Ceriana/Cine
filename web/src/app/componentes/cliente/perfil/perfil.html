@@ -73,10 +73,6 @@
       <p>Cargando...</p>
     }
 
-    @if (enMigracion && (pestana() === 'peliculas' || pestana() === 'notificaciones')) {
-      <p class="vacio">Las películas vistas y las notificaciones se están mudando al servidor nuevo. Vuelven en las próximas etapas.</p>
-    }
-
     @if (pestana() === 'compras') {
       <section class="compras">
         @if (!cargando() && compras().length === 0) {
@@ -93,7 +89,7 @@
       </section>
     }
 
-    @if (pestana() === 'peliculas' && !enMigracion) {
+    @if (pestana() === 'peliculas') {
       <section class="peliculas">
         <p class="peliculas__intro">
           Las películas que ya viste y las reseñas que dejaste.
@@ -212,7 +208,7 @@
       </section>
     }
 
-    @if (pestana() === 'notificaciones' && !enMigracion) {
+    @if (pestana() === 'notificaciones') {
       <section class="bloque ticket">
         <div class="bloque__encabezado">
           <h2>Notificaciones</h2>

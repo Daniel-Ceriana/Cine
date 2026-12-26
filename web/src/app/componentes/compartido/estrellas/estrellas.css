@@ -6,7 +6,7 @@
 .estrellas {
     position: relative;
     display: inline-block;
-    font-size: 1.1rem;
+    font-size: 1.8rem;
     line-height: 1;
     letter-spacing: 2px;
     white-space: nowrap;
@@ -38,7 +38,7 @@
     border: none;
     box-shadow: none;
     color: var(--crema-borde);
-    font-size: 1.8rem;
+    font-size: 2.8rem;
     line-height: 1;
     cursor: pointer;
 }

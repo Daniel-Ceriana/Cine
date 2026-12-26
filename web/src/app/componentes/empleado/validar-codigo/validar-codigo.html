@@ -25,7 +25,7 @@
   }
 
   <!-- Validación recién hecha -->
-  @if (confirmado(); as ok) {
+  @if (confirmado()?.compra; as ok) {
     <section class="resultado resultado--ok ticket" role="status">
       <h2>{{ textos.exito }}</h2>
       <p class="texto-ticket">{{ ok.pelicula }} · {{ ok.inicio | horaAr }} hs · Sala {{ ok.sala_numero }}</p>
@@ -36,49 +36,44 @@
 
   <!-- Compra encontrada (todavía sin confirmar) -->
   @if (resultado(); as r) {
-    @if (!r.encontrada) {
-      <section class="resultado resultado--error ticket" role="alert">
-        <h2>Código no válido</h2>
-        <p>{{ r.motivo }}</p>
-      </section>
-    } @else {
+    @if (r.compra; as c) {
       <section class="resultado ticket" [class.resultado--error]="!r.puede_validar">
-        <h2>{{ r.pelicula }}</h2>
+        <h2>{{ c.pelicula }}</h2>
 
         <dl class="resultado__datos">
           <dt>Función</dt>
-          <dd class="texto-ticket">{{ r.inicio | diaAr }} · {{ r.inicio | horaAr }} hs</dd>
+          <dd class="texto-ticket">{{ c.inicio | diaAr }} · {{ c.inicio | horaAr }} hs</dd>
           <dt>Sala</dt>
-          <dd class="texto-ticket">Sala {{ r.sala_numero }} · {{ r.formato | formatoSala }} · {{ r.idioma | idiomaFuncion }}</dd>
-          <dt>{{ r.butacas!.length === 1 ? 'Butaca' : 'Butacas' }}</dt>
+          <dd class="texto-ticket">Sala {{ c.sala_numero }} · {{ c.formato | formatoSala }} · {{ c.idioma | idiomaFuncion }}</dd>
+          <dt>{{ c.butacas.length === 1 ? 'Butaca' : 'Butacas' }}</dt>
           <dd class="texto-ticket">
-            @for (b of r.butacas; track b.codigo; let ultima = $last) {
+            @for (b of c.butacas; track b.codigo; let ultima = $last) {
               {{ b.codigo }}@if (b.tipo !== 'normal') { ({{ b.tipo | tipoButaca }}) }@if (!ultima) {, }
             }
           </dd>
-          @if (seccion === 'candy' && r.combos?.length) {
+          @if (seccion === 'candy' && c.combos.length) {
             <dt>Combos</dt>
             <dd class="texto-ticket">
-              @for (c of r.combos; track c.nombre; let ultimo = $last) {
-                {{ c.cantidad }} × {{ c.nombre }}@if (!ultimo) {, }
+              @for (k of c.combos; track k.nombre; let ultimo = $last) {
+                {{ k.cantidad }} × {{ k.nombre }}@if (!ultimo) {, }
               }
             </dd>
           }
-          @if (seccion === 'candy' && r.productos?.length) {
+          @if (seccion === 'candy' && c.productos.length) {
             <dt>Entregar</dt>
             <dd class="texto-ticket">
-              @for (p of r.productos; track p.nombre; let ultimo = $last) {
+              @for (p of c.productos; track p.nombre; let ultimo = $last) {
                 {{ p.cantidad }} × {{ p.nombre }}@if (!ultimo) {, }
               }
             </dd>
           }
           <dt>A nombre de</dt>
-          <dd>{{ r.comprador }}</dd>
+          <dd>{{ c.comprador ?? '—' }}</dd>
         </dl>
 
-        @if (r.restriccion_edad! > 0) {
+        @if (c.restriccion_edad > 0) {
           <p class="aviso aviso--edad">
-            Película {{ r.restriccion_edad | restriccionEdad }}: verificá que asista un adulto.
+            Película {{ c.restriccion_edad | restriccionEdad }}: verificá que asista un adulto.
           </p>
         }
 
@@ -90,6 +85,11 @@
           <p class="resultado__motivo" role="alert">{{ r.motivo }}</p>
           <button type="button" class="btn--secundario" (click)="limpiar()">Probar otro código</button>
         }
+      </section>
+    } @else {
+      <section class="resultado resultado--error ticket" role="alert">
+        <h2>Código no válido</h2>
+        <p>{{ r.motivo }}</p>
       </section>
     }
   }

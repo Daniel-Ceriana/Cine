@@ -72,11 +72,12 @@
 }
 
 .resultado__datos dt {
-    font-size: var(--font-xsmall);
+    font-size: 1.5rem;
     color: var(--tinta-suave);
 }
 
 .resultado__datos dd {
+    font-size: 1.8rem; /* lo que hay que controlar o entregar: se tiene que leer de lejos */
     font-weight: 600;
 }
 

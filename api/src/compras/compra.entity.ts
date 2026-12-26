@@ -93,8 +93,14 @@ export class Compra {
   @Column({ name: 'entrada_validada_at', type: 'timestamptz', nullable: true })
   entradaValidadaAt!: Date | null;
 
+  @Column({ name: 'entrada_validada_por', type: 'uuid', nullable: true })
+  entradaValidadaPor!: string | null; // null también si la cuenta se borró
+
   @Column({ name: 'candy_entregado_at', type: 'timestamptz', nullable: true })
   candyEntregadoAt!: Date | null;
+
+  @Column({ name: 'candy_entregado_por', type: 'uuid', nullable: true })
+  candyEntregadoPor!: string | null;
 
   @Column({ name: 'cancelada_at', type: 'timestamptz', nullable: true })
   canceladaAt!: Date | null;

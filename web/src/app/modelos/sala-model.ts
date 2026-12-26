@@ -1,13 +1,11 @@
-import type { FormatoSala, Sala } from '@picture-house/compartido';
+import type { FormatoSala, Sala, TipoButaca } from '@picture-house/compartido';
 
 // Los mismos tipos que usa la API (carpeta compartido/)
-export type { FormatoSala, SalaConFunciones } from '@picture-house/compartido';
+export type { FormatoSala, SalaConFunciones, TipoButaca } from '@picture-house/compartido';
 export type SalaModel = Sala;
 
 // lo que se manda al crear/modificar (id y created_at los pone la base)
 export type SalaPayload = Omit<SalaModel, 'id' | 'created_at'>;
-
-export type TipoButaca = 'normal' | 'accesible' | 'vip';
 
 export interface SalaModelForm {
   numero: number | null; // null = sin cargar

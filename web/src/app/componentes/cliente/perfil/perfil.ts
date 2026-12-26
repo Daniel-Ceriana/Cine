@@ -8,10 +8,9 @@ import { CreditoService } from '../../../services/credito-service';
 import { ConfiguracionService } from '../../../services/configuracion-service';
 import { ReseniaService } from '../../../services/resenia-service';
 import { AlertaService } from '../../../services/alerta-service';
-import { PeliculaService } from '../../../services/peliculas-service';
 import { TarjetaCompra } from '../../compartido/tarjeta-compra/tarjeta-compra';
 import { Estrellas } from '../../compartido/estrellas/estrellas';
-import { MiPeliculaConDatos } from '../../../modelos/resenia-model';
+import { MiPelicula } from '../../../modelos/resenia-model';
 import { CompraDetalle } from '../../../modelos/compra-model';
 import { MovimientoCredito } from '../../../modelos/credito-model';
 import { MovimientoPuntos } from '../../../modelos/puntos-model';
@@ -41,14 +40,9 @@ export class Perfil implements OnInit {
   private configuracionService = inject(ConfiguracionService);
   private reseniaService = inject(ReseniaService);
   private alertaService = inject(AlertaService);
-  private peliculaService = inject(PeliculaService);
 
   perfil = this.auth.perfil;
   email = computed(() => this.perfil()?.email ?? '');
-
-  // Migración a NestJS: "Mis películas" y las notificaciones siguen en Supabase, que no conoce esta sesión. Hasta que se migren
-  // (P5f) esas pestañas muestran un aviso en vez de sus datos.
-  readonly enMigracion: boolean = true;
 
   pestana = signal<Pestana>('compras');
   filtro = signal<FiltroMovimientos>('todos');
@@ -57,7 +51,7 @@ export class Perfil implements OnInit {
   movimientos = signal<MovimientoPuntos[]>([]);
   notificaciones = signal<NotificacionModel[]>([]);
   compras = signal<CompraDetalle[]>([]);
-  misPeliculas = signal<MiPeliculaConDatos[]>([]);
+  misPeliculas = signal<MiPelicula[]>([]);
   movimientosCredito = signal<MovimientoCredito[]>([]);
   horasCancelacion = signal(2);
   cancelandoId = signal<string | null>(null);
@@ -76,32 +70,27 @@ export class Perfil implements OnInit {
   noLeidas = computed(() => this.notificaciones().filter((n) => !n.leida).length);
 
   async ngOnInit() {
-    const id = this.perfil()?.id;
-    if (!id) return;
+    if (!this.perfil()) return;
 
     this.cargando.set(true);
     try {
+      // primero se generan los avisos de estrenos cuya venta ya abrió, así aparecen en las notificaciones
+      await this.alertaService.revisar().catch(() => {});
+
       // el saldo se relee por si cambió desde que se abrió la aplicación (ej.: después de una compra)
-      const [compras, horas, movimientos, movimientosCredito] = await Promise.all([
+      const [compras, horas, movimientos, movimientosCredito, notificaciones, misPeliculas] = await Promise.all([
         this.compraService.getMias(),
         this.configuracionService.getValor('horas_cancelacion').catch(() => 2),
         this.puntosService.getMovimientos(),
         this.creditoService.getMovimientos(),
+        this.notificacionService.getMias(),
+        this.reseniaService.getMisPeliculas(),
         this.auth.refrescarPerfil(),
       ]);
       this.compras.set(compras);
       this.horasCancelacion.set(horas);
       this.movimientos.set(movimientos);
       this.movimientosCredito.set(movimientosCredito);
-      if (this.enMigracion) return;
-
-      // primero se generan los avisos de estrenos cuya venta ya abrió, así aparecen en las notificaciones
-      await this.alertaService.revisar().catch(() => 0);
-
-      const [notificaciones, misPeliculas] = await Promise.all([
-        this.notificacionService.getMias(id),
-        this.cargarMisPeliculas(),
-      ]);
       this.notificaciones.set(notificaciones);
       this.misPeliculas.set(misPeliculas);
     } catch (e: any) {
@@ -111,26 +100,14 @@ export class Perfil implements OnInit {
     }
   }
 
-  // Las películas que vio la cuenta (la base decide cuáles) con su nombre, su póster y su reseña si hizo una
-  private async cargarMisPeliculas(): Promise<MiPeliculaConDatos[]> {
-    const vistas = await this.reseniaService.getMisPeliculas();
-    if (vistas.length === 0) return [];
-
-    const datos = await this.peliculaService.getResumenPorIds(vistas.map((v) => v.pelicula_id));
-    const porId = new Map(datos.map((d) => [d.id, d]));
-    return vistas
-      .filter((v) => porId.has(v.pelicula_id))
-      .map((v) => ({ ...v, nombre: porId.get(v.pelicula_id)!.nombre, imagen_url: porId.get(v.pelicula_id)!.imagen_url }));
-  }
-
-  async eliminarResenia(pelicula: MiPeliculaConDatos) {
+  async eliminarResenia(pelicula: MiPelicula) {
     if (!confirm(`¿Eliminar tu reseña de ${pelicula.nombre}?`)) return;
 
     this.errorMsg.set('');
     this.okMsg.set('');
     try {
       await this.reseniaService.eliminar(pelicula.pelicula_id);
-      this.misPeliculas.set(await this.cargarMisPeliculas());
+      this.misPeliculas.set(await this.reseniaService.getMisPeliculas());
       this.okMsg.set('Se eliminó tu reseña.');
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo eliminar la reseña');
@@ -148,10 +125,9 @@ export class Perfil implements OnInit {
   }
 
   async marcarTodasLeidas() {
-    const id = this.perfil()?.id;
-    if (!id || this.noLeidas() === 0) return;
+    if (this.noLeidas() === 0) return;
     try {
-      await this.notificacionService.marcarTodasLeidas(id);
+      await this.notificacionService.marcarTodasLeidas();
       this.notificaciones.update((lista) => lista.map((x) => ({ ...x, leida: true })));
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudieron marcar como leídas');
@@ -161,24 +137,22 @@ export class Perfil implements OnInit {
   // Cancela la compra: la API libera las butacas, acredita el crédito y devuelve/quita los puntos.
   // Después se vuelve a leer todo lo que cambió (compras, saldos, historiales y el aviso nuevo).
   async cancelarCompra(compra: CompraDetalle) {
-    const id = this.perfil()?.id;
-    if (!id) return;
-
     this.errorMsg.set('');
     this.okMsg.set('');
     this.cancelandoId.set(compra.id);
     try {
       await this.compraService.cancelar(compra.id);
-      const [compras, movimientosCredito, movimientos] = await Promise.all([
+      const [compras, movimientosCredito, movimientos, notificaciones] = await Promise.all([
         this.compraService.getMias(),
         this.creditoService.getMovimientos(),
         this.puntosService.getMovimientos(),
+        this.notificacionService.getMias(),
         this.auth.refrescarPerfil(),
       ]);
       this.compras.set(compras);
       this.movimientosCredito.set(movimientosCredito);
       this.movimientos.set(movimientos);
-      if (!this.enMigracion) this.notificaciones.set(await this.notificacionService.getMias(id));
+      this.notificaciones.set(notificaciones);
       this.okMsg.set('Compra cancelada. El crédito ya está en tu cuenta.');
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cancelar la compra');

@@ -8,6 +8,7 @@ import { CategoriaEntidad } from '../candy/categoria.entity.js';
 import { ComboItemEntidad } from '../candy/combo-item.entity.js';
 import { ComboEntidad } from '../candy/combo.entity.js';
 import { ProductoEntidad } from '../candy/producto.entity.js';
+import { AlertaEstreno } from '../avisos/alerta-estreno.entity.js';
 import { Notificacion } from '../avisos/notificacion.entity.js';
 import { CompraButaca } from '../compras/compra-butaca.entity.js';
 import { CompraCombo } from '../compras/compra-combo.entity.js';
@@ -19,6 +20,7 @@ import { LogActividad } from '../log/log-actividad.entity.js';
 import { GeneroEntidad } from '../peliculas/genero.entity.js';
 import { PeliculaEntidad } from '../peliculas/pelicula.entity.js';
 import { ReglaVenta } from '../reglas-venta/regla-venta.entity.js';
+import { ReseniaEntidad } from '../resenias/resenia.entity.js';
 import { ButacaEntidad } from '../salas/butaca.entity.js';
 import { SalaEntidad } from '../salas/sala.entity.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
@@ -60,6 +62,8 @@ export function opcionesBaseDeDatos(url: string): DataSourceOptions {
       PuntosMovimiento,
       CreditoMovimiento,
       Notificacion,
+      AlertaEstreno,
+      ReseniaEntidad,
     ],
     migrations: [
       Inicial1797897600000,

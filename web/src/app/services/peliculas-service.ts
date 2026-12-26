@@ -3,13 +3,11 @@ import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ResumenCancelacion } from '../modelos/funcion-model';
 import { Genero, PeliculaConGeneros, PeliculaPayload } from '../modelos/pelicula-model';
-import { SupabaseService } from './supabase-service';
 
 // Las películas salen de la API. Las rutas públicas solo muestran las activas; las de /admin, todas (y piden rol admin).
 @Service()
 export class PeliculaService {
   private http = inject(HttpClient);
-  private supabase = inject(SupabaseService);
 
   getAll(soloActivas = false): Promise<PeliculaConGeneros[]> {
     return firstValueFrom(this.http.get<PeliculaConGeneros[]>(soloActivas ? '/api/peliculas' : '/api/admin/peliculas'));
@@ -49,16 +47,5 @@ export class PeliculaService {
 
   modificar(id: string, payload: PeliculaPayload): Promise<PeliculaConGeneros> {
     return firstValueFrom(this.http.put<PeliculaConGeneros>(`/api/admin/peliculas/${id}`, payload));
-  }
-
-  // ---- Pendiente de migrar (P5f) ----
-
-  // Nombre y póster de varias películas a la vez, para "Mis películas" del perfil. Hoy no se llama: esa pestaña muestra el
-  // aviso de mudanza.
-  async getResumenPorIds(ids: string[]): Promise<{ id: string; nombre: string; imagen_url: string }[]> {
-    const { data, error } = await this.supabase.client.from('peliculas').select('id, nombre, imagen_url').in('id', ids);
-
-    if (error) throw error;
-    return data as { id: string; nombre: string; imagen_url: string }[];
   }
 }

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
+import { AvisosModule } from './avisos/avisos.module.js';
 import { BeneficiosModule } from './beneficios/beneficios.module.js';
 import { opcionesBaseDeDatos } from './base-de-datos/opciones.js';
 import { CandyModule } from './candy/candy.module.js';
@@ -11,9 +12,11 @@ import { FuncionesModule } from './funciones/funciones.module.js';
 import { LogModule } from './log/log.module.js';
 import { PeliculasModule } from './peliculas/peliculas.module.js';
 import { ReglasVentaModule } from './reglas-venta/reglas-venta.module.js';
+import { ReseniasModule } from './resenias/resenias.module.js';
 import { SalasModule } from './salas/salas.module.js';
 import { SaludModule } from './salud/salud.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
+import { ValidacionModule } from './validacion/validacion.module.js';
 
 // Módulo raíz: Nest arranca desde acá y arma el árbol con todos los módulos que importa.
 @Module({
@@ -39,6 +42,9 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     CandyModule,
     BeneficiosModule,
     ComprasModule,
+    ValidacionModule,
+    ReseniasModule,
+    AvisosModule,
     LogModule,
     SaludModule,
   ],
