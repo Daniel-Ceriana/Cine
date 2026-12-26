@@ -1,0 +1,7 @@
+.demo {
+    padding: var(--spacing-8) var(--spacing-16);
+    background-color: var(--mostaza);
+    color: var(--bordo);
+    font-size: 1.4rem;
+    text-align: center;
+}

@@ -42,6 +42,16 @@
     </form>
   }
 
+  @if (puedeReiniciar()) {
+    <section class="demo" aria-labelledby="demo-titulo">
+      <h2 id="demo-titulo" class="demo__titulo">Demo</h2>
+      <p>Se reinicia sola 4 horas después del primer cambio y todos los días a las 5:00.</p>
+      <button type="button" class="btn btn--secundario" (click)="reiniciarDemo()" [disabled]="reiniciando()">
+        {{ reiniciando() ? 'Reiniciando...' : 'Reiniciar ahora' }}
+      </button>
+    </section>
+  }
+
   @if (errorMsg()) {
     <p class="error aviso-error" role="alert">{{ errorMsg() }}</p>
   }

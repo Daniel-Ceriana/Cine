@@ -5,6 +5,7 @@ import { UsuarioActual } from '../auth/decoradores/usuario-actual.decorator.js';
 import type { UsuarioSesion } from '../auth/usuario-sesion.js';
 import { AlertasService } from './alertas.service.js';
 import { NotificacionesService } from './notificaciones.service.js';
+import { SinCambios } from '../demo/sin-cambios.decorator.js';
 
 @ApiTags('mis avisos')
 @ApiBearerAuth()
@@ -42,6 +43,7 @@ export class AvisosController {
   }
 
   @Post('alertas/revisar')
+  @SinCambios()
   @HttpCode(204)
   @ApiOperation({ summary: 'Generar los avisos de las películas cuya venta ya abrió' })
   revisar(@UsuarioActual() { id }: UsuarioSesion): Promise<void> {

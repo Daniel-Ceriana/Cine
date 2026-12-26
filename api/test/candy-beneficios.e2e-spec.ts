@@ -33,7 +33,7 @@ describe('Candy y beneficios (e2e)', () => {
     await base.query('update promociones_2x1 set activa = false');
     await base.query(`insert into cupones (nombre, tipo, porcentaje) values ('Primera compra', 'primera_compra', 20)`);
     await base.query(`insert into recompensas (nombre, tipo, costo_puntos) values ('Entrada', 'entrada', 5000)`);
-    await base.query(`insert into imagenes (url, nombre, carpeta) values ('${FOTO}', 'Gaseosa', 'productos')`);
+    await base.query(`insert into imagenes (url, nombre, carpeta, base) values ('${FOTO}', 'Gaseosa', 'productos', true)`);
     await app.get(CuentasInicialesService).onApplicationBootstrap();
     admin = await tokenDe('admin');
   });

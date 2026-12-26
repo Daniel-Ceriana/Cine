@@ -20,8 +20,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
-| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas. La 1 está probada a mano; falta probar la 2 (reporte, gráficos, log y web sin Supabase) y publicarla en Render |
-| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | Pendiente |
+| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas, probadas a mano. Falta publicarla en Render |
+| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | En curso. Etapa 1 (pósteres, reinicio, cartel y acceso rápido) programada (2026-12-26), falta probarla a mano. Falta la etapa 2 (moderación, emails tapados, aviso en el registro, límite general y borrar fotos) |
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | Pendiente |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
@@ -53,6 +53,8 @@ Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
   hasta P5g.
 - [ ] Abrir en la API de Render `/api/funciones/<id>/butacas/eventos`: la conexión tiene que quedar abierta y mandar el mapa. El mapa en
   vivo solo se probó en local, sin el proxy de Render en el medio.
+- [ ] Recién con la etapa 2 de P5g lista, poner `MODO_DEMO=si` y `ACCESO_RAPIDO=si` en Render. **Con `MODO_DEMO=si` la API vacía la base de Neon** y carga los
+  datos originales. En el registro de Render tiene que aparecer "Demo al día (… ms)": anotar cuánto tardó (en local, 0,3 s).
 - La web publicada (Firebase) no cambia. **No hacer `firebase deploy` desde `nest`.**
 
 ## Dónde está cada cosa
@@ -61,7 +63,7 @@ Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
 - `docs-tp/README-TP.md`: el README largo del TP (arquitectura, decisiones, base de datos, seguridad, despliegue).
 - `docs-tp/REQUERIMIENTOS.md` y `docs-tp/Requerimientos.odt`: alcance académico. **No se editan** salvo para
   corregir enlaces (es el registro de lo que pidió la facultad).
-- **Estructura desde P5a (npm workspaces):** `web/` (Angular; desde P5f usa solo la API, salvo los pósteres, que siguen en Supabase hasta P5g), `api/` (NestJS) y
+- **Estructura desde P5a (npm workspaces):** `web/` (Angular; desde P5f usa solo la API), `api/` (NestJS) y
   `compartido/` (solo tipos que usan las dos). `docker-compose.yml` en la raíz levanta el Postgres local. Cómo levantar
   todo: `README.md`. La API publicada (rama `nest`) está en Render y la base en Neon.
 - `supabase/` (se sube): scripts SQL numerados, hasta `021_ocupacion_por_horario.sql`. Quedan de referencia hasta P5h.
@@ -72,8 +74,8 @@ Al subir P5d, P5e y P5f a la rama `nest` (Render publica la API sola):
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5f son 155 en 18 archivos, y la API tiene 113
-  unitarias (Vitest) y 200 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde la etapa 1 de P5g son 158 en 19 archivos, y la API tiene 119
+  unitarias (Vitest) y 211 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
 
@@ -648,13 +650,10 @@ En la API, `DELETE /api/admin/imagenes/:id`.
   la fila de la imagen hasta terminar de guardar.
 - **Orden:** primero la base (con el renglón del log, en la misma transacción) y después Cloudinary. Al revés que al subir: si
   falla Cloudinary queda un archivo de más que nadie ve, y no una imagen rota.
-- **Imágenes base:** las que vienen con el proyecto no se borran, solo las subidas. Hoy se distinguen por `public_id`, pero en P5g
-  las base también van a estar en Cloudinary: ahí va a hacer falta otra marca.
+- **Imágenes base:** las que vienen con el proyecto no se borran, solo las subidas. Se distinguen por la columna
+  `imagenes.base` (P5g, etapa 1).
 
-**A decidir:** si borra cualquier admin o solo el propietario. Propuesta: solo el propietario, que es el único que sube; en la demo
-pública cualquiera entra como admin.
-
-**Cuándo:** antes de P5g o junto con ella, que es donde se cargan las imágenes base.
+**Decidido (2026-12-26):** borra solo el propietario, que es el único que sube. Se hace en la etapa 2 de P5g.
 
 ## Ideas para después (fuera de alcance)
 

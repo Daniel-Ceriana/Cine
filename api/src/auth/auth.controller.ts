@@ -13,6 +13,7 @@ import { AccesoRapidoDto } from './dto/acceso-rapido.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { SesionAbierta, SesionesService } from './sesiones.service.js';
+import { SinCambios } from '../demo/sin-cambios.decorator.js';
 
 const UN_MINUTO = 60_000;
 
@@ -43,6 +44,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @SinCambios()
   @HttpCode(200) // un POST responde 201 (creado) por defecto
   @Throttle({ default: { limit: 10, ttl: UN_MINUTO } })
   @ApiOperation({ summary: 'Entrar con email y contraseña' })
@@ -51,6 +53,7 @@ export class AuthController {
   }
 
   @Post('acceso-rapido')
+  @SinCambios()
   @HttpCode(200)
   @ApiOperation({ summary: 'Entrar a una cuenta demo eligiendo el rol (404 si ACCESO_RAPIDO está en "no")' })
   async accesoRapido(
@@ -61,6 +64,7 @@ export class AuthController {
   }
 
   @Post('renovar')
+  @SinCambios()
   @HttpCode(200)
   @ApiOperation({ summary: 'Cambiar la cookie de sesión por un token corto nuevo' })
   async renovar(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<RespuestaSesion> {
@@ -73,6 +77,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @SinCambios()
   @HttpCode(204) // sin contenido
   @ApiOperation({ summary: 'Cerrar la sesión de este dispositivo' })
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {

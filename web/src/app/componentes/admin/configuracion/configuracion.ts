@@ -1,5 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ConfirmarSalida, confirmarDescartar } from '../../../guards/salida-guard';
+import { Auth } from '../../../services/auth';
+import { DemoService } from '../../../services/demo-service';
 import { ConfiguracionService } from '../../../services/configuracion-service';
 
 // Cómo se muestra cada valor de la tabla configuracion y qué se acepta
@@ -21,7 +23,7 @@ const REGLAS: Regla[] = [
   { clave: 'horas_cancelacion', nombre: 'Una compra se puede cancelar hasta', unidad: 'horas antes de la función', minimo: 0, maximo: 72, entero: true },
 ];
 
-// El admin cambia las reglas de la venta. La base las lee en cada reserva y cancelación: valen desde que se guardan.
+// El admin cambia las reglas de la venta. La API las lee en cada reserva y cancelación: valen desde que se guardan.
 @Component({
   selector: 'app-configuracion',
   styleUrls: ['../estilosAdmin/lista-admin.css', './configuracion.css'],
@@ -29,6 +31,8 @@ const REGLAS: Regla[] = [
 })
 export class Configuracion implements OnInit, ConfirmarSalida {
   private configuracionService = inject(ConfiguracionService);
+  private auth = inject(Auth);
+  private demo = inject(DemoService);
 
   // Los valores por clave: lo que está en la base y lo que se está escribiendo (null = campo vacío)
   private guardados = signal<Record<string, number>>({});
@@ -38,6 +42,10 @@ export class Configuracion implements OnInit, ConfirmarSalida {
   guardando = signal(false);
   errorMsg = signal('');
   okMsg = signal('');
+
+  // Lo controla la API; acá solo se decide si se muestra
+  puedeReiniciar = computed(() => this.demo.activa() && this.auth.perfil()?.tipo === 'propietario');
+  reiniciando = signal(false);
 
   // Solo las reglas que existen en la base
   reglas = computed(() => REGLAS.filter((r) => r.clave in this.guardados()));
@@ -55,6 +63,20 @@ export class Configuracion implements OnInit, ConfirmarSalida {
       this.errorMsg.set(e?.message ?? 'No se pudieron cargar las opciones');
     } finally {
       this.cargando.set(false);
+    }
+  }
+
+  // Si sale bien no hace falta decir nada acá: aparece el aviso general de que la demo se reinició
+  async reiniciarDemo() {
+    if (!confirm('¿Volver la demo a su versión original?\n\nSe borran las compras, los cambios y las cuentas registradas.')) return;
+    this.errorMsg.set('');
+    this.reiniciando.set(true);
+    try {
+      await this.demo.reiniciar();
+    } catch (e: any) {
+      this.errorMsg.set(e?.message ?? 'No se pudo reiniciar la demo');
+    } finally {
+      this.reiniciando.set(false);
     }
   }
 

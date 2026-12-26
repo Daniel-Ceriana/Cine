@@ -30,6 +30,7 @@ Object.assign(process.env, {
   JWT_SECRET: 'clave-solo-para-las-pruebas-e2e-0123456789',
   ENTORNO: 'produccion', // así se prueba también que la cookie sale con Secure
   ACCESO_RAPIDO: 'si',
+  MODO_DEMO: 'no', // si no, cada prueba arrancaría vaciando y cargando la base
   PROPIETARIO_EMAIL: 'dueno@example.com',
   PROPIETARIO_PASSWORD: 'clave-del-propietario',
 });

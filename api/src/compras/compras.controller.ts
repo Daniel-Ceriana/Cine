@@ -25,6 +25,7 @@ import { BuscarEntradaDto, ButacasDto, CalcularDto, EleccionDto, PagarDto, Reser
 import { MapaService } from './mapa.service.js';
 import { PagosService } from './pagos.service.js';
 import { ReservasService } from './reservas.service.js';
+import { SinCambios } from '../demo/sin-cambios.decorator.js';
 
 const UN_MINUTO = 60_000;
 
@@ -67,6 +68,7 @@ export class ReservasController {
   ) {}
 
   @Post('calculo')
+  @SinCambios()
   @HttpCode(200)
   @ApiOperation({ summary: 'Cuánto saldría una compra (no reserva nada)' })
   calcular(@Body() dto: CalcularDto, @UsuarioOpcional() sesion: UsuarioSesion | null): Promise<CalculoCompra> {
@@ -136,6 +138,7 @@ export class EntradasController {
 
   // Es una consulta, pero va con POST: en la dirección, el email quedaría en los registros de los intermediarios
   @Post('buscar')
+  @SinCambios()
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: UN_MINUTO } })
   @ApiOperation({ summary: 'Recuperar una entrada comprada sin cuenta, con su código y su email' })

@@ -29,7 +29,11 @@ export class CuentasInicialesService implements OnApplicationBootstrap {
     private readonly config: ConfigService<VariablesEntorno, true>,
   ) {}
 
-  async onApplicationBootstrap(): Promise<void> {
+  onApplicationBootstrap(): Promise<void> {
+    return this.asegurar();
+  }
+
+  async asegurar(): Promise<void> {
     if (this.config.get('ACCESO_RAPIDO', { infer: true }) === 'si') await this.asegurarDemo();
     await this.asegurarPropietario();
   }

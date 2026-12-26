@@ -7,6 +7,7 @@ import { UsuarioActual } from '../auth/decoradores/usuario-actual.decorator.js';
 import type { UsuarioSesion } from '../auth/usuario-sesion.js';
 import { CrearFuncionesDto, FiltroFuncionesDto, ModificarFuncionesDto, ResumenCancelacionDto } from './dto/funciones.dto.js';
 import { FuncionesService } from './funciones.service.js';
+import { SinCambios } from '../demo/sin-cambios.decorator.js';
 
 @ApiTags('funciones')
 @Publico()
@@ -71,6 +72,7 @@ export class AdminFuncionesController {
 
   // Es una consulta, pero va con POST porque la lista de ids puede no entrar en la dirección
   @Post('resumen-cancelacion')
+  @SinCambios()
   @HttpCode(200)
   @ApiOperation({ summary: 'Qué pasaría si se cancelan estas funciones (no cambia nada)' })
   resumen(@Body() { ids }: ResumenCancelacionDto): Promise<ResumenCancelacion> {

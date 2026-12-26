@@ -45,7 +45,7 @@ describe('Catálogo (e2e)', () => {
     await base.query(`update configuracion set valor = 5 where clave = 'minutos_reserva'`);
     await app.get(CuentasInicialesService).onApplicationBootstrap();
     await base.query(`insert into generos (id, nombre) values (1, 'Acción'), (2, 'Drama')`);
-    await base.query(`insert into imagenes (url, nombre, carpeta) values ('${POSTER}', 'Póster', 'peliculas')`);
+    await base.query(`insert into imagenes (url, nombre, carpeta, base) values ('${POSTER}', 'Póster', 'peliculas', true)`);
     await base.query(`insert into butacas values ('A1', 'A', 1, 1, 'normal'), ('A2', 'A', 1, 2, 'normal'), ('A3', 'A', 1, 3, 'normal')`);
     admin = await tokenDe('admin');
   });

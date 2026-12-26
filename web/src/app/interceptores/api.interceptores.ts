@@ -1,7 +1,8 @@
-import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, finalize, from, switchMap, throwError } from 'rxjs';
+import { catchError, finalize, from, switchMap, tap, throwError } from 'rxjs';
 import { Auth } from '../services/auth';
+import { DemoService } from '../services/demo-service';
 import { ServidorService } from '../services/servidor-service';
 import { ErrorApi } from './error-api';
 
@@ -47,4 +48,14 @@ export const sesionInterceptor: HttpInterceptorFn = (pedido, siguiente) => {
       return from(renovado).pipe(switchMap((ok) => (ok ? siguiente(conToken()) : throwError(() => e))));
     }),
   );
+};
+
+// Capa 4: le pasa a DemoService la huella que viene en cada respuesta, también en los errores
+export const demoInterceptor: HttpInterceptorFn = (pedido, siguiente) => {
+  if (!esDeLaApi(pedido)) return siguiente(pedido);
+  const demo = inject(DemoService);
+  const mirar = (e: unknown) => {
+    if (e instanceof HttpResponse || e instanceof HttpErrorResponse) demo.mirarHuella(e.headers.get('X-Demo'));
+  };
+  return siguiente(pedido).pipe(tap({ next: (e) => mirar(e), error: (e) => mirar(e) }));
 };

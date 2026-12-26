@@ -46,7 +46,7 @@ describe('Compra (e2e)', () => {
     await base.query(`insert into recompensas (nombre, tipo, costo_puntos) values ('Entrada', 'entrada', 5000)`);
     await base.query(`insert into generos (id, nombre) values (1, 'Acción')`);
     await base.query(
-      `insert into imagenes (url, nombre, carpeta) values ('${FOTO}', 'Foto', 'productos'), ('/p.jpg', 'Póster', 'peliculas')`,
+      `insert into imagenes (url, nombre, carpeta, base) values ('${FOTO}', 'Foto', 'productos', true), ('/p.jpg', 'Póster', 'peliculas', true)`,
     );
     await base.query(`insert into butacas values ('A1', 'A', 1, 1, 'normal'), ('A2', 'A', 1, 2, 'normal'), ('A3', 'A', 1, 3, 'normal'),
       ('A4', 'A', 1, 4, 'normal'), ('A10', 'A', 1, 10, 'normal'), ('V1', 'V', 2, 1, 'vip')`);

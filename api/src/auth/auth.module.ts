@@ -47,5 +47,6 @@ import { DURACION_TOKEN_CORTO_S, SesionesService } from './sesiones.service.js';
     { provide: APP_GUARD, useClass: SesionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
+  exports: [CuentasInicialesService],
 })
 export class AuthModule {}

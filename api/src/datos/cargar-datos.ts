@@ -62,10 +62,10 @@ const RESENIAS: [rol: Rol, pelicula: string, estrellas: number, comentario: stri
   ['empleado_candy', 'Noche de Estreno', 3, 'Entretenida, pero esperaba más.'],
 ];
 
-// Lo que se vacía antes de cargar. Las cuentas y las sesiones quedan.
+// Lo que se vacía antes de cargar. Las cuentas y las sesiones quedan, y también las imágenes que subió el propietario.
 const TABLAS =
   'compra_butacas, compra_items, compra_combos, compras, puntos_movimientos, credito_movimientos, notificaciones, ' +
-  'resenias, alertas_estreno, funciones, pelicula_generos, peliculas, generos, butacas, salas, imagenes, log_actividad, ' +
+  'resenias, alertas_estreno, funciones, pelicula_generos, peliculas, generos, butacas, salas, log_actividad, ' +
   'combo_items, combos, productos, categorias_producto, cupones, recompensas';
 
 // Si la base está en esta computadora. Es el control que impide vaciar Neon por error.
@@ -86,89 +86,99 @@ export interface ResumenCarga {
   porEmpezar: { conCandy: string; sinCandy: string }; // códigos para probar la validación
 }
 
-// Vacía el catálogo y las compras y los vuelve a cargar, con fechas relativas a hoy. Todo en una transacción.
+// npm run datos -w api: vacía el catálogo y las compras y los vuelve a cargar. Todo en una transacción.
 export function cargarDatos(base: DataSource): Promise<ResumenCarga> {
   exigirBaseLocal((base.options as { url: string }).url);
 
   return base.transaction(async (manager) => {
-    await manager.query(`truncate ${TABLAS}`);
-    const hoy = hoyAr();
-
-    await manager.insert(ButacaEntidad, BUTACAS);
-    const salas = await manager.save(SALAS.map((s) => manager.create(SalaEntidad, { ...s, activa: true })));
-    const generos = await manager.save(GENEROS.map((nombre) => manager.create(GeneroEntidad, { nombre })));
-
-    await manager.insert(
-      ImagenEntidad,
-      PELICULAS.map((p) => ({ url: p.imagen_url, nombre: p.nombre, carpeta: 'peliculas' as const })),
-    );
-    const peliculas = await manager.save(
-      PELICULAS.map((p) =>
-        manager.create(PeliculaEntidad, {
-          nombre: p.nombre,
-          sinopsis: p.sinopsis,
-          imagenUrl: p.imagen_url,
-          duracionMinutos: p.duracion_minutos,
-          restriccionEdad: p.restriccion_edad,
-          fechaEstreno: sumarDias(hoy, p.estreno),
-          precioPreventa: p.precio_preventa,
-          diasPreventa: p.dias_preventa,
-          activa: true,
-          destacada: p.destacada,
-          generos: generos.filter((g) => p.generos.includes(g.nombre)),
-        }),
-      ),
-    );
-
-    const funciones: FuncionEntidad[] = [];
-    for (const [numero, hora, nombre, idioma] of GRILLA) {
-      const sala = salas.find((s) => s.numero === numero)!;
-      const pelicula = peliculas.find((p) => p.nombre === nombre)!;
-      const serieId = randomUUID();
-      for (let dia = -DIAS_ATRAS; dia < DIAS_ADELANTE; dia++) {
-        const fecha = sumarDias(hoy, dia);
-        if (fecha < pelicula.fechaEstreno) continue;
-        const inicio = momentoAr(fecha, hora);
-        funciones.push(
-          manager.create(FuncionEntidad, {
-            peliculaId: pelicula.id,
-            pelicula,
-            salaId: sala.id,
-            serieId,
-            inicio,
-            finBloqueo: calcularFinBloqueo(inicio, pelicula.duracionMinutos),
-            idioma,
-            precioBase: SALAS.find((s) => s.numero === numero)!.precio,
-            conPreventa: pelicula.diasPreventa > 0,
-            activa: true,
-          }),
-        );
-      }
-    }
-    await manager.save(funciones);
-
-    // Empieza en media hora (en múltiplos de 5 minutos), sea la hora que sea: se puede validar desde que se cargan los datos
-    const pelicula = peliculas.find((p) => p.nombre === 'Pochoclo Galáctico')!;
-    const inicio = new Date(Math.ceil((Date.now() + 30 * 60_000) / 300_000) * 300_000);
-    const porEmpezar = await manager.save(
-      manager.create(FuncionEntidad, {
-        peliculaId: pelicula.id,
-        salaId: salas.find((s) => s.numero === 5)!.id,
-        serieId: randomUUID(),
-        inicio,
-        finBloqueo: calcularFinBloqueo(inicio, pelicula.duracionMinutos),
-        idioma: 'castellano',
-        precioBase: 5500,
-        conPreventa: false,
-        activa: true,
-      }),
-    );
-
-    const candy = await cargarCandy(manager);
-    const compras = await cargarCompras(manager, funciones, porEmpezar);
-    await cargarBeneficios(manager);
-    return { peliculas: peliculas.length, funciones: funciones.length + 1, ...candy, ...compras };
+    await vaciar(manager);
+    return cargar(manager);
   });
+}
+
+export async function vaciar(manager: EntityManager): Promise<void> {
+  await manager.query(`truncate ${TABLAS}`);
+  await manager.delete(ImagenEntidad, { base: true });
+}
+
+// Las fechas se calculan a partir de hoy. Lo usan el comando de arriba y el reinicio de la demo (demo/demo.service.ts).
+export async function cargar(manager: EntityManager): Promise<ResumenCarga> {
+  const hoy = hoyAr();
+
+  await manager.insert(ButacaEntidad, BUTACAS);
+  const salas = await manager.save(SALAS.map((s) => manager.create(SalaEntidad, { ...s, activa: true })));
+  const generos = await manager.save(GENEROS.map((nombre) => manager.create(GeneroEntidad, { nombre })));
+
+  await manager.insert(
+    ImagenEntidad,
+    PELICULAS.map((p) => ({ url: p.imagen_url, nombre: p.nombre, carpeta: 'peliculas' as const, base: true })),
+  );
+  const peliculas = await manager.save(
+    PELICULAS.map((p) =>
+      manager.create(PeliculaEntidad, {
+        nombre: p.nombre,
+        sinopsis: p.sinopsis,
+        imagenUrl: p.imagen_url,
+        duracionMinutos: p.duracion_minutos,
+        restriccionEdad: p.restriccion_edad,
+        fechaEstreno: sumarDias(hoy, p.estreno),
+        precioPreventa: p.precio_preventa,
+        diasPreventa: p.dias_preventa,
+        activa: true,
+        destacada: p.destacada,
+        generos: generos.filter((g) => p.generos.includes(g.nombre)),
+      }),
+    ),
+  );
+
+  const funciones: FuncionEntidad[] = [];
+  for (const [numero, hora, nombre, idioma] of GRILLA) {
+    const sala = salas.find((s) => s.numero === numero)!;
+    const pelicula = peliculas.find((p) => p.nombre === nombre)!;
+    const serieId = randomUUID();
+    for (let dia = -DIAS_ATRAS; dia < DIAS_ADELANTE; dia++) {
+      const fecha = sumarDias(hoy, dia);
+      if (fecha < pelicula.fechaEstreno) continue;
+      const inicio = momentoAr(fecha, hora);
+      funciones.push(
+        manager.create(FuncionEntidad, {
+          peliculaId: pelicula.id,
+          pelicula,
+          salaId: sala.id,
+          serieId,
+          inicio,
+          finBloqueo: calcularFinBloqueo(inicio, pelicula.duracionMinutos),
+          idioma,
+          precioBase: SALAS.find((s) => s.numero === numero)!.precio,
+          conPreventa: pelicula.diasPreventa > 0,
+          activa: true,
+        }),
+      );
+    }
+  }
+  await manager.save(funciones);
+
+  // Empieza en media hora (en múltiplos de 5 minutos), sea la hora que sea: se puede validar desde que se cargan los datos
+  const pelicula = peliculas.find((p) => p.nombre === 'Pochoclo Galáctico')!;
+  const inicio = new Date(Math.ceil((Date.now() + 30 * 60_000) / 300_000) * 300_000);
+  const porEmpezar = await manager.save(
+    manager.create(FuncionEntidad, {
+      peliculaId: pelicula.id,
+      salaId: salas.find((s) => s.numero === 5)!.id,
+      serieId: randomUUID(),
+      inicio,
+      finBloqueo: calcularFinBloqueo(inicio, pelicula.duracionMinutos),
+      idioma: 'castellano',
+      precioBase: 5500,
+      conPreventa: false,
+      activa: true,
+    }),
+  );
+
+  const candy = await cargarCandy(manager);
+  const compras = await cargarCompras(manager, funciones, porEmpezar);
+  await cargarBeneficios(manager);
+  return { peliculas: peliculas.length, funciones: funciones.length + 1, ...candy, ...compras };
 }
 
 async function cargarCandy(manager: EntityManager) {
@@ -176,8 +186,13 @@ async function cargarCandy(manager: EntityManager) {
   const deCombo = (imagen: string) => `/combos/${imagen}.svg`;
   // Varios productos comparten imagen, y en la galería cada una va una sola vez
   await manager.insert(ImagenEntidad, [
-    ...[...new Set(PRODUCTOS.map((p) => p.imagen))].map((i) => ({ url: deProducto(i), nombre: i, carpeta: 'productos' as const })),
-    ...COMBOS.map((c) => ({ url: deCombo(c.imagen), nombre: c.nombre, carpeta: 'combos' as const })),
+    ...[...new Set(PRODUCTOS.map((p) => p.imagen))].map((i) => ({
+      url: deProducto(i),
+      nombre: i,
+      carpeta: 'productos' as const,
+      base: true,
+    })),
+    ...COMBOS.map((c) => ({ url: deCombo(c.imagen), nombre: c.nombre, carpeta: 'combos' as const, base: true })),
   ]);
 
   const categorias = await manager.save(

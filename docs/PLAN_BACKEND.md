@@ -386,8 +386,31 @@ Etapa 2:
   estar declarada ahí, con quién la usa y de quién es su `:id`; una ruta nueva sin declarar hace fallar la prueba. Controla los 401 y 403,
   que ninguna consulta de otra persona muestre algo de Ana y que nada de lo que haga otra persona cambie sus datos. Lo ajeno responde 404,
   no 403: no se confirma que existe. No abre la ruta de eventos en vivo, porque nunca termina de responder.
-- **Web sin Supabase:** se fueron las dos librerías, el servicio y la clave. Los pósteres siguen en su almacenamiento hasta P5g: la regla
-  de imágenes de `ngsw-config.json` se queda hasta entonces, y **el proyecto de Supabase no se puede dar de baja todavía**.
+- **Web sin Supabase:** se fueron las dos librerías, el servicio y la clave. Los pósteres pasaron a Cloudinary en P5g. El proyecto de
+  Supabase se da de baja en P5h: la web publicada en Firebase todavía lo usa.
+
+### P5g · Decisiones de implementación (2026-12-26)
+
+**Etapa 1, datos base y reinicio: hecha.** Etapa 2, protección: pendiente.
+
+- **Cuándo se reinicia:** 4 horas después del primer cambio (los siguientes no las estiran) o al empezar un día nuevo, lo que llegue
+  primero. El día empieza a las 5:00, porque a medianoche todavía hay funciones. Descartados: un cron externo a hora fija y esperar una
+  hora sin cambios.
+- **Sin tarea a hora fija:** Render apaga el servidor. Se revisa al arrancar, antes de atender el primer pedido, y cada minuto con un
+  `setInterval`. La próxima hora está también en memoria: si se consultara la base cada minuto, Neon no podría dormirse.
+- **Qué es un cambio:** todo `POST`, `PUT`, `PATCH` o `DELETE` que sale bien, salvo las rutas con `@SinCambios()` (entrar, calcular).
+- **El reinicio:** una sola transacción (si falla, queda todo como estaba) y un candado de Postgres, porque al publicar Render tiene dos
+  servidores prendidos un rato. Usa la misma carga que `npm run datos`.
+- **Qué queda:** las cuentas demo y la del propietario, con sus sesiones, y las imágenes que subió el propietario. Las cuentas registradas se
+  borran con sus compras.
+- **`MODO_DEMO`:** si falta es "no" y la API no vacía nada. `npm run datos` sigue negándose si la base no es local.
+- **Cómo se entera la web:** la API manda el encabezado `X-Demo` en todas las respuestas, también en los errores. Si cambia, la web pide
+  `GET /api/demo`. Preguntar cada tanto mantendría despierto al servidor.
+- **Pósteres:** los 24 están en `picture-house/base` de Cloudinary. Lo que sube el propietario va a `picture-house/subidas`. La web ya no usa
+  nada de Supabase.
+- **Para la etapa 2 (decidido):** OpenAI recibe reseñas y textos del admin; los nombres de personas pasan solo por la lista de palabras.
+  Los emails salen tapados para todos menos el propietario. El registro avisa que es una demo y que la cuenta se borra. Límite general de
+  300 pedidos por minuto. Borrar fotos, solo el propietario.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

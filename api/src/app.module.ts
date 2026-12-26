@@ -8,6 +8,7 @@ import { opcionesBaseDeDatos } from './base-de-datos/opciones.js';
 import { CandyModule } from './candy/candy.module.js';
 import { validarVariables, VariablesEntorno } from './configuracion/variables-entorno.js';
 import { ComprasModule } from './compras/compras.module.js';
+import { DemoModule } from './demo/demo.module.js';
 import { FuncionesModule } from './funciones/funciones.module.js';
 import { LogModule } from './log/log.module.js';
 import { PeliculasModule } from './peliculas/peliculas.module.js';
@@ -48,6 +49,7 @@ import { ValidacionModule } from './validacion/validacion.module.js';
     AvisosModule,
     ReportesModule,
     LogModule,
+    DemoModule,
     SaludModule,
   ],
 })

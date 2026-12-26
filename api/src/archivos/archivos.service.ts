@@ -19,8 +19,9 @@ export class ArchivosService {
   private readonly disponible: boolean;
 
   constructor(config: ConfigService<VariablesEntorno, true>) {
-    // La cuenta es una sola para local y producción: cada uno en su carpeta, para no mezclar las pruebas
-    this.carpetaBase = `picture-house/${config.get('ENTORNO', { infer: true }) === 'local' ? 'local' : 'base'}`;
+    // La cuenta es una sola para local y producción: cada uno en su carpeta, para no mezclar las pruebas. En "base" están los
+    // pósters del proyecto (datos/peliculas.ts) y desde acá no se escribe nunca.
+    this.carpetaBase = `picture-house/${config.get('ENTORNO', { infer: true }) === 'local' ? 'local' : 'subidas'}`;
 
     const direccion = config.get('CLOUDINARY_URL', { infer: true }); // cloudinary://clave:secreto@nombre
     this.disponible = !!direccion;

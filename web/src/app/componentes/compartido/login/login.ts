@@ -1,4 +1,4 @@
-import { Component, inject, isDevMode, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router} from '@angular/router';
 import {
   form,
@@ -11,6 +11,7 @@ import {
   validate,
   submit,
 } from '@angular/forms/signals';
+import { DemoService } from '../../../services/demo-service';
 import { Auth } from '../../../services/auth';
 import { rutaParaVolver } from '../../../utilidades/volver';
 import { ConfirmarSalida, confirmarDescartar } from '../../../guards/salida-guard';
@@ -21,7 +22,7 @@ import { Rol, RUTA_POR_ROL } from '../../../modelos/user-model';
 
 
 // Acceso rápido: una cuenta demo por rol, sin contraseña (POST /api/auth/acceso-rapido). Las crea la API al arrancar si
-// ACCESO_RAPIDO=si. Por ahora los botones se ven solo con ng serve (isDevMode); en la demo pública se muestran desde P5g.
+// ACCESO_RAPIDO=si, y ella misma dice si hay que mostrar los botones (GET /api/demo).
 const ACCESOS_RAPIDOS: { etiqueta: string; rol: Rol }[] = [
   { etiqueta: 'Cliente', rol: 'cliente' },
   { etiqueta: 'Empleado de entradas', rol: 'empleado_entradas' },
@@ -43,8 +44,8 @@ export class Login implements ConfirmarSalida {
   errorMsg = signal('');
   entrandoRapido = signal(false);
 
-  // en el build de producción isDevMode() es false y la lista queda vacía: no se dibuja nada
-  accesosRapidos = isDevMode() ? ACCESOS_RAPIDOS : [];
+  private demo = inject(DemoService);
+  accesosRapidos = computed(() => (this.demo.estado()?.acceso_rapido ? ACCESOS_RAPIDOS : []));
 
 
 private model = signal({

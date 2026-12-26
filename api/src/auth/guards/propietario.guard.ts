@@ -8,7 +8,7 @@ export class PropietarioGuard implements CanActivate {
   canActivate(contexto: ExecutionContext): boolean {
     const { usuario } = contexto.switchToHttp().getRequest<PedidoConUsuario>();
     if (usuario?.tipo !== 'propietario') {
-      throw new ForbiddenException({ mensaje: 'En la demo, subir imágenes está reservado al propietario. Elegí una de la galería.' });
+      throw new ForbiddenException({ mensaje: 'En la demo, esto solo lo puede hacer el propietario' });
     }
     return true;
   }

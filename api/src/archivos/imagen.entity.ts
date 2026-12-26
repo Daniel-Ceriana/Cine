@@ -18,6 +18,9 @@ export class ImagenEntidad {
   @Column({ type: 'varchar' })
   carpeta!: CarpetaImagen;
 
+  @Column({ type: 'boolean', default: false })
+  base!: boolean; // viene con el proyecto: el reinicio de la demo la vuelve a cargar
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 }

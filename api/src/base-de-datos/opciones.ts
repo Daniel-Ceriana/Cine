@@ -15,6 +15,7 @@ import { CompraCombo } from '../compras/compra-combo.entity.js';
 import { CompraItemEntidad } from '../compras/compra-item.entity.js';
 import { Compra } from '../compras/compra.entity.js';
 import { CreditoMovimiento, PuntosMovimiento } from '../compras/movimientos.entity.js';
+import { DemoEstado } from '../demo/demo-estado.entity.js';
 import { FuncionEntidad } from '../funciones/funcion.entity.js';
 import { LogActividad } from '../log/log-actividad.entity.js';
 import { GeneroEntidad } from '../peliculas/genero.entity.js';
@@ -29,6 +30,7 @@ import { Cuentas1798070400000 } from './migraciones/1798070400000-Cuentas.js';
 import { Imagenes1798329600000 } from './migraciones/1798329600000-Imagenes.js';
 import { CandyBeneficios1798416000000 } from './migraciones/1798416000000-CandyBeneficios.js';
 import { CompraNueva1798502400000 } from './migraciones/1798502400000-CompraNueva.js';
+import { Demo1798588800000 } from './migraciones/1798588800000-Demo.js';
 
 // Configuración de TypeORM que comparten la API (app.module.ts) y los comandos de migración (data-source.ts), para
 // que las dos usen exactamente la misma base, entidades y migraciones.
@@ -64,6 +66,7 @@ export function opcionesBaseDeDatos(url: string): DataSourceOptions {
       Notificacion,
       AlertaEstreno,
       ReseniaEntidad,
+      DemoEstado,
     ],
     migrations: [
       Inicial1797897600000,
@@ -71,6 +74,7 @@ export function opcionesBaseDeDatos(url: string): DataSourceOptions {
       Imagenes1798329600000,
       CandyBeneficios1798416000000,
       CompraNueva1798502400000,
+      Demo1798588800000,
     ],
     migrationsTableName: 'migraciones', // tabla donde TypeORM anota qué migraciones ya se aplicaron
     migrationsRun: true, // al arrancar, la API aplica las migraciones pendientes (así se publican solas en Render)

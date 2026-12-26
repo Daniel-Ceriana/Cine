@@ -51,6 +51,11 @@ export class VariablesEntorno {
   @IsIn(['si', 'no'], { message: 'ACCESO_RAPIDO tiene que ser "si" o "no"' })
   ACCESO_RAPIDO: 'si' | 'no' = 'no';
 
+  // Demo pública: la API VACÍA la base y carga los datos originales cada tanto (demo/demo.service.ts). Si falta es "no": para que
+  // se borre algo hay que pedirlo a propósito.
+  @IsIn(['si', 'no'], { message: 'MODO_DEMO tiene que ser "si" o "no"' })
+  MODO_DEMO: 'si' | 'no' = 'no';
+
   // Cuenta del propietario: la crea o actualiza la API al arrancar (auth/cuentas-iniciales.service.ts)
   @VacioComoAusente()
   @IsOptional()

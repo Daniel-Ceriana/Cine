@@ -1,5 +1,5 @@
 // Películas de prueba: las 24 aprobadas en docs/backend/seleccion_datos_base.md. Las fechas de estreno son relativas a hoy.
-// Las imágenes siguen donde estaban (picsum y Supabase); en P5g se copian a Cloudinary.
+// Los pósters están en la carpeta picture-house/base de Cloudinary.
 export interface PeliculaDePrueba {
   nombre: string;
   sinopsis: string;
@@ -19,7 +19,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Código Cero Uno',
     sinopsis: 'Un grupo de hackers descubre que la inteligencia artificial que ayudaron a crear ya tomó el control del sistema financiero mundial.',
-    imagen_url: 'https://picsum.photos/seed/codigo01/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316470/picture-house/base/peliculas/codigo-cero-uno.jpg',
     duracion_minutos: 118,
     restriccion_edad: 13,
     destacada: false,
@@ -31,7 +31,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Umbral Oscuro',
     sinopsis: 'En una casa aislada, una familia enfrenta una presencia que despierta cada vez que alguien cuenta una mentira.',
-    imagen_url: 'https://picsum.photos/seed/umbral/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316472/picture-house/base/peliculas/umbral-oscuro.jpg',
     duracion_minutos: 96,
     restriccion_edad: 18,
     destacada: false,
@@ -43,7 +43,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Estación Cero',
     sinopsis: 'La tripulación de una estación espacial abandonada debe reactivar sus sistemas antes de que el oxígeno se agote.',
-    imagen_url: 'https://picsum.photos/seed/estacioncero/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316474/picture-house/base/peliculas/estacion-cero.jpg',
     duracion_minutos: 134,
     restriccion_edad: 13,
     destacada: false,
@@ -55,7 +55,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Ríos de Colores',
     sinopsis: 'Una joven pintora viaja por Sudamérica reconstruyendo la historia de su abuela a través de sus cuadros.',
-    imagen_url: 'https://picsum.photos/seed/rios/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316475/picture-house/base/peliculas/rios-de-colores.jpg',
     duracion_minutos: 110,
     restriccion_edad: 0,
     destacada: false,
@@ -67,7 +67,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Guardianes del Bosque Azul',
     sinopsis: 'Una zorrita y un búho emprenden un viaje mágico para salvar su bosque de una tormenta eterna.',
-    imagen_url: 'https://picsum.photos/seed/bosqueazul/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316476/picture-house/base/peliculas/guardianes-del-bosque-azul.jpg',
     duracion_minutos: 88,
     restriccion_edad: 0,
     destacada: false,
@@ -79,7 +79,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'La Última Risa',
     sinopsis: 'Una comediante en decadencia intenta un regreso triunfal mientras su vida personal se desmorona a su alrededor.',
-    imagen_url: 'https://picsum.photos/seed/ultimarisa/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316477/picture-house/base/peliculas/la-ultima-risa.jpg',
     duracion_minutos: 102,
     restriccion_edad: 0,
     destacada: false,
@@ -91,7 +91,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Terminator 2: El juicio final',
     sinopsis: 'Ha pasado once años desde que Sarah Connor fue marcada como objetivo para ser eliminada por un cyborg del futuro. Ahora su hijo John, el futuro líder de la resistencia, es el objetivo de un Terminator más moderno, más mortífero. Una vez más, la resistencia se las ha ingeniado para enviar un protector de vuelta al pasado para intentar salvar a John y a su madre Sarah.',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/ec7f0b1f-fec4-40d5-be09-5a99f8149678.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316479/picture-house/base/peliculas/terminator-2-el-juicio-final.webp',
     duracion_minutos: 128,
     restriccion_edad: 18,
     destacada: false,
@@ -103,7 +103,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'La isla olvidada',
     sinopsis: 'Dos amigas se quedan varadas en el místico mundo de Nakali, donde su único escape podría costarles su vida compartida de recuerdos.',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/336fe371-4b22-48c5-80f4-76fcf82f3bf7.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316480/picture-house/base/peliculas/la-isla-olvidada.webp',
     duracion_minutos: 120,
     restriccion_edad: 0,
     destacada: false,
@@ -115,7 +115,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Digger',
     sinopsis: 'El hombre más poderoso del mundo se embarca en una misión frenética para demostrar que es el salvador de la humanidad antes de que el desastre que ha desatado lo destruya todo.',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/4b7bc044-2fdb-4c6a-b039-9631f38ffa9c.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316482/picture-house/base/peliculas/digger.webp',
     duracion_minutos: 128,
     restriccion_edad: 18,
     destacada: true,
@@ -127,7 +127,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Avengers endgame',
     sinopsis: 'Tras los devastadores sucesos de Avengers: Infinity War, el universo está en ruinas pero de los que quedan, los Avengers se unirán una vez más para deshacer la destrucción de Thanos y restaurar el orden del mundo. La versión INFINITY VISION tiene una duración de 3 hs y 5 minutos. La versión TRADICIONAL tiene una duración de 3 hs y 3 minutos. ',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/1960cdeb-55ce-4a2a-8ce0-6c2b28b55265.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316483/picture-house/base/peliculas/avengers-endgame.webp',
     duracion_minutos: 180,
     restriccion_edad: 13,
     destacada: false,
@@ -139,7 +139,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Heart of the beast',
     sinopsis: 'El corazón de la bestia (Heart of the Beast, 2026) es un thriller de supervivencia dirigido por David Ayer y protagonizado por Brad Pitt.',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/1950c738-7732-450e-a034-f4ed76d84539.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316484/picture-house/base/peliculas/heart-of-the-beast.webp',
     duracion_minutos: 140,
     restriccion_edad: 13,
     destacada: true,
@@ -151,7 +151,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Harry Potter y la piedra filosofal',
     sinopsis: 'Harry Potter es un huérfano que vive con sus desagradables tíos, los Dursley, y su repelente primo Dudley. Se acerca su undécimo cumpleaños y tiene pocas esperanzas de recibir algún regalo, ya que nunca nadie se acuerda de él. Sin embargo, pocos días antes de su cumpleaños, una serie de misteriosas cartas dirigidas a él y escritas con una estridente tinta verde rompen la monotonía de su vida: Harry es un mago y sus padres también lo eran.',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/3b1be745-7694-4887-9d23-2e8f5b3596c3.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316485/picture-house/base/peliculas/harry-potter-y-la-piedra-filosofal.webp',
     duracion_minutos: 120,
     restriccion_edad: 13,
     destacada: false,
@@ -163,7 +163,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Fall 2: Deadpoint',
     sinopsis: 'Tras la muerte de su intrépida hermana Shiloh, Jax emprende una peligrosa escalada con una vieja amiga para honrar su memoria. Mientras caminan sobre la cuerda floja por los peligrosos tablones del monte Kwan, en Tailandia, un aterrador desprendimiento de rocas las deja varadas a 1.500 metros de altura. En medio de vértigos, verdades oscuras y giros crueles, Jax debe enfrentarse a sus miedos más profundos para luchar por la supervivencia.',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/f3e210fb-8cf8-45e1-be73-7db77e1a6bab.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316486/picture-house/base/peliculas/fall-2-deadpoint.webp',
     duracion_minutos: 130,
     restriccion_edad: 18,
     destacada: false,
@@ -175,7 +175,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Dulce sabor a muerte',
     sinopsis: 'Lo que comienza siendo un verano idílico, en un pequeño y tranquilo pueblo vacacional, se convierte en una auténtica pesadilla cuando los más pequeños comienzan a mostrar instintos asesinos y deseos insaciables por acabar con todos los adultos. Son víctimas de una curiosa maldición provocada por los helados que comen que afecta a todos, menos a tres niños que tendrán que intentar escapar y salvar a todo el pueblo.',
-    imagen_url: 'https://phcnwjjvbdlzeqjbacha.supabase.co/storage/v1/object/public/imagenes/peliculas/4b79f5ff-4313-4bdf-a9de-1d7b0b0bc38d.webp',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316488/picture-house/base/peliculas/dulce-sabor-a-muerte.webp',
     duracion_minutos: 96,
     restriccion_edad: 18,
     destacada: true,
@@ -187,7 +187,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Butaca 14',
     sinopsis: 'Un thriller que transcurre entero durante una función de cine.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-05/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316488/picture-house/base/peliculas/butaca-14.jpg',
     duracion_minutos: 110,
     restriccion_edad: 13,
     destacada: false,
@@ -199,7 +199,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Pochoclo Galáctico',
     sinopsis: 'Un grano de maíz sueña con explotar en el espacio.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-06/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316489/picture-house/base/peliculas/pochoclo-galactico.jpg',
     duracion_minutos: 92,
     restriccion_edad: 0,
     destacada: false,
@@ -211,7 +211,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Fundido a Negro: La Última Función de la Noche en el Viejo Cine del Puerto',
     sinopsis: 'Nombre largo a propósito, para ver cómo se acomoda en las tarjetas.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-08/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316490/picture-house/base/peliculas/fundido-a-negro-la-ultima-funcion-de-la-noche-en-el-viejo-ci.jpg',
     duracion_minutos: 140,
     restriccion_edad: 13,
     destacada: false,
@@ -223,7 +223,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Créditos Finales',
     sinopsis: 'Dos acomodadores se enamoran entre función y función.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-09/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316492/picture-house/base/peliculas/creditos-finales.jpg',
     duracion_minutos: 104,
     restriccion_edad: 0,
     destacada: false,
@@ -235,7 +235,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Doble Función',
     sinopsis: 'Un robo planeado para durar exactamente lo que dura una película.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-10/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316493/picture-house/base/peliculas/doble-funcion.jpg',
     duracion_minutos: 115,
     restriccion_edad: 13,
     destacada: false,
@@ -247,7 +247,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Cortina Roja',
     sinopsis: 'Un musical sobre la última compañía de teatro de revista de la calle Corrientes.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-07/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316494/picture-house/base/peliculas/cortina-roja.jpg',
     duracion_minutos: 125,
     restriccion_edad: 0,
     destacada: false,
@@ -259,7 +259,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'El Último Proyector',
     sinopsis: 'Un proyectorista jubilado vuelve al cine de su barrio para una última función.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-01/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316495/picture-house/base/peliculas/el-ultimo-proyector.jpg',
     duracion_minutos: 118,
     restriccion_edad: 0,
     destacada: true,
@@ -271,7 +271,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Noche de Estreno',
     sinopsis: 'Todo lo que puede salir mal en la noche de estreno de una comedia, sale peor.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-02/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316496/picture-house/base/peliculas/noche-de-estreno.jpg',
     duracion_minutos: 102,
     restriccion_edad: 13,
     destacada: false,
@@ -283,7 +283,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'La Sala Vacía',
     sinopsis: 'Cada noche, a las 23:59, alguien compra la butaca F13. Nunca nadie la ocupa.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-03/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316497/picture-house/base/peliculas/la-sala-vacia.jpg',
     duracion_minutos: 95,
     restriccion_edad: 18,
     destacada: false,
@@ -295,7 +295,7 @@ export const PELICULAS: PeliculaDePrueba[] = [
   {
     nombre: 'Rollo Perdido',
     sinopsis: 'Dos hermanos recorren la Patagonia buscando el último rollo de una película perdida.',
-    imagen_url: 'https://picsum.photos/seed/ph-p1-04/400/600',
+    imagen_url: 'https://res.cloudinary.com/fidnmlpt/image/upload/v1798316498/picture-house/base/peliculas/rollo-perdido.jpg',
     duracion_minutos: 130,
     restriccion_edad: 0,
     destacada: true,

@@ -69,6 +69,27 @@
     border-radius: var(--radio);
 }
 
+.demo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+    padding-top: var(--spacing-20);
+    border-top: 2px solid var(--mostaza);
+}
+
+.demo p {
+    font-size: 1.6rem;
+}
+
+.demo .btn {
+    font-size: 1.5rem;
+}
+
+.demo__titulo {
+    font-size: 2rem;
+}
+
 @media (max-width: 860px) {
     .fila {
         grid-template-columns: minmax(0, 1fr);

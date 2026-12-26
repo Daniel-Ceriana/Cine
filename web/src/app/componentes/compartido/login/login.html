@@ -49,12 +49,12 @@
       </button>
     </div>
 
-    <!-- Solo en desarrollo (ng serve): entrar con una cuenta de prueba de cada rol -->
-    @if (accesosRapidos.length > 0) {
+    <!-- Entrar con una cuenta de prueba de cada rol, sin contraseña -->
+    @if (accesosRapidos().length > 0) {
       <section class="acceso-rapido" aria-labelledby="acceso-rapido-titulo">
-        <h2 id="acceso-rapido-titulo" class="acceso-rapido__titulo">Acceso rápido · solo desarrollo</h2>
+        <h2 id="acceso-rapido-titulo" class="acceso-rapido__titulo">Probar sin registrarse</h2>
         <div class="acceso-rapido__botones">
-          @for (a of accesosRapidos; track a.rol) {
+          @for (a of accesosRapidos(); track a.rol) {
             <button type="button" class="btn--secundario" [disabled]="loginForm().submitting() || entrandoRapido()" (click)="entrarComo(a.rol)">
               {{ a.etiqueta }}
             </button>

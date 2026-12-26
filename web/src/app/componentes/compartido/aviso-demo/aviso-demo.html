@@ -1,0 +1,15 @@
+@if (hora(); as hora) {
+  <p class="demo"><strong>Demo pública.</strong> Probá lo que quieras: todo vuelve a su versión original a las {{ hora }} (hora de Argentina).</p>
+}
+
+<div role="status">
+  @if (demo.seReinicio()) {
+    <div class="version">
+      <p class="version__texto">La demo volvió a su versión original. Lo que tenías en pantalla puede no existir más.</p>
+      <div class="version__acciones">
+        <button type="button" (click)="volverAEmpezar()">Volver al inicio</button>
+        <button type="button" class="btn--secundario" (click)="demo.seReinicio.set(false)">Cerrar</button>
+      </div>
+    </div>
+  }
+</div>

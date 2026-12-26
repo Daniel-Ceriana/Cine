@@ -28,6 +28,7 @@ type Parametro =
 // Cualquiera, con o sin sesión. No pueden mostrar datos de nadie.
 const PUBLICAS: Record<string, Parametro | null> = {
   'GET /salud': null,
+  'GET /demo': null,
   'GET /salas': null,
   'GET /generos': null,
   'GET /peliculas': null,
