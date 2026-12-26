@@ -22,7 +22,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas, probadas a mano. Falta publicarla en Render |
 | P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | ✔ Hecha (2026-12-26), en dos etapas: reinicio de la demo y protección. Probada a mano. Falta publicarla en Render (ver `docs/PUBLICACION.md`) |
-| P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | En curso. Código listo (2026-12-26); falta publicar, con los pasos de `docs/PUBLICACION.md` |
+| P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | En curso. Publicada y probada en https://picture-house-cine.vercel.app desde `nest` (2026-12-26). Falta el cierre: pasar a `main`, redirección de Firebase y copia de Supabase (`docs/PUBLICACION.md`) |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
 | P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | Pendiente |

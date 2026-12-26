@@ -430,7 +430,7 @@ Etapa 2:
 
 ### P5h · Decisiones de implementación (2026-12-26)
 
-**Etapa 1, código: hecha y probada en local.** Falta publicar. Los pasos y las variables están en `docs/PUBLICACION.md`.
+**Publicada y probada** (2026-12-26). Falta el cierre. Los pasos y las variables están en `docs/PUBLICACION.md`.
 
 - **IP del visitante:** Vercel agrega `x-clave-proxy` con una clave secreta y la API le cree el `x-forwarded-for` solo si coincide. Entrando
   directo a Render se usa la IP de Cloudflare, como antes. Descartado: creerle siempre, porque alcanzaría con inventar una IP por pedido.
@@ -441,6 +441,8 @@ Etapa 2:
   de la página; por eso `inlineCritical` está en `false` en `angular.json` (Angular agregaba uno para cargar el CSS).
 - **Firebase:** una página que lleva a la dirección nueva y un service worker con el mismo nombre que el viejo, que borra la copia guardada y
   se da de baja. Sin eso, quien tenía la app instalada seguiría abriendo la vieja.
+- **`compartido/` declarado como dependencia** en `web/` y `api/`: Vercel instala solo lo que declara la carpeta que publica, y sin eso la web no
+  compilaba. En la raíz no se nota.
 - **Orden:** publicar desde `nest`, probar y recién después pasar a `main`. Supabase se borra dos semanas después, con una copia guardada.
 
 ### Bloque 6 · División de P5 (2026-12-21)

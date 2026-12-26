@@ -37,38 +37,41 @@ Qué es cada una: `api/.env.example`.
 ## Pasos
 
 ### 1. Render
-1. [ ] Subir `nest`. Render publica solo.
-2. [ ] Generar la clave y guardarla a mano, que se usa dos veces:
+1. [x] Subir `nest`. Render publica solo.
+2. [x] Generar la clave y guardarla a mano, que se usa dos veces:
    `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
-3. [ ] En **Environment**, cargar `CLAVE_PROXY`, `OPENAI_API_KEY`, `MODO_DEMO=si` y `ACCESO_RAPIDO=si`. **`MODO_DEMO=si` vacía la base de Neon** y
+3. [x] En **Environment**, cargar `CLAVE_PROXY`, `OPENAI_API_KEY`, `MODO_DEMO=si` y `ACCESO_RAPIDO=si`. **`MODO_DEMO=si` vacía la base de Neon** y
    carga los datos originales.
 4. [ ] En **Logs** tiene que aparecer "Demo al día (… ms)". Anotar cuánto tardó.
-5. [ ] Abrir `/api/promociones-2x1`: tiene que devolver los 7 días.
+5. [x] Abrir `/api/promociones-2x1`: tiene que devolver los 7 días.
 
 ### 2. Vercel
 `main` todavía tiene la app anterior, sin la carpeta `web/`. Por eso la primera publicación sale mal o muestra la app vieja: es
 esperable, y se corrige en el paso 3.
-1. [ ] **Add New → Project**, importar el repositorio `Cine` y ponerle de nombre `picture-house-cine`.
-2. [ ] En **Environment Variables**, cargar `CLAVE_PROXY` con el mismo valor que en Render. Publicar.
-3. [ ] En **Settings** del proyecto:
+1. [x] **Add New → Project**, importar el repositorio `Cine` y ponerle de nombre `picture-house-cine`.
+2. [x] En **Environment Variables**, cargar `CLAVE_PROXY` con el mismo valor que en Render. Publicar.
+3. [x] En **Settings** del proyecto:
    - **Root Directory:** `web`, con la opción de incluir los archivos de afuera de esa carpeta prendida (la web usa `compartido/`).
    - **Node.js Version:** 24.x.
    - La rama de producción (**Environments → Production → Branch Tracking**): `nest`.
-4. [ ] Volver a publicar desde `nest`: con un commit nuevo, o en **Deployments → Create Deployment** con la rama `nest`.
-5. [ ] Abrir la web: tiene que verse el cartel de demo y la cartelera.
+4. [x] Volver a publicar desde `nest`: con un commit nuevo, o en **Deployments → Create Deployment** con la rama `nest`.
+5. [x] Abrir la web: tiene que verse el cartel de demo y la cartelera.
 
-### 3. Prueba en producción
-- [ ] Límite por persona: dos conexiones distintas no lo comparten, y un `x-forwarded-for` inventado no lo esquiva.
-- [ ] Mapa en vivo entre dos personas, más de 2 minutos abierto.
+### 3. Prueba en producción (2026-12-26)
+- [x] **Límite por persona.** El intento de login 11 da 429, también inventando `x-forwarded-for`, `x-real-ip`, `x-vercel-forwarded-for` o la clave.
+  Entrar por la web y directo a Render suma en la misma cuenta: Vercel informa la IP verdadera.
+- [x] **Mapa en vivo** entre dos personas, con más de 2 minutos abierto y una sola conexión.
+- [x] **Compra completa:** sin cuenta, inicio de sesión en el medio, puntos, crédito, PDF y cancelación. Recargar mantiene todo.
+- [x] **Las 12 pantallas del admin,** validación, reportes en PDF y Excel, Swagger y moderación con OpenAI.
+- [x] **Celular:** sin desbordes y se puede instalar. Primera carga con el servidor despierto: 1,7 s.
 - [ ] Primera visita con Render dormido: cuánto tarda y qué se ve.
-- [ ] Compra completa, con y sin cuenta; recargar mantiene la sesión.
-- [ ] Reinicio de la demo, instalación como app y celular.
+- [ ] Reinicio de la demo con el botón del propietario.
 
 ### 4. Cierre
 1. [ ] Pasar `nest` a `main` y dejar Render y Vercel mirando `main`.
 2. [ ] Redirección de Firebase, desde `web/`: `npx firebase-tools deploy --only hosting`. Recién con la web nueva probada.
 3. [ ] Copia de Supabase (abajo).
-4. [ ] Dos semanas después de publicar, borrar el proyecto de Supabase. Fecha: ____
+4. [ ] Dos semanas después de publicar, borrar el proyecto de Supabase. Fecha: 9/1/2027, si la web nueva anduvo bien
 
 ## Copia de Supabase
 Con Docker prendido, desde la raíz del repositorio y en PowerShell. La dirección sale del panel de Supabase: **Connect → Session pooler**, sin la
