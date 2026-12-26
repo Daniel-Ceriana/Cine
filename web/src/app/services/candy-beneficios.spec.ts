@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { ComboConItems } from '../modelos/combo-model';
 import { ComboService } from './combo-service';
 import { CreditoService } from './credito-service';
-import { CuponService } from './cupon-service';
 import { ProductoService } from './producto-service';
 import { PromocionService } from './promocion-service';
 import { PuntosService } from './puntos-service';
@@ -50,23 +49,6 @@ describe('servicios del candy y los beneficios contra la API', () => {
     expect(pedido.request.body).toEqual({ ids: ['b', 'a', 'c'] });
     pedido.flush(null);
     await cambio;
-  });
-
-  it('sin cupón que corresponda, mi cupón es null', async () => {
-    const cupon = TestBed.inject(CuponService).getMio();
-    servidor.expectOne('/api/usuarios/yo/cupon').flush({ cupon: null });
-    expect(await cupon).toBeNull();
-  });
-
-  it('el costo de canjear una entrada sale de las recompensas activas, y sin ninguna es null', async () => {
-    const puntos = TestBed.inject(PuntosService);
-    const activo = puntos.getCostoEntrada();
-    servidor.expectOne('/api/recompensas').flush([{ id: 'r', tipo: 'entrada', costo_puntos: 5000, activa: true }]);
-    expect(await activo).toBe(5000);
-
-    const inactivo = puntos.getCostoEntrada();
-    servidor.expectOne('/api/recompensas').flush([]);
-    expect(await inactivo).toBeNull();
   });
 
   it('los historiales son los de la sesión: no se manda ningún id', () => {

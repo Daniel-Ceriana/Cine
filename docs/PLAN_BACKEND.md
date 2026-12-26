@@ -295,8 +295,7 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
   Subir, solo el propietario (`PropietarioGuard`): JPG, PNG o WebP de hasta 2 MB, mirando los primeros bytes y no el nombre.
 - **Configuración:** todos los valores en un pedido, todo o nada.
 - **Datos de prueba:** `npm run datos -w api` vacía y vuelve a cargar el catálogo de la base local; se niega si no es local.
-- **Convivencia:** "Elegir butacas" muestra la función y un aviso (`enMigracion` en `seleccion-butacas.ts`, sacarlo en P5e). El
-  admin ve la ocupación con un refresco cada 15 s. La pantalla de Log sigue leyendo Supabase: los renglones nuevos se ven ahí en P5f.
+- **Convivencia:** la compra quedó con un aviso hasta P5e, que la rehízo. La pantalla de Log sigue leyendo Supabase: los renglones nuevos se ven ahí en P5f.
 - **Para P5e:** al reservar, bloquear la función con `FOR SHARE`: así no se puede cancelar ni mover mientras alguien reserva.
 - **Para P5g:** cargar géneros, butacas y datos base en Neon, y copiar las imágenes de Supabase a Cloudinary.
 
@@ -316,7 +315,7 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
   pueden borrar mientras tanto, pero otros combos los pueden usar a la vez.
 - **Cálculos (`api/src/precios/`):** funciones puras, sin base ni Nest, en centavos: `mejorCupon`, `tiene2x1`, `entradasGratis`,
   `calcularDesglose` y `mejorUsoDePuntos` (comprobada contra todas las combinaciones posibles en 300 casos al azar).
-- **"Mi cupón"** por ahora está solo en la API; en pantalla aparece con la compra (P5e).
+- **"Mi cupón"** está en la API; la compra (P5e) no lo pide aparte, porque ya viene en la cuenta.
 - **Para P5e:** `calcularDesglose` no controla que alcancen los puntos ni el crédito: lo hace quien reserva, con la cuenta bloqueada.
   Usar `CuponesService.paraCuenta(id, manager)` dentro de la transacción. El cartel dice "Esta función tiene 2x1". El paso de candy
   de la web se ajustó lo mínimo para compilar: se rehace según el prototipo.
@@ -325,7 +324,7 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
 
 ### P5e · Decisiones de implementación (2026-12-26)
 
-**Etapa 1, la API: hecha.** Etapa 2, las pantallas: pendiente.
+**Etapa 1, la API: hecha.** **Etapa 2, las pantallas: hecha.**
 
 - **Rutas:** mapa en `/api/funciones/:id/butacas` y, en vivo, `/butacas/eventos`. `POST /api/reservas/calculo` dice cuánto saldría sin
   reservar. `/api/reservas`: crear, ver, `PUT :id` (lo elegido), `PUT :id/butacas`, `POST :id/cuenta`, `POST :id/pago` y `DELETE`. Las
@@ -344,7 +343,22 @@ plan gratis, rama `nest`, build `npm ci && npm run build -w api`, arranque `npm 
 - **Límites por conexión:** 10 reservas cada 10 minutos, además del máximo de butacas por compra. En local casi no hay límite.
 - **Edad:** con cuenta se controla al reservar y al pagar; sin cuenta se pide una declaración al pagar.
 - **Cancelar:** hasta `horas_cancelacion` antes y sin nada usado. Vuelve como crédito, y la primera compra se recupera.
-- **Para la etapa 2:** `ErrorApi` de la web tiene que conservar `motivo` y `butacas`.
+
+Etapa 2, las pantallas:
+
+- **Una sola pantalla con pasos:** `/comprar/:id/:paso` (butacas, candy, pago, entrada). El paso va en la dirección, así "Atrás"
+  vuelve un paso. La ruta lleva `runGuardsAndResolvers: () => false`: sin eso, Angular preguntaba "¿querés salir?" al cambiar de paso.
+- **`CompraEnCurso`** guarda el estado y vive lo que vive la pantalla (`providers` del componente, no de toda la app). En
+  `sessionStorage` van solo el id de la reserva, las butacas y los datos escritos: lo demás se le pide a la API al recargar.
+- **La web no calcula precios:** muestra la cuenta que manda la API. Los pedidos salen en orden y se descartan las respuestas viejas.
+- **`MapaEnVivo`** abre la conexión SSE y descuenta los segundos; lo usan la compra y la ocupación del admin. El admin, con cada
+  aviso, vuelve a pedir quién compró: el mapa en vivo es público y no lo dice. La dirección lleva `ngsw-bypass`, porque el service
+  worker no debe meterse en una conexión que queda abierta.
+- **Login en el medio:** `?volver=/comprar/...` trae de vuelta a la compra y la reserva pasa a la cuenta. Solo se aceptan rutas de la
+  compra, para que un enlace armado no mande a otro lado.
+- **`ErrorApi`** conserva `motivo` y `butacas`: la pantalla decide por el motivo, no por el texto.
+- **Tamaños de letra en `rem`** en los CSS de la compra: las variables `--font-*` están en `em` y se agrandan al anidarse.
+- **Convivencia:** en el perfil, "Mis películas" y las notificaciones siguen con el aviso hasta P5f.
 
 ### Bloque 6 · División de P5 (2026-12-21)
 

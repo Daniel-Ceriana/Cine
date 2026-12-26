@@ -1,0 +1,112 @@
+@let c = compra.calculo();
+
+@if (conCuenta()) {
+  <section class="caja caja--justa">
+    <div class="caja__intro">
+      <h3 class="titulo">Usá lo que tenés a favor</h3>
+      <p>Con esto cubrís parte de tu compra y pagás menos ahora.</p>
+    </div>
+
+    <button type="button" class="interruptor" role="switch" [attr.aria-checked]="usaPuntos()" [disabled]="!sugerencia()" (click)="alternarPuntos()">
+      <span><strong>Usar mis puntos</strong><span class="suave">{{ textoPuntos() }}</span></span>
+      @if (sugerencia()) {
+        <span class="interruptor__llave" aria-hidden="true"></span>
+      }
+    </button>
+
+    @if (usaPuntos()) {
+      <button type="button" class="enlace" [attr.aria-expanded]="elegirAMano()" (click)="elegirAMano.set(!elegirAMano())">
+        {{ elegirAMano() ? 'Ocultar' : 'Elegir qué pago con puntos' }}
+      </button>
+      @if (elegirAMano()) {
+        <ul>
+          @for (u of unidades(); track u.clave) {
+            @let conPts = conPuntos().has(u.clave);
+            <li class="unidad">
+              <span>{{ u.nombre }}</span>
+              <div class="formas" role="group" [attr.aria-label]="'Con qué pagás: ' + u.nombre">
+                <button type="button" [attr.aria-pressed]="!conPts" (click)="pagarCon(u, 'dinero')">{{ u.precio | pesos }}</button>
+                <button
+                  type="button"
+                  class="formas__puntos"
+                  [attr.aria-pressed]="conPts"
+                  [disabled]="!conPts && puntosLibres() < u.puntos"
+                  [title]="!conPts && puntosLibres() < u.puntos ? 'No te alcanzan los puntos' : ''"
+                  (click)="pagarCon(u, 'puntos')">
+                  {{ u.puntos | puntos }} puntos
+                </button>
+              </div>
+            </li>
+          }
+          @if (c && c.entradas_gratis > 0) {
+            <li class="unidad"><span>2x1</span><span class="suave">{{ c.entradas_gratis }} gratis</span></li>
+          }
+          @for (s of soloDinero(); track s.nombre) {
+            <li class="unidad"><span>{{ s.nombre }}</span><span class="suave">{{ s.importe | pesos }} · solo en dinero</span></li>
+          }
+        </ul>
+      }
+    }
+
+    <button type="button" class="interruptor" role="switch" [attr.aria-checked]="compra.eleccion().usar_credito && saldoCredito() > 0" [disabled]="saldoCredito() === 0" (click)="alternarCredito()">
+      <span>
+        <strong>Usar mi crédito</strong>
+        <span class="suave">
+          @if (saldoCredito() === 0) {
+            No tenés crédito a favor
+          } @else if (c && c.credito_usado > 0) {
+            Cubre {{ c.credito_usado | pesos }} de tu compra.
+            @if (c.credito_usado < saldoCredito()) { Te quedan {{ saldoCredito() - c.credito_usado | pesos }}. }
+          } @else if (compra.eleccion().usar_credito && c?.a_pagar === 0) {
+            No hace falta: ya está todo cubierto.
+          } @else {
+            Tenés {{ saldoCredito() | pesos }} a favor
+          }
+        </span>
+      </span>
+      @if (saldoCredito() > 0) {
+        <span class="interruptor__llave" aria-hidden="true"></span>
+      }
+    </button>
+  </section>
+
+  <section class="caja">
+    <h3 class="titulo">A nombre de</h3>
+    <p>{{ perfil()?.nombre }} {{ perfil()?.apellido }} · {{ perfil()?.email }}</p>
+  </section>
+} @else {
+  @if (!perfil()) {
+    <section class="caja">
+      <h3 class="titulo">¿Tenés cuenta?</h3>
+      <p>Iniciá sesión y usá tus puntos, tu crédito y tus cupones. No perdés lo que elegiste.</p>
+      <div class="botones">
+        <button type="button" class="btn--secundario" (click)="cuenta.emit('/login')">Iniciar sesión</button>
+        <button type="button" class="btn--secundario" (click)="cuenta.emit('/register')">Crear una cuenta</button>
+      </div>
+    </section>
+  }
+
+  <section class="caja">
+    <h3 class="titulo">Tus datos</h3>
+    <p class="suave">Con tu email y el código vas a poder recuperar la entrada.</p>
+    <div class="campos">
+      <label for="comprador-nombre">Nombre</label>
+      <input id="comprador-nombre" type="text" [formField]="datosForm.nombre" autocomplete="name" />
+      <label for="comprador-email">Email</label>
+      <input id="comprador-email" type="email" [formField]="datosForm.email" autocomplete="email" />
+      @if (restriccion() > 0) {
+        <label class="declaracion">
+          <input type="checkbox" [formField]="datosForm.mayor_declarado" />
+          Declaro tener {{ restriccion() }} años o más
+        </label>
+      }
+    </div>
+  </section>
+}
+
+<!-- El resumen, que en pantallas angostas va acá -->
+<ng-content />
+
+<p class="suave">
+  {{ c?.a_pagar === 0 ? 'Tus beneficios cubren toda la compra: no hay nada para pagar.' : 'Pago simulado: no se cobra nada.' }}
+</p>

@@ -51,6 +51,6 @@
     <li><span class="butaca butaca--muestra butaca--reservada"></span> En proceso</li>
     <li><span class="butaca butaca--muestra butaca--vendida"></span> Ocupada</li>
     <li><span class="butaca butaca--muestra butaca--libre butaca--accesible"></span> Accesible</li>
-    <li><span class="butaca butaca--muestra butaca--libre butaca--vip"></span> VIP</li>
+    <li><span class="butaca butaca--muestra butaca--libre butaca--vip"></span> VIP{{ recargoVip() ? ' (+ ' + (recargoVip() | pesos) + ')' : '' }}</li>
   </ul>
 </div>

@@ -6,7 +6,8 @@ import {
   COLUMNAS_PASILLO,
   ButacaPlantilla,
 } from '../../../modelos/sala-plantilla';
-import { ButacaEstadoVista, ButacaOcupada } from '../../../modelos/compra-model';
+import { ButacaEstadoVista, ButacaTomada } from '../../../modelos/compra-model';
+import { PesosPipe } from '../../../pipes/comunes/pesos.pipe';
 import { ETIQUETA_ESTADO_BUTACA, ETIQUETA_TIPO_BUTACA } from '../../../pipes/butaca/butaca.pipes';
 
 interface FilaMapa {
@@ -18,13 +19,15 @@ interface FilaMapa {
 // No sabe nada de la base: recibe qué está ocupado y avisa qué butaca se tocó.
 @Component({
   selector: 'app-mapa-butacas',
+  imports: [PesosPipe],
   templateUrl: './mapa-butacas.html',
   styleUrl: './mapa-butacas.css',
 })
 export class MapaButacas {
-  ocupacion = input<ButacaOcupada[]>([]);
+  ocupacion = input<ButacaTomada[]>([]);
   seleccionadas = input<string[]>([]); // las que eligió este usuario
   resaltada = input<string | null>(null); // la que el admin está mirando
+  recargoVip = input<number | null>(null); // para la leyenda
   butacaClick = output<string>();
 
   // El plano es siempre el mismo, así que las filas se arman una sola vez
@@ -87,7 +90,7 @@ export class MapaButacas {
     return fila?.butacas.reduce((mejor, b) => (Math.abs(b.numero - numero) < Math.abs(mejor.numero - numero) ? b : mejor));
   }
 
-  private porCodigo = computed(() => new Map(this.ocupacion().map((o) => [o.butaca_codigo, o])));
+  private porCodigo = computed(() => new Map(this.ocupacion().map((o) => [o.codigo, o])));
 
   estadoDe(codigo: string): ButacaEstadoVista {
     if (this.seleccionadas().includes(codigo)) return 'seleccionada';

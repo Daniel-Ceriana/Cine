@@ -32,11 +32,16 @@ export const routes: Routes = [
   loadComponent: () => import('./componentes/cliente/mi-entrada/mi-entrada').then(m => m.MiEntrada),
 },
 {
-  path: 'funcion/:id/butacas',
+  // Un solo componente para todos los pasos: al pasar de uno a otro cambia la dirección, pero la pantalla no se vuelve a crear
+  path: 'comprar/:id/:paso',
+  // Los guards corren al entrar y al salir, pero no en cada paso: si no, pasar del candy al pago preguntaría "¿querés salir?"
+  runGuardsAndResolvers: () => false,
   canMatch: [clienteMatch],
   canDeactivate: [confirmarSalidaGuard],
-  loadComponent: () => import('./componentes/cliente/seleccion-butacas/seleccion-butacas').then(m => m.SeleccionButacas),
+  loadComponent: () => import('./componentes/cliente/compra/compra').then(m => m.Compra),
 },
+{ path: 'comprar/:id', redirectTo: '/comprar/:id/butacas' },
+{ path: 'funcion/:id/butacas', redirectTo: '/comprar/:id/butacas' }, // la dirección anterior
 // Pantallas del personal: validan entradas y candy ingresando el código a mano.
 // La misma pantalla sirve para las dos secciones; `data.seccion` indica cuál es.
 {

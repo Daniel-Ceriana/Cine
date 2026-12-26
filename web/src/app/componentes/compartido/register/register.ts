@@ -13,6 +13,7 @@ import {
 } from '@angular/forms/signals';
 import { Auth } from '../../../services/auth';
 import { ConfirmarSalida, confirmarDescartar } from '../../../guards/salida-guard';
+import { rutaParaVolver } from '../../../utilidades/volver';
 import { SelectorFecha } from '../selector-fecha/selector-fecha';
 
 // Los menores pueden registrarse; la restricción de edad de cada película se controla al comprar
@@ -100,7 +101,7 @@ export class Register implements ConfirmarSalida {
       try {
         await this.auth.signUp(datos);
         this.registerForm().reset(); // ya se envió: salir no es perder cambios
-        this.router.navigate(['/home']); // la cuenta queda con la sesión iniciada
+        this.router.navigateByUrl(rutaParaVolver(this.router) ?? '/home'); // la cuenta queda con la sesión iniciada
       } catch (e: any) {
         this.errorMsg.set(e?.message ?? 'No se pudo crear la cuenta');
       }

@@ -1,0 +1,57 @@
+<h2 class="titulo">Tu compra</h2>
+
+@if (calculo(); as c) {
+  <ul>
+    <li class="linea">
+      <span>{{ contar(butacas().length, 'entrada') }}{{ preventa() ? ' en preventa' : '' }} ({{ butacas().join(', ') }})</span>
+      <span>{{ c.entradas | pesos }}</span>
+    </li>
+    @if (c.recargo_vip > 0) {
+      <li class="linea"><span>Recargo VIP × {{ c.butacas_vip }}</span><span>{{ c.recargo_vip | pesos }}</span></li>
+    }
+    @for (i of c.combos; track i.combo_id) {
+      <li class="linea"><span>{{ i.cantidad }} × {{ i.nombre }}</span><span>{{ i.cantidad * i.precio | pesos }}</span></li>
+    }
+    @for (i of c.productos; track i.producto_id) {
+      <li class="linea"><span>{{ i.cantidad }} × {{ i.nombre }}</span><span>{{ i.cantidad * i.precio | pesos }}</span></li>
+    }
+    @if (c.descuento_2x1 > 0) {
+      <li class="linea linea--menos">
+        <span>2x1: {{ contar(c.entradas_gratis, 'entrada') }} gratis</span><span>− {{ c.descuento_2x1 | pesos }}</span>
+      </li>
+    }
+
+    @if (hayFormasDePago()) {
+      <li class="linea linea--subtotal"><span>Total de la compra</span><span>{{ c.valor_compra | pesos }}</span></li>
+      @if (c.puntos_usados > 0) {
+        <li class="linea linea--menos">
+          <span>Con tus puntos ({{ c.puntos_usados | puntos }}): {{ cubierto() }}</span><span>− {{ c.cubierto_con_puntos | pesos }}</span>
+        </li>
+      }
+      @if (c.descuento_cupon > 0) {
+        <li class="linea linea--menos">
+          <span>{{ c.cupon!.nombre }} ({{ c.cupon!.porcentaje }} %{{ c.puntos_usados > 0 ? ' de lo que queda' : '' }})</span>
+          <span>− {{ c.descuento_cupon | pesos }}</span>
+        </li>
+      }
+      @if (c.credito_usado > 0) {
+        <li class="linea linea--menos"><span>Con tu crédito</span><span>− {{ c.credito_usado | pesos }}</span></li>
+      }
+    }
+    <li class="linea linea--total"><span>{{ enPago() ? 'Pagás ahora' : 'Total' }}</span><span>{{ c.a_pagar | pesos }}</span></li>
+  </ul>
+
+  @if (c.beneficio === '2x1' && c.descartado === 'cupon') {
+    <p class="nota">Aplicamos el 2x1 porque te conviene más que tu cupón. El cupón te queda para otra compra.</p>
+  } @else if (c.beneficio === 'cupon' && c.descartado === '2x1') {
+    <p class="nota">Aplicamos tu cupón porque hoy te conviene más que el 2x1.</p>
+  }
+  @for (a of c.avisos; track a) {
+    <p class="nota nota--aviso">{{ a }}</p>
+  }
+  @if (c.puntos_ganados > 0) {
+    <p class="nota">Vas a sumar {{ c.puntos_ganados | puntos }} puntos.</p>
+  }
+} @else {
+  <p class="nota">Todavía no elegiste nada.</p>
+}

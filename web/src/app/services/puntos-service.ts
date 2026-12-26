@@ -12,12 +12,6 @@ export class PuntosService {
     return firstValueFrom(this.http.get<RecompensaModel[]>('/api/admin/recompensas'));
   }
 
-  // Cuántos puntos cuesta canjear una entrada (null si el canje está desactivado)
-  async getCostoEntrada(): Promise<number | null> {
-    const activas = await firstValueFrom(this.http.get<RecompensaModel[]>('/api/recompensas'));
-    return activas.find((r) => r.tipo === 'entrada')?.costo_puntos ?? null;
-  }
-
   async modificarRecompensa(id: string, cambios: { costo_puntos: number; activa: boolean }): Promise<void> {
     await firstValueFrom(this.http.put(`/api/admin/recompensas/${id}`, cambios));
   }

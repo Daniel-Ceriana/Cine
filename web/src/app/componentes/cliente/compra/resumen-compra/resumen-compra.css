@@ -1,0 +1,51 @@
+.titulo {
+    font-size: 1.9rem;
+}
+
+.linea {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding: 5px 0;
+    font-size: 1.5rem;
+}
+
+.linea span:first-child {
+    overflow-wrap: anywhere;
+}
+
+.linea span:last-child {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.linea--menos {
+    font-weight: 600;
+    color: #2F6B2A;
+}
+
+.linea--subtotal {
+    margin-top: 6px;
+    padding-top: var(--spacing-8);
+    font-weight: 700;
+    border-top: 1px dashed var(--crema-borde);
+}
+
+.linea--total {
+    margin-top: 6px;
+    padding-top: 10px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    border-top: 2px dashed var(--crema-borde);
+}
+
+.nota {
+    margin-top: 6px;
+    font-size: 1.4rem;
+    color: var(--tinta-suave);
+}
+
+.nota--aviso {
+    font-weight: 600;
+    color: var(--rojo-oscuro);
+}

@@ -1,0 +1,252 @@
+/* Los tamaños van en rem y no con las variables --font-*: esas están en em, y adentro de otro elemento se multiplican */
+p,
+button,
+.btn {
+    font-size: 1.5rem;
+}
+
+.chip {
+    font-size: 1.4rem;
+}
+
+app-mapa-butacas {
+    font-size: 1rem;
+}
+
+.compra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    padding-bottom: 120px; /* el lugar de la barra fija */
+}
+
+.suave {
+    font-size: 1.4rem;
+    color: var(--tinta-suave);
+}
+
+.centro {
+    text-align: center;
+}
+
+.botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin-top: var(--spacing-8);
+}
+
+/* ---- Cabecera ---- */
+.cabecera-compra {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+}
+
+.cabecera-compra__titulo {
+    font-size: 2rem;
+    overflow-wrap: anywhere;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+/* Botones que se ven como un enlace */
+.enlace,
+.pasos button,
+.barra__detalle {
+    padding: 0;
+    font-size: 1.4rem;
+    letter-spacing: 0;
+    text-transform: none;
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+
+.enlace {
+    flex: none;
+    color: var(--rojo-oscuro);
+}
+
+/* ---- Pasos ---- */
+.pasos {
+    display: flex;
+    gap: 6px;
+}
+
+.pasos li {
+    flex: 1;
+    padding-top: var(--spacing-8);
+    font-size: 1.4rem;
+    color: var(--tinta-suave);
+    border-top: 5px solid var(--crema-borde);
+}
+
+.pasos .hecho {
+    border-color: var(--mostaza);
+}
+
+.pasos .actual {
+    font-weight: 700;
+    color: var(--tinta);
+    border-color: var(--rojo);
+}
+
+.pasos button {
+    min-height: 32px;
+    margin-top: -6px; /* más alto para el dedo, sin quedar más abajo que los pasos que son solo texto */
+    color: inherit;
+    font-weight: 400;
+}
+
+/* ---- Avisos ---- */
+.avisos {
+    display: grid;
+    gap: var(--spacing-8);
+}
+
+.avisos:empty {
+    display: none;
+}
+
+.aviso {
+    padding: var(--spacing-12) var(--spacing-16);
+    font-size: 1.5rem;
+    line-height: 1.5;
+    background-color: var(--mostaza-suave);
+    border: 2px solid var(--mostaza);
+    border-radius: var(--radio);
+}
+
+.aviso--mal {
+    background-color: #FBE3DF;
+    border-color: var(--error);
+}
+
+.aviso--bien {
+    background-color: #EAF3E6;
+    border-color: #6FA267;
+}
+
+/* ---- El paso y, al costado, el resumen ---- */
+.columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--spacing-20);
+    align-items: start;
+}
+
+.paso {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+}
+
+.caja {
+    display: block;
+    padding: var(--spacing-16);
+    background-color: var(--crema-superficie);
+    border: 2px solid var(--crema-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+/* ---- Barra fija ---- */
+.barra {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    color: var(--crema-superficie);
+    background-color: var(--bordo);
+    border-top: 3px solid var(--mostaza);
+}
+
+.barra__contenido {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 10px var(--spacing-16);
+}
+
+.barra__info {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    font-size: 1.3rem;
+}
+
+.barra__total {
+    font-size: 2rem;
+    white-space: nowrap;
+    color: var(--mostaza);
+}
+
+/* se está volviendo a calcular */
+.barra__total--viejo {
+    opacity: .5;
+}
+
+.barra__detalle {
+    justify-self: start;
+    min-height: 28px;
+    color: inherit;
+    font-weight: 400;
+}
+
+.barra :focus-visible {
+    outline-color: var(--mostaza-suave);
+}
+
+.reloj {
+    white-space: nowrap;
+    font-family: var(--font-ticket);
+}
+
+.reloj--poco {
+    font-weight: 700;
+    color: #FFB4A8;
+}
+
+/* Debajo de este ancho la sala (~860 px) no entra al lado del resumen: se abre desde la barra */
+@media (max-width: 1250px) {
+    .columnas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lado {
+        display: none;
+    }
+
+    .lado--abierto {
+        display: block;
+        position: fixed;
+        inset: auto 0 84px;
+        z-index: 40;
+        max-height: 60vh;
+        overflow: auto;
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, .35);
+    }
+}
+
+@media (min-width: 1251px) {
+    .barra__detalle,
+    .solo-angosto {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .solo-ancho {
+        display: none;
+    }
+}

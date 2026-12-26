@@ -1,0 +1,147 @@
+<div class="pagina pagina--ancha compra">
+  @if (cargando()) {
+    <p>Cargando...</p>
+  } @else if (errorCarga()) {
+    <p class="error aviso-error" role="alert">{{ errorCarga() }}</p>
+    <div class="botones">
+      <button type="button" (click)="cargar()">Reintentar</button>
+      <a class="btn btn--secundario" routerLink="/home">Ver la cartelera</a>
+    </div>
+  } @else if (compra.pagada(); as entrada) {
+    <app-entrada-lista [compra]="entrada" [conCuenta]="compra.reserva()!.con_cuenta" (otra)="otraCompra()" />
+  } @else if (funcion(); as f) {
+    <header class="cabecera-compra">
+      <div>
+        <h1 class="cabecera-compra__titulo">{{ f.peliculas.nombre }}</h1>
+        <p class="suave">
+          {{ f.inicio | diaAr }} · {{ f.inicio | horaAr }} · Sala {{ f.salas.numero }} · {{ f.salas.formato | formatoSala }} · {{ f.idioma | idiomaFuncion }}
+        </p>
+        <div class="chips">
+          @if (restriccion() > 0) {
+            <span class="chip chip--rojo">{{ restriccion() | restriccionEdad }}</span>
+          }
+          @if (vigencia()?.estado === 'preventa') {
+            <span class="chip chip--preventa">Preventa {{ vigencia()!.precio | pesos }}</span>
+          }
+        </div>
+      </div>
+      @if (compra.butacas().length > 0 || compra.reserva()) {
+        <button type="button" class="enlace" (click)="cancelar()">Cancelar compra</button>
+      }
+    </header>
+
+    <ol class="pasos" aria-label="Pasos de la compra">
+      @for (p of pasos(); track p; let i = $index) {
+        <li [class.hecho]="i < numeroPaso()" [class.actual]="i === numeroPaso()" [attr.aria-current]="i === numeroPaso() ? 'step' : null">
+          @if (i < numeroPaso()) {
+            <button type="button" (click)="ir(p)">{{ i + 1 }}. {{ nombres[p] }}</button>
+          } @else {
+            {{ i + 1 }}. {{ nombres[p] }}
+          }
+        </li>
+      }
+    </ol>
+
+    <!-- El contenedor está siempre: los lectores de pantalla anuncian lo que aparece adentro -->
+    <div class="avisos" role="status">
+      @if (vigencia()?.precio === null) {
+        <p class="aviso aviso--mal">La venta de entradas para esta función todavía no está abierta.</p>
+      }
+      @if (compra.aviso(); as a) {
+        <p class="aviso" [class.aviso--mal]="a.tipo === 'mal'" [class.aviso--bien]="a.tipo === 'bien'">{{ a.texto }}</p>
+      }
+      @if (paso() !== 'butacas' && compra.vencida() && !compra.procesando()) {
+        <div class="aviso aviso--mal">
+          <strong>Se venció la reserva, pero no perdiste lo que elegiste.</strong>
+          @if (compra.butacasCambiadas()) {
+            Elegí otras butacas y seguí donde estabas.
+          } @else {
+            Tus butacas siguen libres: reservalas de nuevo y seguí donde estabas.
+          }
+          <div class="botones">
+            @if (!compra.butacasCambiadas()) {
+              <button type="button" (click)="reservarDeNuevo()">Reservar de nuevo</button>
+            }
+            <button type="button" class="btn--secundario" (click)="ir('butacas')">Cambiar butacas</button>
+          </div>
+        </div>
+      }
+      @if (paso() === 'pago' && intentoPagar() && faltantes().length > 0) {
+        <p class="aviso aviso--mal">Falta completar: {{ faltantes().join(', ') }}.</p>
+      }
+    </div>
+
+    <div class="columnas">
+      <section class="paso">
+        <h2 class="solo-lectores" tabindex="-1" #titulo>Paso {{ numeroPaso() + 1 }}: {{ nombres[paso()] }}</h2>
+        @switch (paso()) {
+          @case ('butacas') {
+            @if (hay2x1()) {
+              <p class="aviso aviso--bien"><strong>Esta función tiene 2x1:</strong> cada 2 butacas, una entrada es gratis. Se descuenta solo.</p>
+            }
+            @if (restriccion() > 0) {
+              <p class="aviso aviso--mal" role="note">
+                <strong>Película +{{ restriccion() }}.</strong>
+                Los menores de {{ restriccion() }} años no pueden comprar entradas. Toda entrada requiere que asista un adulto.
+              </p>
+            }
+            <p class="suave centro">Elegí hasta {{ maxButacas() }} butacas.</p>
+            <app-mapa-butacas
+              [ocupacion]="mapa.ocupadas()"
+              [seleccionadas]="compra.butacas()"
+              [recargoVip]="recargoVip()"
+              (butacaClick)="alTocarButaca($event)" />
+          }
+          @case ('candy') {
+            <app-paso-candy [combos]="combos()" [catalogo]="catalogo()" [maxUnidades]="maxUnidades()" />
+          }
+          @case ('pago') {
+            <app-paso-pago [restriccion]="restriccion()" (cuenta)="irACuenta($event)">
+              <app-resumen-compra
+                class="caja solo-angosto"
+                [calculo]="compra.calculo()"
+                [butacas]="compra.butacas()"
+                [preventa]="vigencia()?.estado === 'preventa'"
+                [enPago]="true" />
+            </app-paso-pago>
+          }
+        }
+      </section>
+
+      <app-resumen-compra
+        id="detalle-compra"
+        class="caja lado"
+        [class.lado--abierto]="verDetalle()"
+        [calculo]="compra.calculo()"
+        [butacas]="compra.butacas()"
+        [preventa]="vigencia()?.estado === 'preventa'"
+        [enPago]="paso() === 'pago'" />
+    </div>
+
+    <!-- Siempre a mano: cuánto es, cuánto tiempo queda y cómo seguir -->
+    <div class="barra">
+      <div class="barra__contenido">
+        @if (numeroPaso() > 0) {
+          <button type="button" class="btn--secundario" aria-label="Volver" (click)="volver()">
+            ←<span class="solo-ancho">Volver</span>
+          </button>
+        }
+        <div class="barra__info">
+          <strong class="barra__total" [class.barra__total--viejo]="compra.calculando()">{{ compra.calculo()?.a_pagar ?? 0 | pesos }}</strong>
+          @if (compra.calculo()?.puntos_usados; as puntos) {
+            <span>y {{ puntos | puntos }} puntos</span>
+          }
+          @if (compra.vigente()) {
+            <span class="reloj" [class.reloj--poco]="compra.segundos() < 60">Reservado {{ tiempo() }}</span>
+          }
+          @if (paso() !== 'pago') {
+            <button type="button" class="barra__detalle" aria-controls="detalle-compra" [attr.aria-expanded]="verDetalle()" (click)="verDetalle.set(!verDetalle())">
+              {{ verDetalle() ? 'Ocultar detalle' : 'Ver detalle' }}
+            </button>
+          }
+        </div>
+        <button type="button" [disabled]="bloqueado()" (click)="siguiente()">{{ textoSiguiente() }}</button>
+      </div>
+    </div>
+  }
+</div>

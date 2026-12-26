@@ -8,15 +8,3 @@ export type ComboConItems = Combo;
 export type ComboPayload = Omit<Combo, 'id' | 'created_at' | 'orden' | 'combo_items'> & {
   items: { producto_id: string; cantidad: number }[];
 };
-
-// Lo que se manda a definir_candy_compra
-export interface ComboPedido {
-  combo_id: string;
-  cantidad: number;
-}
-
-// Un combo elegido en la compra
-export interface ItemComboCarrito {
-  combo: ComboConItems;
-  cantidad: number;
-}

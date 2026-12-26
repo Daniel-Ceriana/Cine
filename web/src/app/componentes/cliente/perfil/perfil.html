@@ -73,11 +73,11 @@
       <p>Cargando...</p>
     }
 
-    @if (enMigracion && pestana() !== 'resumen') {
-      <p class="vacio">Las compras, las películas vistas y las notificaciones se están mudando al servidor nuevo. Vuelven en las próximas etapas.</p>
+    @if (enMigracion && (pestana() === 'peliculas' || pestana() === 'notificaciones')) {
+      <p class="vacio">Las películas vistas y las notificaciones se están mudando al servidor nuevo. Vuelven en las próximas etapas.</p>
     }
 
-    @if (pestana() === 'compras' && !enMigracion) {
+    @if (pestana() === 'compras') {
       <section class="compras">
         @if (!cargando() && compras().length === 0) {
           <p class="vacio">Todavía no hiciste ninguna compra.</p>

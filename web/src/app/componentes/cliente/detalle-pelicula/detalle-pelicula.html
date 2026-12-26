@@ -93,7 +93,7 @@
 
               <div class="funcion__accion">
                 @if (item.vigencia.precio !== null) {
-                  <a class="btn" [routerLink]="['/funcion', item.funcion.id, 'butacas']">Elegir butacas</a>
+                  <a class="btn" [routerLink]="['/comprar', item.funcion.id, 'butacas']">Elegir butacas</a>
                 } @else {
                   <span class="funcion__cerrada">Próximamente</span>
                 }

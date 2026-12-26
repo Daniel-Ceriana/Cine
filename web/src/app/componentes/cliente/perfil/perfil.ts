@@ -46,8 +46,8 @@ export class Perfil implements OnInit {
   perfil = this.auth.perfil;
   email = computed(() => this.perfil()?.email ?? '');
 
-  // Migración a NestJS: la cuenta, los puntos y el crédito ya salen de la API, pero compras, películas y notificaciones siguen en
-  // Supabase, que no conoce esta sesión. Hasta que se migren (P5e y P5f) esas pestañas muestran un aviso en vez de sus datos.
+  // Migración a NestJS: "Mis películas" y las notificaciones siguen en Supabase, que no conoce esta sesión. Hasta que se migren
+  // (P5f) esas pestañas muestran un aviso en vez de sus datos.
   readonly enMigracion: boolean = true;
 
   pestana = signal<Pestana>('compras');
@@ -82,11 +82,15 @@ export class Perfil implements OnInit {
     this.cargando.set(true);
     try {
       // el saldo se relee por si cambió desde que se abrió la aplicación (ej.: después de una compra)
-      const [movimientos, movimientosCredito] = await Promise.all([
+      const [compras, horas, movimientos, movimientosCredito] = await Promise.all([
+        this.compraService.getMias(),
+        this.configuracionService.getValor('horas_cancelacion').catch(() => 2),
         this.puntosService.getMovimientos(),
         this.creditoService.getMovimientos(),
         this.auth.refrescarPerfil(),
       ]);
+      this.compras.set(compras);
+      this.horasCancelacion.set(horas);
       this.movimientos.set(movimientos);
       this.movimientosCredito.set(movimientosCredito);
       if (this.enMigracion) return;
@@ -94,15 +98,11 @@ export class Perfil implements OnInit {
       // primero se generan los avisos de estrenos cuya venta ya abrió, así aparecen en las notificaciones
       await this.alertaService.revisar().catch(() => 0);
 
-      const [notificaciones, compras, horas, misPeliculas] = await Promise.all([
+      const [notificaciones, misPeliculas] = await Promise.all([
         this.notificacionService.getMias(id),
-        this.compraService.getMias(id),
-        this.configuracionService.getValor('horas_cancelacion').catch(() => 2),
         this.cargarMisPeliculas(),
       ]);
       this.notificaciones.set(notificaciones);
-      this.compras.set(compras);
-      this.horasCancelacion.set(horas);
       this.misPeliculas.set(misPeliculas);
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cargar tu perfil');
@@ -158,7 +158,7 @@ export class Perfil implements OnInit {
     }
   }
 
-  // Cancela la compra: la base libera las butacas, acredita el crédito y devuelve/quita los puntos.
+  // Cancela la compra: la API libera las butacas, acredita el crédito y devuelve/quita los puntos.
   // Después se vuelve a leer todo lo que cambió (compras, saldos, historiales y el aviso nuevo).
   async cancelarCompra(compra: CompraDetalle) {
     const id = this.perfil()?.id;
@@ -169,17 +169,16 @@ export class Perfil implements OnInit {
     this.cancelandoId.set(compra.id);
     try {
       await this.compraService.cancelar(compra.id);
-      const [compras, movimientosCredito, movimientos, notificaciones] = await Promise.all([
-        this.compraService.getMias(id),
+      const [compras, movimientosCredito, movimientos] = await Promise.all([
+        this.compraService.getMias(),
         this.creditoService.getMovimientos(),
         this.puntosService.getMovimientos(),
-        this.notificacionService.getMias(id),
         this.auth.refrescarPerfil(),
       ]);
       this.compras.set(compras);
       this.movimientosCredito.set(movimientosCredito);
       this.movimientos.set(movimientos);
-      this.notificaciones.set(notificaciones);
+      if (!this.enMigracion) this.notificaciones.set(await this.notificacionService.getMias(id));
       this.okMsg.set('Compra cancelada. El crédito ya está en tu cuenta.');
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo cancelar la compra');

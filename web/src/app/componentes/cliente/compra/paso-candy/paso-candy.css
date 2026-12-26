@@ -1,0 +1,109 @@
+p,
+button {
+    font-size: 1.5rem;
+}
+
+.chip {
+    font-size: 1.3rem;
+}
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+}
+
+.ayuda,
+.renglon__descripcion {
+    font-size: 1.4rem;
+    color: var(--tinta-suave);
+}
+
+.titulo {
+    font-family: var(--font-titulo);
+    font-size: 1.9rem;
+    font-weight: 400;
+    color: var(--bordo);
+}
+
+.lista {
+    overflow: hidden;
+    background-color: var(--crema-superficie);
+    border: 2px solid var(--crema-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+.renglon {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    gap: 4px var(--spacing-12);
+    align-items: center;
+    padding: var(--spacing-12);
+}
+
+.renglon + .renglon {
+    border-top: 1px dashed var(--crema-borde);
+}
+
+.renglon--elegido {
+    background-color: #FDF0CF;
+}
+
+.renglon__imagen {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radio);
+}
+
+.renglon__nombre {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.renglon__precio {
+    font-size: 1.5rem;
+}
+
+.renglon__ahorro {
+    margin-left: 4px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #2F6B2A;
+}
+
+.cantidad {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cantidad button {
+    width: 44px;
+    padding: 0;
+    font-size: 2rem;
+}
+
+.cantidad span {
+    min-width: 24px;
+    text-align: center;
+    font-size: 1.7rem;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .renglon {
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        gap: 4px 10px;
+        padding: 10px;
+    }
+
+    .cantidad {
+        gap: 2px;
+    }
+
+    .cantidad button {
+        width: 40px;
+    }
+}

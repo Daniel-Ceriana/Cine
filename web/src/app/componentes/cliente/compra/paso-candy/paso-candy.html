@@ -1,0 +1,38 @@
+<p class="ayuda">Es opcional. Lo retirás en el candy con el mismo código de tu entrada.</p>
+
+@for (s of secciones(); track s.titulo) {
+  <h3 class="titulo">{{ s.titulo }}</h3>
+  <ul class="lista">
+    @for (r of s.renglones; track r.id) {
+      @let cantidad = cantidadDe(r);
+      <li class="renglon" [class.renglon--elegido]="cantidad > 0">
+        <img class="renglon__imagen" [src]="r.imagen" alt="" loading="lazy" />
+        <div>
+          <p class="renglon__nombre">
+            {{ r.nombre }}
+            @if (r.destacado) {
+              <span class="chip chip--preventa">Destacado</span>
+            }
+          </p>
+          @if (r.descripcion) {
+            <p class="renglon__descripcion">{{ r.descripcion }}</p>
+          }
+          <p class="renglon__precio">
+            {{ r.precio | pesos }}
+            @if (r.ahorro > 0) {
+              <span class="renglon__ahorro">Ahorrás {{ r.ahorro | pesos }}</span>
+            }
+            @if (r.puntos && conCuenta()) {
+              <span class="renglon__descripcion">o {{ r.puntos | puntos }} puntos</span>
+            }
+          </p>
+        </div>
+        <div class="cantidad" role="group" [attr.aria-label]="r.nombre">
+          <button type="button" [disabled]="cantidad === 0" [attr.aria-label]="'Quitar: ' + r.nombre" (click)="cambiar(r, -1)">−</button>
+          <span aria-live="polite">{{ cantidad }}</span>
+          <button type="button" [disabled]="cantidad >= maxUnidades()" [attr.aria-label]="'Sumar: ' + r.nombre" (click)="cambiar(r, 1)">+</button>
+        </div>
+      </li>
+    }
+  </ul>
+}

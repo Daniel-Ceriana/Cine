@@ -19,7 +19,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
 | P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver "Pendiente al publicar") |
-| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | En curso. Etapa 1 (la API) hecha (2026-12-26). Falta la etapa 2 (las pantallas) |
+| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta la prueba a mano de las pantallas y publicar |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | Pendiente |
 | P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | Pendiente |
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | Pendiente |
@@ -45,12 +45,14 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 
 ## Pendiente al publicar
 
-Al subir P5d y la etapa 1 de P5e a la rama `nest` (Render publica la API sola):
+Al subir P5d y P5e a la rama `nest` (Render publica la API sola):
 - [x] ~~Cargar `CLOUDINARY_URL` en Render~~ (hecho).
 - [ ] Después de publicar, abrir `/api/promociones-2x1` en la API de Render: tiene que devolver los 7 días.
 - [ ] Revisar que `PROPIETARIO_PASSWORD` tenga 12 caracteres o más, en Render y en `api/.env`: si no, la API no arranca.
 - Las migraciones `CandyBeneficios` y `CompraNueva` se aplican solas en Neon al arrancar. No hay variables nuevas. Neon queda sin catálogo ni candy
   hasta P5g.
+- [ ] Abrir en la API de Render `/api/funciones/<id>/butacas/eventos`: la conexión tiene que quedar abierta y mandar el mapa. El mapa en
+  vivo solo se probó en local, sin el proxy de Render en el medio.
 - La web publicada (Firebase) no cambia. **No hacer `firebase deploy` desde `nest`.**
 
 ## Dónde está cada cosa
@@ -70,7 +72,7 @@ Al subir P5d y la etapa 1 de P5e a la rama `nest` (Render publica la API sola):
 - `docs/` (se sube desde el 2026-12-21): esta hoja de ruta, la anterior, `GUION_DEFENSA.md`, el plan del backend, las
   maquetas y los datos de prueba.
 - Estado de las herramientas: `ng test` ya existe con el builder `@angular/build:unit-test` (Vitest + jsdom en
-  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5d son 135 en 14 archivos, y la API (etapa 1 de P5e) tiene 104
+  `devDependencies`). Desde P3 hay 107 pruebas propias en 10 archivos. Desde P5e son 148 en 16 archivos, y la API tiene 104
   unitarias (Vitest) y 166 e2e (`npm run test:e2e -w api`, necesita la base levantada y usa una aparte, `cine_pruebas`); `npm test` en la raíz corre las dos partes.
 
 ## Reglas de trabajo (valen para todas las sesiones)
@@ -705,3 +707,7 @@ pública cualquiera entra como admin.
   funciones puras se prueban sin base ni servidor; `/yo` toma la cuenta del token, así no hay un id ajeno para pedir; mover con
   las flechas es un solo pedido con la lista completa, no uno por renglón. Un `null` suelto como respuesta llega vacío: por eso
   "mi cupón" viaja dentro de un objeto. En el navegador apareció un día cortado en celular que las pruebas no ven.
+- P5e: 2026-12-26 — Compra nueva: Butacas → Candy → Pago → Entrada, con mapa en vivo, reserva que se puede retomar si vence, login
+  en el medio y "Mis compras" y "Mi entrada" conectadas. Aprendido: si la cuenta puede cambiar entre que se ve y se paga, no alcanza
+  con recalcular: hay que mostrarla y pedir que se confirme (la huella). Al mapa le sirven más los segundos que la hora. Un
+  servicio puede vivir lo que vive una pantalla. Las variables en `em` se agrandan al anidarse; se vio recién en el navegador.

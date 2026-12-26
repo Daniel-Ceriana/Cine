@@ -1,0 +1,47 @@
+@let c = compra();
+
+<section class="entrada">
+  <h1 class="entrada__titulo" role="status">¡Listo! Nos vemos en el cine</h1>
+  <p>
+    <strong>{{ c.funciones.peliculas.nombre }}</strong><br />
+    {{ c.funciones.inicio | diaAr }} · {{ c.funciones.inicio | horaAr }} · Sala {{ c.funciones.salas.numero }}
+  </p>
+  @if (qrUrl()) {
+    <img class="entrada__qr" [src]="qrUrl()" alt="Código QR de la entrada" />
+  }
+  <p class="entrada__codigo texto-ticket">{{ c.codigo }}</p>
+  <p class="suave">Mostralo en la puerta{{ candy() ? ' y, para retirar lo del candy, en el mostrador' : '' }}.</p>
+
+  <dl class="datos">
+    <dt>Butacas</dt><dd>{{ butacas() }}</dd>
+    @if (candy()) {
+      <dt>Candy</dt><dd>{{ candy() }}</dd>
+    }
+    @if (c.puntos_usados > 0) {
+      <dt>Puntos usados</dt><dd>{{ c.puntos_usados | puntos }}</dd>
+    }
+    @if (c.credito_usado > 0) {
+      <dt>Pagado con crédito</dt><dd>{{ c.credito_usado | pesos }}</dd>
+    }
+    <dt>Pagado</dt><dd>{{ pagado() | pesos }}</dd>
+    @if (c.puntos_ganados > 0) {
+      <dt>Puntos ganados</dt><dd>{{ c.puntos_ganados | puntos }}</dd>
+    }
+  </dl>
+
+  @if (c.funciones.peliculas.restriccion_edad > 0) {
+    <p class="aviso">Película +{{ c.funciones.peliculas.restriccion_edad }}: llevá tu documento. Tiene que asistir un adulto.</p>
+  }
+  @if (errorMsg()) {
+    <p class="error" role="alert">{{ errorMsg() }}</p>
+  }
+  <button type="button" [disabled]="descargando()" (click)="descargarPdf()">{{ descargando() ? 'Generando PDF...' : 'Descargar en PDF' }}</button>
+  <p class="suave">
+    @if (conCuenta()) {
+      También la tenés en <a class="enlace" routerLink="/perfil">tu perfil</a>, en "Mis compras".
+    } @else {
+      Guardá el código: con él y tu email la recuperás en <a class="enlace" routerLink="/mi-entrada">Mi entrada</a>.
+    }
+  </p>
+  <button type="button" class="btn--secundario" (click)="otra.emit()">Hacer otra compra</button>
+</section>

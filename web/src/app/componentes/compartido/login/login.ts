@@ -12,6 +12,7 @@ import {
   submit,
 } from '@angular/forms/signals';
 import { Auth } from '../../../services/auth';
+import { rutaParaVolver } from '../../../utilidades/volver';
 import { ConfirmarSalida, confirmarDescartar } from '../../../guards/salida-guard';
 
 import { Rol, RUTA_POR_ROL } from '../../../modelos/user-model';
@@ -83,7 +84,9 @@ private model = signal({
   // Cada rol tiene su pantalla de entrada
   private irAlInicio() {
     this.loginForm().reset(); // ya se entró: salir no es perder cambios
-    this.router.navigate([RUTA_POR_ROL[this.auth.rol() ?? 'cliente']]);
+    const rol = this.auth.rol() ?? 'cliente';
+    const volver = rol === 'cliente' ? rutaParaVolver(this.router) : null; // estaba en medio de una compra
+    this.router.navigateByUrl(volver ?? RUTA_POR_ROL[rol]);
   }
 
   async onSubmit(event: Event) {

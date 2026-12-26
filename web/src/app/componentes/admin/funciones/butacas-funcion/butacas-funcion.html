@@ -39,7 +39,7 @@
 
     <section class="contenido">
       <app-mapa-butacas
-        [ocupacion]="ocupacion()"
+        [ocupacion]="tomadas()"
         [resaltada]="codigoElegido()"
         (butacaClick)="onButacaClick($event)" />
 
@@ -60,7 +60,7 @@
               <dt>Cuenta</dt>
               <dd>{{ o.compras.usuario_id ? 'Usuario registrado' : 'Sin sesión (anónimo)' }}</dd>
               <dt>Precio de la butaca</dt>
-              <dd>{{ o.precio | pesos }}</dd>
+              <dd>{{ o.estado === 'vendida' ? (o.precio | pesos) : 'Se fija al pagar' }}</dd>
               <dt>Total de la compra</dt>
               <dd>{{ o.compras.total | pesos }}</dd>
               <dt>{{ o.estado === 'vendida' ? 'Pagada' : 'Reservada hasta' }}</dt>

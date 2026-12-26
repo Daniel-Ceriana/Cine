@@ -7,12 +7,12 @@ export interface VigenciaPrecio {
   abreEl: string | null; // 'YYYY-MM-DD' en que empieza la venta, si todavía no abrió
 }
 
-// Precio de hoy de una función. Es la misma regla que aplica reservar_butacas en la base:
+// Precio de hoy de una función. Es la misma regla que aplica la API al vender:
 //  - desde el estreno: precio base
 //  - antes del estreno: solo se venden las funciones "con preventa", al precio de preventa de la película,
 //    dentro de los "días de preventa" previos al estreno
 //  - antes de eso (o en una función sin preventa): no se vende
-// La base vuelve a calcularlo al reservar; esto sirve para mostrarlo en pantalla.
+// La API lo calcula de nuevo en la compra; esto sirve para mostrarlo en pantalla.
 export function precioVigente(f: FuncionConRelaciones): VigenciaPrecio {
   const hoy = hoyAr();
   const estreno = f.peliculas.fecha_estreno;

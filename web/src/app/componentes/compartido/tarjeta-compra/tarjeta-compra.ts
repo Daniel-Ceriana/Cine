@@ -1,7 +1,7 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { CompraDetalle } from '../../../modelos/compra-model';
-import { BUTACAS } from '../../../modelos/sala-plantilla';
-import { descargarEntradaPdf, generarQr } from '../../../utilidades/entrada-pdf';
+import { candyDe } from '../../../utilidades/compra';
+import { descargarCompraPdf, generarQr } from '../../../utilidades/entrada-pdf';
 import { PesosPipe } from '../../../pipes/comunes/pesos.pipe';
 import { DiaArPipe, HoraArPipe } from '../../../pipes/comunes/fechas-ar.pipes';
 import { FormatoSalaPipe } from '../../../pipes/sala/sala.pipes';
@@ -28,28 +28,17 @@ export class TarjetaCompra {
   descargando = signal(false);
   errorMsg = signal('');
 
-  butacas = computed(() => this.compra().compra_butacas.map((b) => b.butaca_codigo).sort());
+  butacas = computed(() => this.compra().compra_butacas.map((b) => b.butaca_codigo)); // ya vienen ordenadas
   restriccion = computed(() => this.compra().funciones.peliculas.restriccion_edad);
 
-  // Candy de la compra: primero los combos y después los productos sueltos, sumando lo pagado en dinero y lo
-  // canjeado con puntos. Los productos que vinieron dentro de un combo no se repiten: ya están en el combo.
-  productos = computed(() => {
-    const porNombre = new Map<string, number>();
-    for (const c of this.compra().compra_combos ?? []) {
-      porNombre.set(c.nombre, (porNombre.get(c.nombre) ?? 0) + c.cantidad);
-    }
-    for (const i of (this.compra().compra_items ?? []).filter((x) => !x.combo_nombre)) {
-      porNombre.set(i.nombre, (porNombre.get(i.nombre) ?? 0) + i.cantidad);
-    }
-    return [...porNombre].map(([nombre, cantidad]) => ({ nombre, cantidad }));
-  });
+  productos = computed(() => candyDe(this.compra()));
 
   // Cuándo deja de poder cancelarse (se ve en pantalla)
   limiteCancelacion = computed(
     () => new Date(new Date(this.compra().funciones.inicio).getTime() - this.horasCancelacion() * 3_600_000),
   );
 
-  // Por qué no se puede cancelar (null = se puede). La base vuelve a controlarlo al cancelar.
+  // Por qué no se puede cancelar (null = se puede). La API vuelve a controlarlo al cancelar.
   motivoNoCancelable = computed<string | null>(() => {
     const c = this.compra();
     if (c.estado !== 'pagada') return null; // si ya está cancelada no hace falta explicar nada
@@ -68,26 +57,10 @@ export class TarjetaCompra {
   }
 
   async descargarPdf() {
-    const c = this.compra();
     this.descargando.set(true);
     this.errorMsg.set('');
     try {
-      await descargarEntradaPdf({
-        codigo: c.codigo,
-        pelicula: c.funciones.peliculas.nombre,
-        inicio: c.funciones.inicio,
-        salaNumero: c.funciones.salas.numero,
-        formato: c.funciones.salas.formato,
-        idioma: c.funciones.idioma,
-        butacas: this.butacas().map((codigo) => ({
-          codigo,
-          tipo: BUTACAS.find((b) => b.codigo === codigo)?.tipo ?? 'normal',
-        })),
-        productos: this.productos(),
-        comprador: c.nombre,
-        total: c.total,
-        restriccionEdad: this.restriccion(),
-      });
+      await descargarCompraPdf(this.compra());
     } catch (e: any) {
       this.errorMsg.set(e?.message ?? 'No se pudo generar el PDF');
     } finally {

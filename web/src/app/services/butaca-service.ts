@@ -1,41 +1,46 @@
 import { HttpClient } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { SupabaseService } from './supabase-service';
-import { ButacaOcupada, OcupacionButaca } from '../modelos/compra-model';
+import { ButacaOcupada, CambioButaca, OcupacionButaca } from '../modelos/compra-model';
 
-// Migración a NestJS: la ocupación que ve el admin ya sale de la API. Lo que usa la compra (getOcupadas y el tiempo real) sigue
-// en Supabase y no se llama hasta la P5e.
+const REINTENTO_MS = 5000;
+
 @Service()
 export class ButacaService {
   private http = inject(HttpClient);
-  private supabase = inject(SupabaseService);
 
-  // Butacas ocupadas de una función SIN datos de quien las compró (función SQL butacas_ocupadas): es lo que ve el cliente.
-  // La función ya descarta las reservas vencidas.
-  async getOcupadas(funcionId: string): Promise<ButacaOcupada[]> {
-    const { data, error } = await this.supabase.client.rpc('butacas_ocupadas', { p_funcion_id: funcionId });
-    if (error) throw error;
-    return data as ButacaOcupada[];
+  // Las tomadas de una función, SIN datos de quien las compró: es lo que ve el cliente
+  getOcupadas(funcionId: string): Promise<ButacaOcupada[]> {
+    return firstValueFrom(this.http.get<ButacaOcupada[]>(`/api/funciones/${funcionId}/butacas`));
   }
 
-  // Butacas reservadas o vendidas de una función, con los datos de quien las compró (solo admin). Sale de la API, que ya
-  // descarta las reservas vencidas.
+  // Las tomadas, con los datos de quien las compró (solo admin)
   getOcupacion(funcionId: string): Promise<OcupacionButaca[]> {
     return firstValueFrom(this.http.get<OcupacionButaca[]>(`/api/admin/funciones/${funcionId}/ocupacion`));
   }
 
-  // Tiempo real (Supabase Realtime, broadcast): un trigger de la base emite un mensaje cada vez que cambia una butaca
-  // de esta función, por un canal privado. El mensaje no trae datos de la compra: solo avisa y la pantalla vuelve a pedir
-  // la lista. Devuelve una función para cancelar la suscripción (hay que llamarla al salir de la pantalla).
-  suscribirCambios(funcionId: string, alCambiar: () => void): () => void {
-    const canal = this.supabase.client
-      .channel(`butacas:${funcionId}`, { config: { private: true } })
-      .on('broadcast', { event: 'cambio' }, () => alCambiar())
-      .subscribe();
+  // Los cambios del mapa en vivo (SSE). EventSource viene con el navegador: deja un pedido abierto por el que el servidor va
+  // mandando avisos, y si se corta vuelve a conectarse solo. Devuelve la función para dejar de escuchar.
+  escuchar(funcionId: string, alCambiar: (butacas: CambioButaca[]) => void, alConectar: () => void): () => void {
+    let fuente: EventSource;
+    let reintento: ReturnType<typeof setTimeout> | undefined;
 
+    const conectar = () => {
+      // ngsw-bypass: que el service worker no se meta en este pedido, porque no termina nunca
+      fuente = new EventSource(`/api/funciones/${funcionId}/butacas/eventos?ngsw-bypass=true`);
+      fuente.addEventListener('open', alConectar);
+      fuente.addEventListener('butacas', (e) => alCambiar(JSON.parse((e as MessageEvent<string>).data)));
+      fuente.addEventListener('error', () => {
+        // Se reconecta solo si se cortó. Si el servidor contestó con un error (por ejemplo, está arrancando), se rinde y queda
+        // cerrado: ahí hay que insistir a mano.
+        if (fuente.readyState === EventSource.CLOSED) reintento = setTimeout(conectar, REINTENTO_MS);
+      });
+    };
+
+    conectar();
     return () => {
-      this.supabase.client.removeChannel(canal);
+      clearTimeout(reintento);
+      fuente.close();
     };
   }
 }

@@ -2,9 +2,12 @@ import { formatearDia, formatearHora } from './fechas-ar';
 import { ETIQUETA_TIPO_BUTACA } from '../pipes/butaca/butaca.pipes';
 import { FormatoSala, TipoButaca } from '../modelos/sala-model';
 import { IdiomaFuncion } from '../modelos/funcion-model';
+import { CompraDetalle } from '../modelos/compra-model';
+import { BUTACAS } from '../modelos/sala-plantilla';
+import { candyDe } from './compra';
 
 // Datos que lleva la entrada
-export interface DatosEntrada {
+interface DatosEntrada {
   codigo: string; // 'K7Q2-9XMD'
   pelicula: string;
   inicio: string; // ISO con zona horaria
@@ -35,8 +38,28 @@ export async function generarQr(codigo: string): Promise<string> {
   return toDataURL(codigo, { margin: 1, width: 400, errorCorrectionLevel: 'M', color: { dark: '#3A1519', light: '#FFFFFF' } });
 }
 
+// La entrada de una compra ya pagada, en PDF
+export function descargarCompraPdf(c: CompraDetalle): Promise<void> {
+  return descargarEntradaPdf({
+    codigo: c.codigo,
+    pelicula: c.funciones.peliculas.nombre,
+    inicio: c.funciones.inicio,
+    salaNumero: c.funciones.salas.numero,
+    formato: c.funciones.salas.formato,
+    idioma: c.funciones.idioma,
+    butacas: c.compra_butacas.map(({ butaca_codigo: codigo }) => ({
+      codigo,
+      tipo: BUTACAS.find((b) => b.codigo === codigo)?.tipo ?? 'normal',
+    })),
+    productos: candyDe(c),
+    comprador: c.nombre,
+    total: c.total,
+    restriccionEdad: c.funciones.peliculas.restriccion_edad,
+  });
+}
+
 // Arma el PDF de la entrada (una hoja A4 con el ticket) y lo descarga
-export async function descargarEntradaPdf(datos: DatosEntrada): Promise<void> {
+async function descargarEntradaPdf(datos: DatosEntrada): Promise<void> {
   const [{ jsPDF }, qrUrl] = await Promise.all([import('jspdf'), generarQr(datos.codigo)]);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
 
