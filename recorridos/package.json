@@ -5,7 +5,8 @@
   "description": "Pruebas en un navegador de verdad: la web y la API juntas.",
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "gifs": "playwright test --config grabar.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
