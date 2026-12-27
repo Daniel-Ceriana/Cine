@@ -27,7 +27,7 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
 | P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | Pendiente |
 | P9 | Pruebas automáticas, parte 3: servicios y componentes de Angular | Pendiente |
-| P10 | CI con GitHub Actions | En curso (2026-12-26): `ci.yml` escrito y ensayado en Linux. Falta verlo correr en GitHub y los ajustes de Render y `main` (`docs/PUBLICACION.md`, paso 5) |
+| P10 | CI con GitHub Actions | Hecho (2026-12-26). Corre en GitHub en unos 2 minutos, y `main` no se puede borrar ni reescribir (`docs/PUBLICACION.md`, paso 5) |
 | P11 | Escáner de QR con la cámara | Pendiente |
 | P12 | README de portfolio | Adelantado (2026-12-26): presentación, demo, capturas, diagrama y decisiones. Badge del CI puesto en P10. Faltan los GIFs y decidir la licencia |
 

@@ -76,12 +76,12 @@ esperable, y se corrige en el paso 3.
 
 ### 5. Publicar solo si el CI pasa (P10)
 Recién después de que el CI haya corrido bien una vez en `main`: sin ningún control en el commit, Render no publica.
-1. [ ] **Render:** en el servicio, **Settings → Auto-Deploy → After CI Checks Pass**. Con un control en rojo no publica y sigue la versión
+1. [x] **Render:** en el servicio, **Settings → Auto-Deploy → After CI Checks Pass**. Con un control en rojo no publica y sigue la versión
    anterior.
 2. [ ] **Vercel (opcional):** **Settings → Build and Deployment → Deployment Checks → Add Checks → GitHub**, y elegir `Web (Angular)` y
    `API (NestJS)`. Su documentación no dice si está en el plan gratis: si no aparece, no pasa nada, porque Vercel igual no publica una web
    que no compila. Los controles se buscan por nombre: si se renombra un job en `ci.yml`, hay que volver a elegirlo.
-3. [ ] **GitHub:** **Settings → Rules → Rulesets → New ruleset → New branch ruleset**. Nombre `main`, **Enforcement status: Active**, en
+3. [x] **GitHub:** **Settings → Rules → Rulesets → New ruleset → New branch ruleset**. Nombre `main`, **Enforcement status: Active**, en
    **Target branches** agregar la rama por defecto, y dejar marcadas solo **Restrict deletions** y **Block force pushes**. Se puede seguir
    subiendo directo a `main`; lo que no se puede es borrarla ni reescribir su historia.
 
