@@ -27,8 +27,8 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
 | P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | Pendiente |
 | P9 | Pruebas automáticas, parte 3: servicios y componentes de Angular | Pendiente |
-| P10 | CI con GitHub Actions | En curso (2026-12-26): `ci.yml` escrito y ensayado en Linux. Falta verlo correr en GitHub y los ajustes de Render y `main` (`docs/PUBLICACION.md`, paso 5) |
-| P11 | Escáner de QR con la cámara | Pendiente |
+| P10 | CI con GitHub Actions | Hecho (2026-12-26). Corre en GitHub en unos 2 minutos, y `main` no se puede borrar ni reescribir (`docs/PUBLICACION.md`, paso 5) |
+| P11 | Escáner de QR con la cámara | Programado (2026-12-26). Falta probarlo en un celular y publicarlo |
 | P12 | README de portfolio | Adelantado (2026-12-26): presentación, demo, capturas, diagrama y decisiones. Badge del CI puesto en P10. Faltan los GIFs y decidir la licencia |
 
 **Orden decidido (2026-12-17), por dependencias:**
@@ -75,7 +75,7 @@ Los pasos, las variables y las pruebas en producción están en `docs/PUBLICACIO
    poder contarlo. Al terminar cada sesión, dejar un resumen corto de "qué aprendimos" en esta hoja.
 4. **Tecnologías nuevas: se pueden sumar si tienen sentido, pero caso a caso.** Ya no es un TP, así que se pueden
    ampliar las integraciones (por ejemplo NestJS), pero cada una se presenta con ventajas y desventajas y la apruebo
-   yo antes de instalarla. Ya aprobadas: qrcode, jsPDF,
+   yo antes de instalarla. Ya aprobadas: qrcode, jsPDF, jsQR,
    @angular/pwa, write-excel-file, chart.js, Firebase Hosting. Para P5 (aprobadas en P4): NestJS, TypeORM + pg,
    @nestjs/jwt, argon2, class-validator, class-transformer, @nestjs/swagger, @nestjs/config, @nestjs/throttler, cloudinary,
    y los servicios Neon, Render, Vercel, Cloudinary y la API de moderación de OpenAI. Las herramientas de prueba que ya están en el proyecto
@@ -553,16 +553,16 @@ variables secretas.
 **Meta:** que el empleado de entradas y el de candy validen leyendo el QR con la cámara del celular, en vez de tipear el
 código (hoy usan `evaluar_codigo` / `validar_codigo` con el código escrito; después de P5, su equivalente en el backend).
 
-**Preguntas que hay que resolver antes de programar**
-- Cómo se lee el QR: API nativa `BarcodeDetector` del navegador (sin librería, pero no está en todos los navegadores) o
-  una librería (`html5-qrcode`, `@zxing/browser`, `jsQR`). **Es tecnología nueva: hay que aprobarla.**
-- Qué lleva hoy el QR (verificar en `entrada-pdf.ts`) y si alcanza con eso o hay que ajustar el contenido.
-- Flujo en pantalla: botón "Escanear" que abre la cámara, lee, completa el código y valida con un paso de confirmación
-  (para no entregar por error) o validación directa.
-- Permisos de cámara, HTTPS (la cámara solo anda en `localhost` o HTTPS), qué hacer si se niega el permiso o no hay cámara
-  (queda la opción de tipear el código).
-- Accesibilidad: aviso al lector de pantalla del resultado, botón de 44 px, `role="alert"` en errores.
-- Cómo se prueba: la lógica de "texto leído → código" con una prueba automática; la cámara en sí se prueba a mano.
+**Decidido (2026-12-26)**
+- Se lee con `jsQR`: una función que recibe una imagen y da el texto. `BarcodeDetector`, el del navegador, no anda en iPhone, Firefox ni
+  Chrome de Windows. `barcode-detector` está más al día, pero usa WebAssembly y pide aflojar la política de seguridad de la web.
+- Al leer, busca la compra y la muestra; se valida con un toque. Un código leído por error no queda usado.
+- La cámara se prende con un botón y se apaga al leer, al cerrar o al salir de la pantalla. Escribir el código sigue estando.
+- Un QR sin forma de código (`XXXX-XXXX`) se avisa sin consultar a la API.
+- En la demo, "Mostrar su QR" da uno que sirve, para escanear la pantalla de la computadora con el celular.
+- La cámara necesita https (o `localhost`) y que la cabecera `Permissions-Policy` de `web/vercel.json` la permita.
+
+**Piezas:** `lector-qr` (cámara y búsqueda), `utilidades/leer-qr.ts` (del video al texto) y `validar-codigo` (la pantalla).
 
 **Prompt**
 ```
@@ -689,3 +689,6 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
 - P10: 2026-12-26 — CI con GitHub Actions. Aprendido: una prueba en verde una vez no alcanza. Al repetirlas en Linux aparecieron dos que
   fallaban cada tanto: una miraba la base antes de que terminara de guardarse el dato (se corrige esperando la condición, no un tiempo
   fijo), y la otra buscaba "8888" en la respuesta y a veces lo encontraba, por azar, adentro de un id.
+- P11: 2026-12-26 — Leer el QR con la cámara. Aprendido: la cámara es un recurso que hay que devolver; si el componente existe solo
+  mientras se escanea, al destruirlo se apaga sola, aunque el permiso se conteste tarde. Leer un QR es sacarle fotos al video y buscar en
+  los píxeles. Chrome acepta un archivo de video como cámara: así se probó sin celular, y se vio que la imagen quedaba fuera de la pantalla.

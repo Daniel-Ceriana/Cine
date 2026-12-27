@@ -42,7 +42,7 @@ export const routes: Routes = [
 },
 { path: 'comprar/:id', redirectTo: '/comprar/:id/butacas' },
 { path: 'funcion/:id/butacas', redirectTo: '/comprar/:id/butacas' }, // la dirección anterior
-// Pantallas del personal: validan entradas y candy ingresando el código a mano.
+// Pantallas del personal: validan entradas y candy escaneando el QR o escribiendo el código.
 // La misma pantalla sirve para las dos secciones; `data.seccion` indica cuál es.
 {
   path: 'entradas',
