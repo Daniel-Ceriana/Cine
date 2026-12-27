@@ -47,6 +47,7 @@ flowchart LR
 |---|---|
 | `web/` | Angular: signals, Signal Forms, componentes standalone y service worker |
 | `api/` | NestJS: TypeORM con migraciones en SQL, validación con class-validator y Swagger |
+| `recorridos/` | Las pruebas en el navegador, con la web y la API juntas |
 | `compartido/` | Los tipos que usan las dos partes: si cambia una respuesta de la API, la web deja de compilar |
 
 ## Decisiones técnicas
@@ -70,14 +71,19 @@ El detalle, con las alternativas descartadas, está en [`docs/PLAN_BACKEND.md`](
 ## Pruebas
 
 - **API:** 159 unitarias y 229 de punta a punta contra un PostgreSQL real, incluidos los casos de dos pedidos a la vez.
-- **Web:** 185 de componentes, servicios y utilidades.
+- **Web:** 224 de componentes, servicios, permisos de las pantallas y utilidades.
+- **En el navegador:** 5 recorridos con Playwright, con la web y la API de verdad: comprar sin cuenta, iniciar sesión en el medio de la compra,
+  dos personas en el mapa en vivo, escanear una entrada con la cámara y crear una función. Los 3 de la compra corren también en tamaño celular.
 - **Integración continua:** con cada cambio en `main` y en cada pull request, GitHub Actions instala todo de cero, compila y corre todas
   las pruebas ([`ci.yml`](.github/workflows/ci.yml)).
 
 ```bash
 npm test                    # web y API
 npm run test:e2e -w api     # de punta a punta: necesita la base levantada y usa una aparte
+npm run recorridos          # en el navegador: también con la base levantada y una aparte
 ```
+
+La primera vez, los recorridos necesitan su navegador: `npx playwright install chromium`, desde la carpeta `recorridos/`.
 
 ## Cómo correrlo
 

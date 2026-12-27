@@ -5,7 +5,8 @@
   "workspaces": [
     "compartido",
     "web",
-    "api"
+    "api",
+    "recorridos"
   ],
   "scripts": {
     "base": "docker compose up -d",
@@ -13,6 +14,7 @@
     "web": "npm start -w web",
     "api": "npm run start:dev -w api",
     "build": "npm run build -w web && npm run build -w api",
-    "test": "npm test -w web -- --watch=false && npm test -w api"
+    "test": "npm test -w web -- --watch=false && npm test -w api",
+    "recorridos": "npm run build -w api && npm test -w recorridos"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "name": "@picture-house/recorridos",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pruebas en un navegador de verdad: la web y la API juntas.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "pg": "^8.23.1"
+  }
+}

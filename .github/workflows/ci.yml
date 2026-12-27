@@ -74,3 +74,41 @@ jobs:
       - run: npm run build -w api
       - run: npm test -w api
       - run: npm run test:e2e -w api
+
+  recorridos:
+    name: Recorridos (navegador)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: # igual que en el job de la API: cada job corre en otra computadora y necesita la suya
+        image: postgres:17
+        env:
+          POSTGRES_USER: cine
+          POSTGRES_PASSWORD: cine
+          POSTGRES_DB: cine
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cine -d cine"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # Playwright usa su propio Chrome. --with-deps instala también lo que ese Chrome necesita de Linux
+      - run: npx playwright install --with-deps chromium
+        working-directory: recorridos
+      # Compila la API y corre las pruebas: ellas mismas prenden la API y la web (recorridos/playwright.config.ts)
+      - run: npm run recorridos
+      # Si algo falló, deja para descargar el informe con las capturas y cada paso. Está al pie de la corrida, en "Artifacts"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: informe-recorridos
+          path: recorridos/informe
+          retention-days: 7

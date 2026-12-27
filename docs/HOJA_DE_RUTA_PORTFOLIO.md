@@ -25,10 +25,10 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | En curso. Publicada en https://picture-house-cine.vercel.app desde `main`, y Firebase ya redirige (2026-12-26). Falta la copia y la baja de Supabase (`docs/PUBLICACION.md`) |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
-| P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | Pendiente |
-| P9 | Pruebas automáticas, parte 3: servicios y componentes de Angular | Pendiente |
+| P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | ✔ Hecha dentro de P5: 159 unitarias y 229 de punta a punta (revisado el 2026-12-27) |
+| P9 | Pruebas automáticas, parte 3: servicios y componentes de Angular | Hecha (2026-12-27): 224 pruebas de la web y 5 recorridos en el navegador. Falta verla correr en el CI |
 | P10 | CI con GitHub Actions | Hecho (2026-12-26). Corre en GitHub en unos 2 minutos, y `main` no se puede borrar ni reescribir (`docs/PUBLICACION.md`, paso 5) |
-| P11 | Escáner de QR con la cámara | Programado (2026-12-26). Falta probarlo en un celular y publicarlo |
+| P11 | Escáner de QR con la cámara | ✔ Hecho (2026-12-26): publicado en `main` con el primer pull request |
 | P12 | README de portfolio | Adelantado (2026-12-26): presentación, demo, capturas, diagrama y decisiones. Badge del CI puesto en P10. Faltan los GIFs y decidir la licencia |
 
 **Orden decidido (2026-12-17), por dependencias:**
@@ -496,14 +496,17 @@ Dame opciones con pros y contras, mostrame el plan y esperá mi "dale". No las c
 **Meta:** probar la capa Angular donde hay lógica propia: servicios (con el backend simulado), `computed` de formularios
 ("Falta completar"), guards `canMatch` y componentes clave (mapa de butacas y el paso a paso de la compra de P2).
 
-**Preguntas que hay que resolver antes de programar**
-- Cómo simular el acceso al backend (el servicio HTTP que quede después de P5): doble de prueba escrito a mano (más simple
-  de explicar), `vi.fn()`/`vi.mock` de Vitest o `HttpTestingController` de Angular.
-- Qué componentes entran: propuesta `mapa-butacas` (estados de cada butaca), el paso a paso de la compra y el formulario de
-  login/registro (con los botones de ingreso rápido de P6).
-- Si se prueban los guards con distintos roles.
-- Si se hace una prueba de punta a punta en el navegador (Playwright). Es tecnología nueva: hay que aprobarla y puede
-  dejarse para una sesión aparte.
+**Decidido (2026-12-27)**
+- Con Vitest y jsdom, lo que tiene lógica propia y muchos casos: los guards (con las rutas de verdad), `mapa-butacas` y `mapa-en-vivo`.
+  No se prueba pantalla por pantalla el panel del administrador: serían pruebas para retocar con cada cambio de diseño.
+- Con Playwright, en `recorridos/`, cinco recorridos completos en Chrome; los tres de la compra, también en tamaño celular.
+- Usan la API de verdad con una base aparte (`cine_recorridos`), que se borra y se crea en cada corrida con los datos de la demo. No tocan
+  la base local ni la publicada, y no le piden nada a internet.
+- La web corre en su versión de desarrollo: la publicada conecta el mapa en vivo con la API de producción.
+- Sin reintentos: una prueba que falla cada tanto se corrige.
+- Es un tercer trabajo del CI. Si falla, deja el informe con capturas al pie de la corrida, en "Artifacts".
+
+**Cómo correrlos:** `npm run recorridos`, con la base levantada. Para ver el navegador, desde `recorridos/`: `npx playwright test --ui`.
 
 **Prompt**
 ```
@@ -692,3 +695,7 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
 - P11: 2026-12-26 — Leer el QR con la cámara. Aprendido: la cámara es un recurso que hay que devolver; si el componente existe solo
   mientras se escanea, al destruirlo se apaga sola, aunque el permiso se conteste tarde. Leer un QR es sacarle fotos al video y buscar en
   los píxeles. Chrome acepta un archivo de video como cámara: así se probó sin celular, y se vio que la imagen quedaba fuera de la pantalla.
+- P9: 2026-12-27 — Pruebas de la web y recorridos con Playwright. Aprendido: cada herramienta para lo suyo. Los casos chicos y numerosos
+  van en jsdom, que es rápido; lo que cruza la web, la API y la base, en un navegador de verdad, con pocos recorridos. Playwright espera
+  solo a que algo aparezca, así que no hacen falta pausas fijas. Y a una prueba también se la prueba: se rompe el código a propósito y
+  tiene que fallar.
