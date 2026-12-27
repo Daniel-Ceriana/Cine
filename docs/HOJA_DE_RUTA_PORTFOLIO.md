@@ -22,14 +22,14 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
 | P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas, probadas a mano. Falta publicarla en Render |
 | P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | ✔ Hecha (2026-12-26), en dos etapas: reinicio de la demo y protección. Probada a mano. Falta publicarla en Render (ver `docs/PUBLICACION.md`) |
-| P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | En curso. Publicada y probada en https://picture-house-cine.vercel.app desde `nest` (2026-12-26). Falta el cierre: pasar a `main`, redirección de Firebase y copia de Supabase (`docs/PUBLICACION.md`) |
+| P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | En curso. Publicada en https://picture-house-cine.vercel.app desde `main`, y Firebase ya redirige (2026-12-26). Falta la copia y la baja de Supabase (`docs/PUBLICACION.md`) |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
 | P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | Pendiente |
 | P9 | Pruebas automáticas, parte 3: servicios y componentes de Angular | Pendiente |
-| P10 | CI con GitHub Actions | Pendiente |
+| P10 | CI con GitHub Actions | En curso (2026-12-26): `ci.yml` escrito y ensayado en Linux. Falta verlo correr en GitHub y los ajustes de Render y `main` (`docs/PUBLICACION.md`, paso 5) |
 | P11 | Escáner de QR con la cámara | Pendiente |
-| P12 | README de portfolio | Pendiente |
+| P12 | README de portfolio | Adelantado (2026-12-26): presentación, demo, capturas, diagrama y decisiones. Badge del CI puesto en P10. Faltan los GIFs y decidir la licencia |
 
 **Orden decidido (2026-12-17), por dependencias:**
 - P1 y P2 primero: arreglan lo que se ve y la compra, que es el flujo central. Si se probaran antes los componentes,
@@ -49,13 +49,13 @@ Los pasos, las variables y las pruebas en producción están en `docs/PUBLICACIO
 
 ## Dónde está cada cosa
 
-- `README.md` (raíz): presentación del proyecto. Hoy provisorio; lo rehace P12.
+- `README.md` (raíz): presentación del proyecto. Se completa en P12. Capturas en `docs/capturas/`.
 - `docs-tp/README-TP.md`: el README largo del TP (arquitectura, decisiones, base de datos, seguridad, despliegue).
 - `docs-tp/REQUERIMIENTOS.md` y `docs-tp/Requerimientos.odt`: alcance académico. **No se editan** salvo para
   corregir enlaces (es el registro de lo que pidió la facultad).
 - **Estructura desde P5a (npm workspaces):** `web/` (Angular; desde P5f usa solo la API), `api/` (NestJS) y
   `compartido/` (solo tipos que usan las dos). `docker-compose.yml` en la raíz levanta el Postgres local. Cómo levantar
-  todo: `README.md`. La API publicada (rama `nest`) está en Render y la base en Neon.
+  todo: `README.md`. Qué hay publicado y dónde: `docs/PUBLICACION.md`.
 - `supabase/` (se sube): scripts SQL numerados, hasta `021_ocupacion_por_horario.sql`. Quedan de referencia hasta P5h.
 - `docs/PLAN_BACKEND.md`: **el plan de NestJS** (decisiones de P4 con sus alternativas, inventario, división de P5).
 - `docs/backend/`: esquema real de la base, catálogo exportado y la selección de datos base aprobada.
@@ -522,14 +522,14 @@ punta a punta en el navegador (tecnología nueva, la apruebo yo). Mostrame el pl
 **Meta:** que cada push y cada pull request corran el build y las pruebas del frontend y del backend, y que el README
 muestre el badge del estado.
 
-**Preguntas que hay que resolver antes de programar**
-- Cuándo corre: en cada push a `main`, en pull requests, o en ambos.
-- Qué corre: build y pruebas de Angular, build y pruebas de Nest, y las pruebas de reglas de P8 (¿necesitan una base en
-  el runner, por ejemplo un contenedor de Postgres como "service" del job?).
-- Versión de Node (el proyecto pide 22.22.3 o superior; se desarrolló con 24) y caché de `npm`.
-- Si el workflow también despliega (Firebase Hosting y el hosting del backend, con secretos del repositorio) o se deja
-  manual.
-- Reglas de la rama `main` (exigir que el CI pase antes de fusionar).
+**Decidido (2026-12-26)**
+- Corre en cada push a `main`, en cada pull request y a mano. Si corriera en el push de cualquier rama, con un pull request correría dos veces.
+- Corre todo, también las pruebas de punta a punta, con un Postgres 17 como "service". No necesita ningún secreto.
+- Dos trabajos separados que instalan distinto a propósito: la web desde `web/`, como Vercel, y la API desde la raíz, como Render. Así
+  aparece acá, y no al publicar, una dependencia sin declarar (pasó en P5h).
+- El CI no despliega: siguen publicando Render y Vercel. Render espera a que el CI pase.
+- `main` no se puede borrar ni reescribir. No exige pull request: hay una sola persona en el proyecto.
+- Node sale de `.node-version`, en un solo lugar.
 
 **Qué tiene que quedar**
 - `.github/workflows/ci.yml` comentado línea a línea, con la explicación de qué es un workflow, un job, un step y un runner.
@@ -686,3 +686,6 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
   un servicio de IA se calibra con los textos propios (marcaba Terminator 2 como violenta) y no puede ser imprescindible: si no contesta,
   se sigue sin él. Un pipe global revisa sin que cada controlador se acuerde. Ocultar un dato en la pantalla no lo protege: lo tapa
   la API. Borrar un archivo no borra las copias que ya se repartieron; se vio recién probando contra Cloudinary de verdad.
+- P10: 2026-12-26 — CI con GitHub Actions. Aprendido: una prueba en verde una vez no alcanza. Al repetirlas en Linux aparecieron dos que
+  fallaban cada tanto: una miraba la base antes de que terminara de guardarse el dato (se corrige esperando la condición, no un tiempo
+  fijo), y la otra buscaba "8888" en la respuesta y a veces lo encontraba, por azar, adentro de un id.

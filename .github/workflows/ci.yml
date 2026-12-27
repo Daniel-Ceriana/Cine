@@ -1,0 +1,76 @@
+# Integración continua (CI): con cada cambio, GitHub presta una computadora vacía (un "runner"), baja el repositorio, instala todo de
+# cero, compila y corre las pruebas. Encuentra lo que en la máquina de cada uno no se nota porque ya tiene todo instalado.
+#
+# Un workflow (este archivo) tiene jobs, que corren a la vez y cada uno en su propia computadora. Un job tiene steps, que corren en
+# orden: si uno falla, el job se corta y el commit queda marcado con una cruz.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: # prueba cómo quedaría la rama ya unida a main
+  workflow_dispatch: # agrega un botón para correrlo a mano desde la pestaña Actions
+
+# El permiso que recibe el workflow sobre el repositorio: solo leerlo
+permissions:
+  contents: read
+
+# Si llega otro push mientras todavía corre el anterior de la misma rama, el viejo se cancela
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web (Angular)
+    runs-on: ubuntu-latest # Linux, como Vercel y Render. A diferencia de Windows, distingue mayúsculas en los nombres de archivo
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web # todos los comandos corren desde acá
+    steps:
+      - uses: actions/checkout@v7 # "uses" es un paso ya hecho por otro: este baja el repositorio
+      - uses: actions/setup-node@v7 # instala Node y guarda lo que npm descarga, para que la próxima vez sea más rápido
+        with:
+          node-version-file: .node-version
+          cache: npm
+      # Desde web/, igual que Vercel: npm instala solo lo que declara web/package.json. Si falta declarar algo, falla acá y no al publicar
+      - run: npm install
+      - run: npm run build
+      - run: npm test -- --watch=false
+
+  api:
+    name: API (NestJS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Un "service" es un contenedor que acompaña al job. Es la misma base de docker-compose.yml, vacía, y se borra al terminar
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: cine
+          POSTGRES_PASSWORD: cine
+          POSTGRES_DB: cine
+        ports:
+          - 5432:5432
+        # los pasos no empiezan hasta que la base acepta conexiones
+        options: >-
+          --health-cmd "pg_isready -U cine -d cine"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # No es un secreto: es la base de arriba. El resto de las variables las pone test/preparar-base.ts
+      DATABASE_URL: postgres://cine:cine@localhost:5432/cine
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      # Desde la raíz, igual que Render. "ci" instala exactamente lo que dice package-lock.json, y falla si no coincide con los package.json
+      - run: npm ci
+      - run: npm run lint -w api
+      - run: npm run build -w api
+      - run: npm test -w api
+      - run: npm run test:e2e -w api

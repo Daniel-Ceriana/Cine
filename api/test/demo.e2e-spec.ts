@@ -72,6 +72,14 @@ describe('Demo pública (e2e)', () => {
   const cuantas = async (tabla: string): Promise<number> =>
     (await base.query(`select count(*)::int as n from ${tabla}`))[0].n;
 
+  // La API contesta sin esperar a que el primer cambio quede guardado, así que puede llegar a la base un instante después
+  const cambioGuardado = (): Promise<Date> =>
+    vi.waitFor(async () => {
+      const [{ primer_cambio_at: fecha }] = await base.query('select primer_cambio_at from demo_estado');
+      expect(fecha).not.toBeNull();
+      return fecha;
+    });
+
   it('al arrancar con la base vacía, carga la versión original', async () => {
     expect(await cuantas('peliculas')).toBe(24);
     expect(await estado()).toMatchObject({ activa: true, acceso_rapido: true });
@@ -135,9 +143,7 @@ describe('Demo pública (e2e)', () => {
         valores: [{ clave: 'minutos_reserva', valor }],
       });
     await guardar(10).expect(200);
-    const [{ primer_cambio_at: primero }] = await base.query(
-      'select primer_cambio_at from demo_estado',
-    );
+    const primero = await cambioGuardado();
     expect(Math.abs(Date.now() - primero.getTime())).toBeLessThan(5000);
     const { proximo_reinicio } = await estado();
     await guardar(12).expect(200);
@@ -149,6 +155,7 @@ describe('Demo pública (e2e)', () => {
     await pedir('put', 'admin/configuracion', await entrar('admin'), {
       valores: [{ clave: 'minutos_reserva', valor: 10 }],
     }).expect(200);
+    await cambioGuardado();
     const toca = new Date((await estado()).proximo_reinicio!).getTime();
     const pisadas = async () =>
       (await base.query(`select 1 from peliculas where nombre = 'Pisada'`)).length;

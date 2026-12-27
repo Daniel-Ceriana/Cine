@@ -64,14 +64,26 @@ esperable, y se corrige en el paso 3.
 - [x] **Compra completa:** sin cuenta, inicio de sesión en el medio, puntos, crédito, PDF y cancelación. Recargar mantiene todo.
 - [x] **Las 12 pantallas del admin,** validación, reportes en PDF y Excel, Swagger y moderación con OpenAI.
 - [x] **Celular:** sin desbordes y se puede instalar. Primera carga con el servidor despierto: 1,7 s.
-- [ ] Primera visita con Render dormido: cuánto tarda y qué se ve.
+- [x] **Primera visita con Render dormido:** la página se ve enseguida, con el cartel "Despertando el servidor", y la cartelera aparece a los
+  23 segundos (una medición).
 - [ ] Reinicio de la demo con el botón del propietario.
 
 ### 4. Cierre
-1. [ ] Pasar `nest` a `main` y dejar Render y Vercel mirando `main`.
-2. [ ] Redirección de Firebase, desde `web/`: `npx firebase-tools deploy --only hosting`. Recién con la web nueva probada.
+1. [x] Pasar `nest` a `main` y dejar Render y Vercel mirando `main`.
+2. [x] Redirección de Firebase, desde `web/`: `npx firebase-tools deploy --only hosting`. Recién con la web nueva probada.
 3. [ ] Copia de Supabase (abajo).
 4. [ ] Dos semanas después de publicar, borrar el proyecto de Supabase. Fecha: 9/1/2027, si la web nueva anduvo bien
+
+### 5. Publicar solo si el CI pasa (P10)
+Recién después de que el CI haya corrido bien una vez en `main`: sin ningún control en el commit, Render no publica.
+1. [ ] **Render:** en el servicio, **Settings → Auto-Deploy → After CI Checks Pass**. Con un control en rojo no publica y sigue la versión
+   anterior.
+2. [ ] **Vercel (opcional):** **Settings → Build and Deployment → Deployment Checks → Add Checks → GitHub**, y elegir `Web (Angular)` y
+   `API (NestJS)`. Su documentación no dice si está en el plan gratis: si no aparece, no pasa nada, porque Vercel igual no publica una web
+   que no compila. Los controles se buscan por nombre: si se renombra un job en `ci.yml`, hay que volver a elegirlo.
+3. [ ] **GitHub:** **Settings → Rules → Rulesets → New ruleset → New branch ruleset**. Nombre `main`, **Enforcement status: Active**, en
+   **Target branches** agregar la rama por defecto, y dejar marcadas solo **Restrict deletions** y **Block force pushes**. Se puede seguir
+   subiendo directo a `main`; lo que no se puede es borrarla ni reescribir su historia.
 
 ## Copia de Supabase
 Con Docker prendido, desde la raíz del repositorio y en PowerShell. La dirección sale del panel de Supabase: **Connect → Session pooler**, sin la

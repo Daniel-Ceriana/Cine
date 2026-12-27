@@ -1,50 +1,107 @@
 # Picture House
 
-Sistema de venta de entradas para un cine: cartelera, selección de butacas en tiempo real, compra de entradas y candy,
-puntos y crédito, validación de entradas por código QR y panel de administración con reportes y gráficos.
-PWA hecha con **Angular 22**, con una API propia en **NestJS** y **PostgreSQL**.
+[![CI](https://github.com/Daniel-Ceriana/Cine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Daniel-Ceriana/Cine/actions/workflows/ci.yml)
 
-> Este README se está rehaciendo como presentación del proyecto (pruebas automáticas, CI y escáner de QR en camino).
+Sistema de venta de entradas para un cine: cartelera, butacas en tiempo real, compra de entradas y candy, puntos y crédito,
+validación en la puerta y un panel de administración con reportes y gráficos. Hecho con **Angular 22**, **NestJS 12** y **PostgreSQL**.
+
+### ▶ [Probar la demo](https://picture-house-cine.vercel.app)
+
+No hace falta registrarse: en **Iniciar sesión** hay un botón para entrar como cliente, empleado o administrador. Se puede
+tocar todo, porque los datos vuelven solos a su versión original. Si nadie la usó en un rato, la primera carga puede tardar
+hasta un minuto: el servidor gratuito se duerme.
+
+La API tiene su [documentación interactiva](https://cine-qm2s.onrender.com/api/docs) (Swagger).
+
+| Cartelera | Elegir butacas |
+|---|---|
+| ![Cartelera con la película más vendida](docs/capturas/cartelera.jpg) | ![Mapa de butacas y resumen de la compra](docs/capturas/butacas.jpg) |
+
+| Gráficos del administrador | Validación en el celular |
+|---|---|
+| ![Gráfico de ventas por día](docs/capturas/graficos.jpg) | <img src="docs/capturas/validacion-celular.jpg" alt="Pantalla para validar una entrada" width="260"> |
+
+## Qué hace
+
+- **Cliente:** compra con o sin cuenta. Elige butacas en un mapa que se actualiza en vivo, suma candy, paga (pago simulado) y recibe la
+  entrada con código y QR, también en PDF. Junta puntos, recibe crédito si cancela, reseña lo que vio y pide avisos de estrenos.
+- **Empleado:** valida el código en la puerta o entrega el candy. El mismo código sirve una sola vez en cada sector.
+- **Administrador:** películas, salas, funciones, candy, cupones, 2x1, puntos y personal. Tiene reportes en PDF y Excel, gráficos y un
+  registro de quién cambió qué.
+- **PWA:** se instala en el celular o la computadora.
+
+## Cómo está hecho
+
+```mermaid
+flowchart LR
+  N[Navegador] -->|página y /api| V[Vercel<br>Angular]
+  V -->|reenvía /api| R[Render<br>API en NestJS]
+  N -->|mapa en vivo| R
+  R --> B[(Neon<br>PostgreSQL)]
+  R --> O[OpenAI<br>moderación de textos]
+  R --> C[Cloudinary<br>imágenes]
+  N --> C
+```
+
+| Carpeta | Qué hay |
+|---|---|
+| `web/` | Angular: signals, Signal Forms, componentes standalone y service worker |
+| `api/` | NestJS: TypeORM con migraciones en SQL, validación con class-validator y Swagger |
+| `compartido/` | Los tipos que usan las dos partes: si cambia una respuesta de la API, la web deja de compilar |
+
+## Decisiones técnicas
+
+- **Dos personas no pueden comprar la misma butaca.** Lo garantiza un índice único en la base, no solo el código: si los dos pedidos llegan
+  a la vez, uno gana y el otro recibe un aviso.
+- **Los precios los calcula el servidor.** La web manda lo que se eligió y muestra lo que contesta la API. Si algo cambia antes de pagar, se
+  muestra la cuenta nueva y hay que confirmarla.
+- **Mapa en vivo con Server-Sent Events.** La información va en un solo sentido, así que no hacía falta WebSocket.
+- **Sesión en dos partes.** Un token corto en memoria y uno largo en una cookie que JavaScript no puede leer, que cambia en cada renovación.
+  Si aparece uno ya reemplazado, se cierra la sesión.
+- **Cerrado por defecto.** Toda ruta pide sesión salvo que se marque como pública. Una prueba le pregunta a Nest todas sus rutas y falla si hay
+  alguna sin declarar quién la puede usar.
+- **Una demo pública que se cuida sola.** Vuelve a su versión original 4 horas después del primer cambio o al empezar el día. Los emails
+  ajenos salen tapados, los textos pasan por una lista de palabras y por OpenAI, y hay un límite de pedidos por persona.
+- **De Supabase a una API propia.** La primera versión tenía las reglas en funciones SQL y permisos por fila. Pasarlas a NestJS permitió
+  probarlas, compartir los tipos con la web y dejar la lógica en un solo lugar.
+
+El detalle, con las alternativas descartadas, está en [`docs/PLAN_BACKEND.md`](docs/PLAN_BACKEND.md).
+
+## Pruebas
+
+- **API:** 159 unitarias y 229 de punta a punta contra un PostgreSQL real, incluidos los casos de dos pedidos a la vez.
+- **Web:** 165 de componentes, servicios y utilidades.
+- **Integración continua:** con cada cambio en `main` y en cada pull request, GitHub Actions instala todo de cero, compila y corre todas
+  las pruebas ([`ci.yml`](.github/workflows/ci.yml)).
+
+```bash
+npm test                    # web y API
+npm run test:e2e -w api     # de punta a punta: necesita la base levantada y usa una aparte
+```
 
 ## Cómo correrlo
 
-El repositorio tiene tres partes (npm workspaces): `web/` (Angular), `api/` (NestJS) y `compartido/`
-(tipos que usan las dos). Se instala todo junto desde la raíz:
+Hace falta **Node 24** y **Docker**. Todo se corre desde la raíz:
 
 ```bash
 npm install
+cp api/.env.example api/.env     # y completar JWT_SECRET: el archivo explica cómo generarla
+npm run base                     # PostgreSQL en Docker
+npm run datos -w api             # catálogo y compras de ejemplo (vacía antes la base local)
+npm run api                      # http://localhost:3000/api
+npm run web                      # http://localhost:4200, en otra terminal
 ```
 
-**Web** (necesita la API corriendo):
+Cloudinary y OpenAI son opcionales: sin sus claves anda todo menos subir imágenes, y los textos se revisan solo con la lista de
+palabras. Cómo se publica: [`docs/PUBLICACION.md`](docs/PUBLICACION.md).
 
-```bash
-npm run web                  # http://localhost:4200
-cd web && firebase deploy    # publicar (NO desde la rama nest: está a mitad de la migración)
-```
+## Lo que sigue
 
-**API** (necesita Docker Desktop abierto):
+- Leer el QR de la entrada con la cámara (hoy el código se escribe a mano).
 
-```bash
-cp api/.env.example api/.env # la primera vez: completar JWT_SECRET (el archivo explica cómo generarla)
-npm run base                 # Postgres en Docker (npm run base:parar para frenarlo)
-npm run api                  # http://localhost:3000/api — aplica las migraciones pendientes al arrancar
-npm run datos -w api         # carga catálogo, candy, beneficios y compras de prueba (vacía antes los de la base local)
-```
+## Origen
 
-- Documentación de la API (Swagger): http://localhost:3000/api/docs
-- Estado de la API y la base: http://localhost:3000/api/salud
-- Pruebas: `npm test` (web y API); `npm run test:e2e -w api` (necesita la base levantada; usa una aparte, `cine_pruebas`)
-
-El paso a paso completo (cuentas, roles, despliegue en Firebase Hosting) está en
-[`docs-tp/README-TP.md`](docs-tp/README-TP.md); desde la migración a NestJS, esos comandos se corren dentro de `web/`.
-
-## Alcance del TP de la facultad
-
-El proyecto nació como Trabajo Práctico de **Programación IV (UTN FRA, 2026 C2)**. Ese alcance quedó documentado aparte y
-se conserva tal cual:
-
-- [`docs-tp/REQUERIMIENTOS.md`](docs-tp/REQUERIMIENTOS.md): requerimientos del cliente, reglas de negocio y estado de cada punto.
-- [`docs-tp/README-TP.md`](docs-tp/README-TP.md): arquitectura, decisiones técnicas, base de datos, seguridad (RLS) y despliegue.
-- [`docs-tp/Requerimientos.odt`](docs-tp/Requerimientos.odt): documento original de requerimientos.
+Nació como Trabajo Práctico de **Programación IV (UTN FRA, 2026)** y después se amplió por cuenta propia. El alcance original, con
+Supabase y Firebase, se conserva en [`docs-tp/`](docs-tp/README-TP.md).
 
 Autor: Daniel Ceriana

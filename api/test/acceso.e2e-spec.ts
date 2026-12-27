@@ -305,8 +305,9 @@ describe('Quién puede ver y tocar qué (e2e)', () => {
       'Secreto para Ana',
       'Puntos de Ana',
       'Crédito de Ana',
-      '7777',
-      '8888',
+      // Con los dos puntos, como sale un número en JSON: sueltos aparecían cada tanto, por azar, dentro de un id
+      ':7777',
+      ':8888',
     ];
   }
 
