@@ -35,6 +35,10 @@ web/.angular/cache
 .sass-cache/
 /connect.lock
 coverage/
+
+# Lo que dejan los recorridos en el navegador
+/recorridos/resultados/
+/recorridos/informe/
 /libpeerconnection.log
 testem.log
 /typings
