@@ -21,7 +21,7 @@ url.pathname = `/${BASE}`;
 Object.assign(process.env, {
   DATABASE_URL: url.href,
   PORT: '3100',
-  ENTORNO: 'local',
+  ENTORNO: 'produccion', // con el límite de pedidos y la cookie como en la publicada (en localhost, Chrome la acepta sin https)
   JWT_SECRET: 'clave-solo-para-los-recorridos-0123456789',
   CLAVE_PROXY: '',
   ACCESO_RAPIDO: 'si',
