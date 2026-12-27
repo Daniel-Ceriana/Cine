@@ -25,7 +25,7 @@ La API tiene su [documentación interactiva](https://cine-qm2s.onrender.com/api/
 
 - **Cliente:** compra con o sin cuenta. Elige butacas en un mapa que se actualiza en vivo, suma candy, paga (pago simulado) y recibe la
   entrada con código y QR, también en PDF. Junta puntos, recibe crédito si cancela, reseña lo que vio y pide avisos de estrenos.
-- **Empleado:** valida el código en la puerta o entrega el candy. El mismo código sirve una sola vez en cada sector.
+- **Empleado:** escanea el QR con la cámara, o escribe el código, en la puerta y en el candy. El mismo código sirve una sola vez en cada sector.
 - **Administrador:** películas, salas, funciones, candy, cupones, 2x1, puntos y personal. Tiene reportes en PDF y Excel, gráficos y un
   registro de quién cambió qué.
 - **PWA:** se instala en el celular o la computadora.
@@ -70,7 +70,7 @@ El detalle, con las alternativas descartadas, está en [`docs/PLAN_BACKEND.md`](
 ## Pruebas
 
 - **API:** 159 unitarias y 229 de punta a punta contra un PostgreSQL real, incluidos los casos de dos pedidos a la vez.
-- **Web:** 165 de componentes, servicios y utilidades.
+- **Web:** 185 de componentes, servicios y utilidades.
 - **Integración continua:** con cada cambio en `main` y en cada pull request, GitHub Actions instala todo de cero, compila y corre todas
   las pruebas ([`ci.yml`](.github/workflows/ci.yml)).
 
@@ -94,10 +94,6 @@ npm run web                      # http://localhost:4200, en otra terminal
 
 Cloudinary y OpenAI son opcionales: sin sus claves anda todo menos subir imágenes, y los textos se revisan solo con la lista de
 palabras. Cómo se publica: [`docs/PUBLICACION.md`](docs/PUBLICACION.md).
-
-## Lo que sigue
-
-- Leer el QR de la entrada con la cámara (hoy el código se escribe a mano).
 
 ## Origen
 

@@ -11,14 +11,10 @@
     margin-top: calc(var(--spacing-8) * -1);
 }
 
-/* Aviso de que no hay lector de QR */
-.lector {
-    padding: var(--spacing-8) var(--spacing-16);
-    font-size: 1.5rem;
-    text-align: center;
-    background-color: var(--mostaza-suave);
-    border: 2px solid var(--mostaza);
-    border-radius: var(--radio);
+/* Lo que más se usa, y con el celular en una mano: ancho y fácil de tocar */
+.validar__escanear {
+    min-height: 56px;
+    font-size: 1.8rem;
 }
 
 /* Un código listo para usar (solo en la demo) */
@@ -37,6 +33,17 @@
 .ejemplo button {
     min-height: 44px;
     font-size: 1.5rem;
+}
+
+.ejemplo__qr {
+    flex-basis: 100%; /* un renglón para él solo, debajo de los botones */
+    text-align: center;
+}
+
+.ejemplo__qr img {
+    margin: 0 auto var(--spacing-8);
+    border: 2px solid var(--crema-borde);
+    border-radius: var(--radio);
 }
 
 .validar__form {

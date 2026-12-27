@@ -1,10 +1,15 @@
-import { signal } from '@angular/core';
+import { Component, output, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import type { EstadoDemo } from '@picture-house/compartido';
 import { DemoService } from '../../../services/demo-service';
 import { ValidacionService } from '../../../services/validacion-service';
+import { LectorQr } from '../lector-qr/lector-qr';
 import { ValidarCodigo } from './validar-codigo';
+
+// jsdom no puede dibujar el QR
+vi.mock('qrcode', () => ({ toDataURL: async (codigo: string) => `data:${codigo}` }));
 
 const compra = {
   codigo: 'TEST-0001',
@@ -20,7 +25,14 @@ const compra = {
   combos: [],
 };
 
-describe('código de ejemplo en la validación', () => {
+// La cámara tiene su propia prueba (lector-qr.spec.ts): acá alcanza con uno de mentira que avisa lo mismo
+@Component({ selector: 'app-lector-qr', template: '' })
+class LectorDeMentira {
+  leido = output<string>();
+  fallo = output<string>();
+}
+
+describe('pantalla de validación', () => {
   const servicio = { consultar: vi.fn(), validar: vi.fn(), ejemplo: vi.fn() };
   const estado = signal<Partial<EstadoDemo> | null>(null);
   let pantalla: ComponentFixture<ValidarCodigo>;
@@ -44,6 +56,7 @@ describe('código de ejemplo en la validación', () => {
         { provide: DemoService, useValue: { estado, activa: () => estado()?.activa ?? false } },
       ],
     });
+    TestBed.overrideComponent(ValidarCodigo, { remove: { imports: [LectorQr] }, add: { imports: [LectorDeMentira] } });
     pantalla = TestBed.createComponent(ValidarCodigo);
     html = pantalla.nativeElement;
     await pantalla.whenStable();
@@ -66,6 +79,47 @@ describe('código de ejemplo en la validación', () => {
     await tocar('Confirmar ingreso');
     expect(servicio.validar).toHaveBeenCalledWith('TEST-0001', 'entrada');
     expect(ejemplo()).toBe('TEST-0002');
+  });
+
+  it('el QR del ejemplo es siempre de un código que todavía sirve', async () => {
+    estado.set({ activa: true });
+    await pantalla.whenStable();
+    await tocar('Mostrar su QR'); // TEST-0001 pudo usarse desde el celular: pide otro
+    await vi.waitFor(() => expect(html.querySelector('.ejemplo img')?.getAttribute('src')).toBe('data:TEST-0002'));
+    expect(ejemplo()).toBe('TEST-0002');
+    await tocar('Ocultar QR');
+    expect(html.querySelector('.ejemplo img')).toBeNull();
+  });
+
+  describe('con la cámara', () => {
+    const lector = (): LectorDeMentira | undefined =>
+      pantalla.debugElement.query(By.directive(LectorDeMentira))?.componentInstance;
+
+    it('al leer busca la compra y apaga la cámara, pero no valida hasta que se confirma', async () => {
+      expect(lector()).toBeUndefined();
+      await tocar('Escanear QR');
+      lector()!.leido.emit('K7Q2-9XMD');
+      await pantalla.whenStable();
+      expect(servicio.consultar).toHaveBeenCalledWith('K7Q2-9XMD', 'entrada');
+      expect(html.textContent).toContain('Dune');
+      expect(lector()).toBeUndefined();
+      expect(servicio.validar).not.toHaveBeenCalled();
+
+      await tocar('Confirmar ingreso');
+      expect(servicio.validar).toHaveBeenCalledWith('K7Q2-9XMD', 'entrada');
+      await tocar('Escanear otro');
+      expect(lector()).toBeDefined();
+      expect(html.querySelector('.resultado')).toBeNull(); // no queda a la vista la compra anterior
+    });
+
+    it('si la cámara falla, lo dice y se puede seguir escribiendo el código', async () => {
+      await tocar('Escanear QR');
+      lector()!.fallo.emit('No hay permiso');
+      await pantalla.whenStable();
+      expect(html.querySelector('[role=alert]')?.textContent).toBe('No hay permiso');
+      expect(lector()).toBeUndefined();
+      expect(html.querySelector('#codigo')).not.toBeNull();
+    });
   });
 
   it('después de un reinicio pide otro, y si no hay ninguno no muestra nada', async () => {

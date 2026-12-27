@@ -2,18 +2,32 @@
   <h1 class="titulo-pagina">{{ textos.titulo }}</h1>
   <p class="validar__subtitulo texto-ticket">{{ textos.subtitulo }}</p>
 
-  <!-- No hay lector de QR: se avisa y solo se puede ingresar el código a mano -->
-  <p class="lector" role="note">El lector de QR no está disponible: ingresá el código a mano.</p>
-
   @if (ejemplo(); as codigo) {
     <div class="ejemplo">
       <p>Para probar en la demo: <strong class="texto-ticket">{{ codigo }}</strong></p>
-      <button type="button" class="btn--secundario" [disabled]="consultando() || validando()" (click)="usarEjemplo(codigo, $event)">Usar este código</button>
+      <button type="button" class="btn--secundario" [disabled]="consultando() || validando()" (click)="usarEjemplo(codigo)">Usar este código</button>
+      @if (qrEjemplo(); as qr) {
+        <button type="button" class="btn--secundario" (click)="qrEjemplo.set('')">Ocultar QR</button>
+        <div class="ejemplo__qr">
+          <img [src]="qr" [alt]="'QR del código ' + codigo" width="200" height="200" />
+          <p>Abrí esta pantalla en el celular y escanealo.</p>
+        </div>
+      } @else {
+        <button type="button" class="btn--secundario" (click)="verQrEjemplo()">Mostrar su QR</button>
+      }
     </div>
   }
 
+  <button type="button" class="validar__escanear" (click)="alternarCamara()">
+    {{ escaneando() ? 'Cerrar cámara' : confirmado() ? 'Escanear otro' : 'Escanear QR' }}
+  </button>
+  @if (escaneando()) {
+    <app-lector-qr #aLaVista (leido)="alLeer($event)" (fallo)="alFallarCamara($event)" />
+  }
+  <p class="solo-lectores" role="status">{{ leido() ? 'Código ' + leido() + ' leído' : '' }}</p>
+
   <form class="validar__form" (submit)="consultar($event)" novalidate>
-    <label for="codigo">Código (ej.: K7Q2-9XMD)</label>
+    <label for="codigo">O escribí el código (ej.: K7Q2-9XMD)</label>
     <div class="validar__campo">
       <input
         id="codigo"
@@ -33,18 +47,17 @@
 
   <!-- Validación recién hecha -->
   @if (confirmado()?.compra; as ok) {
-    <section class="resultado resultado--ok ticket" role="status">
+    <section #aLaVista class="resultado resultado--ok ticket" role="status">
       <h2>{{ textos.exito }}</h2>
       <p class="texto-ticket">{{ ok.pelicula }} · {{ ok.inicio | horaAr }} hs · Sala {{ ok.sala_numero }}</p>
       <p>Código {{ ok.codigo }} · {{ ok.comprador }}</p>
-      <button type="button" (click)="limpiar()">Validar otro código</button>
     </section>
   }
 
   <!-- Compra encontrada (todavía sin confirmar) -->
   @if (resultado(); as r) {
     @if (r.compra; as c) {
-      <section class="resultado ticket" [class.resultado--error]="!r.puede_validar">
+      <section #aLaVista class="resultado ticket" [class.resultado--error]="!r.puede_validar">
         <h2>{{ c.pelicula }}</h2>
 
         <dl class="resultado__datos">
@@ -94,7 +107,7 @@
         }
       </section>
     } @else {
-      <section class="resultado resultado--error ticket" role="alert">
+      <section #aLaVista class="resultado resultado--error ticket" role="alert">
         <h2>Código no válido</h2>
         <p>{{ r.motivo }}</p>
       </section>
