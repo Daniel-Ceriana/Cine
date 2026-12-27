@@ -26,7 +26,7 @@ test('escanear una entrada con el celular: la primera vez entra, la segunda no',
   await expect(celular.getByRole('button', { name: 'Confirmar ingreso' })).toHaveCount(0);
 });
 
-test('una función que crea el administrador ya se puede comprar', async ({ page, otraPersona, request }) => {
+test('una función que crea el administrador se puede comprar, y si la cancela ya no', async ({ page, otraPersona, request }) => {
   // Una película ya estrenada que hoy no se da
   const hoy = new Date().toISOString().slice(0, 10);
   const conFunciones = (await (await request.get('/api/funciones')).json()).map((f: { pelicula_id: string }) => f.pelicula_id);
@@ -54,4 +54,11 @@ test('una función que crea el administrador ya se puede comprar', async ({ page
   await expect(visitante.locator('.funcion')).toContainText('4.300');
   await visitante.getByRole('link', { name: 'Elegir butacas' }).click();
   await expect(visitante.locator('.butaca--libre[data-codigo]')).toHaveCount(518); // la sala entera, vacía
+
+  page.on('dialog', (pregunta) => pregunta.accept());
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByText('Función cancelada')).toBeVisible();
+  await visitante.goBack();
+  await visitante.reload();
+  await expect(visitante.getByText('Por ahora no hay funciones')).toBeVisible();
 });

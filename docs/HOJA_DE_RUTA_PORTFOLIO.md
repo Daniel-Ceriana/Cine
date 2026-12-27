@@ -506,7 +506,8 @@ Dame opciones con pros y contras, mostrame el plan y esperá mi "dale". No las c
 - Sin reintentos: una prueba que falla cada tanto se corrige.
 - Es un tercer trabajo del CI. Si falla, deja el informe con capturas al pie de la corrida, en "Artifacts".
 
-**Cómo correrlos:** `npm run recorridos`, con la base levantada. Para ver el navegador, desde `recorridos/`: `npx playwright test --ui`.
+**Cómo correrlos:** `npm run recorridos`, con la base levantada. Desde `recorridos/`, `npx playwright test --ui` muestra cada paso (hay que elegir
+una prueba y tocar una acción) y `npx playwright test --headed` abre el navegador mientras corren.
 
 **Prompt**
 ```
