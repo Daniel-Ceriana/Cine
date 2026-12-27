@@ -15,6 +15,7 @@
     "api": "npm run start:dev -w api",
     "build": "npm run build -w web && npm run build -w api",
     "test": "npm test -w web -- --watch=false && npm test -w api",
-    "recorridos": "npm run build -w api && npm test -w recorridos"
+    "recorridos": "npm run build -w api && npm test -w recorridos",
+    "gifs": "npm run build -w api && npm run gifs -w recorridos"
   }
 }

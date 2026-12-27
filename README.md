@@ -1,6 +1,9 @@
 # Picture House
 
 [![CI](https://github.com/Daniel-Ceriana/Cine/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Daniel-Ceriana/Cine/actions/workflows/ci.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+
+*[Read this in English](README.en.md)*
 
 Sistema de venta de entradas para un cine: cartelera, butacas en tiempo real, compra de entradas y candy, puntos y crédito,
 validación en la puerta y un panel de administración con reportes y gráficos. Hecho con **Angular 22**, **NestJS 12** y **PostgreSQL**.
@@ -12,6 +15,14 @@ tocar todo, porque los datos vuelven solos a su versión original. Si nadie la u
 hasta un minuto: el servidor gratuito se duerme.
 
 La API tiene su [documentación interactiva](https://cine-qm2s.onrender.com/api/docs) (Swagger).
+
+**Comprar sin cuenta, de la cartelera al QR**
+
+![Una compra completa: película, butacas, candy, datos y entrada con QR](docs/capturas/compra.gif)
+
+**El mapa en vivo:** lo que toma una persona (izquierda) aparece ocupado en el celular de la otra, y se libera si cancela
+
+![Dos pantallas con el mismo mapa: las butacas reservadas en una cambian solas en la otra](docs/capturas/mapa-en-vivo.gif)
 
 | Cartelera | Elegir butacas |
 |---|---|
@@ -84,6 +95,7 @@ npm run recorridos          # en el navegador: también con la base levantada y 
 ```
 
 La primera vez, los recorridos necesitan su navegador: `npx playwright install chromium`, desde la carpeta `recorridos/`.
+Los GIFs de arriba también los graba Playwright, contra datos de ejemplo: `npm run gifs`.
 
 ## Cómo correrlo
 
@@ -101,9 +113,19 @@ npm run web                      # http://localhost:4200, en otra terminal
 Cloudinary y OpenAI son opcionales: sin sus claves anda todo menos subir imágenes, y los textos se revisan solo con la lista de
 palabras. Cómo se publica: [`docs/PUBLICACION.md`](docs/PUBLICACION.md).
 
+## Siguientes pasos
+
+- Cobrar de verdad, con un proveedor de pagos. Hoy el pago es simulado.
+- Mandar emails: recuperar la contraseña, confirmar la cuenta y enviar la entrada.
+
 ## Origen
 
 Nació como Trabajo Práctico de **Programación IV (UTN FRA, 2026)** y después se amplió por cuenta propia. El alcance original, con
 Supabase y Firebase, se conserva en [`docs-tp/`](docs-tp/README-TP.md).
 
 Autor: Daniel Ceriana
+
+## Licencia
+
+El código se puede usar con la licencia [MIT](LICENSE). No incluye los pósters ni los nombres de películas reales que aparecen como
+ejemplo: son de sus dueños.

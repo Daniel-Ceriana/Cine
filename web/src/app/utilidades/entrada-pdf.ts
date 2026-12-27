@@ -35,7 +35,8 @@ const ROJO: [number, number, number] = [200, 54, 43];
 export async function generarQr(codigo: string): Promise<string> {
   const qr = await import('qrcode');
   const toDataURL = qr.toDataURL ?? (qr as any).default.toDataURL;
-  return toDataURL(codigo, { margin: 1, width: 400, errorCorrectionLevel: 'M', color: { dark: '#3A1519', light: '#FFFFFF' } });
+  // margin: 4 es el borde blanco que pide el estándar. Con menos, jsQR a veces no encuentra el código.
+  return toDataURL(codigo, { margin: 4, width: 400, errorCorrectionLevel: 'M', color: { dark: '#3A1519', light: '#FFFFFF' } });
 }
 
 // La entrada de una compra ya pagada, en PDF

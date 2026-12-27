@@ -18,18 +18,18 @@ funciona cada cosa que se agrega** (por eso cada sesión empieza con un plan y c
 | P5a | NestJS · Base: `web/` + `api/` + `compartido/`, Docker, TypeORM, primera publicación de la API | ✔ Hecha (2026-12-22): API en https://cine-qm2s.onrender.com/api/docs |
 | P5b | NestJS · Cuentas: login, tokens, guards, roles, cuentas de acceso rápido | ✔ Hecha (2026-12-23): publicada en Render y probada a mano |
 | P5c | NestJS · Catálogo: películas, salas, funciones, configuración, imágenes | ✔ Hecha (2026-12-26): publicada en Render y probada a mano |
-| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha (2026-12-26). Probada a mano. Falta publicarla en Render (ver `docs/PUBLICACION.md`) |
-| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha (2026-12-26): API y pantallas. Falta publicar |
-| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Programada (2026-12-26), en dos etapas, probadas a mano. Falta publicarla en Render |
-| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | ✔ Hecha (2026-12-26), en dos etapas: reinicio de la demo y protección. Probada a mano. Falta publicarla en Render (ver `docs/PUBLICACION.md`) |
+| P5d | NestJS · Candy y beneficios: productos, combos, cupones, puntos, crédito, 2x1 | ✔ Hecha y publicada (2026-12-26) |
+| P5e | NestJS · Compra nueva (prototipo de P2), mapa en vivo con SSE | ✔ Hecha y publicada (2026-12-26): API y pantallas |
+| P5f | NestJS · Validación, reseñas, alertas, reportes, gráficos y log | ✔ Hecha y publicada (2026-12-26), en dos etapas |
+| P5g | NestJS · Demo pública: datos base, reinicio, moderación, límites | ✔ Hecha (2026-12-26), en dos etapas: reinicio de la demo y protección. Publicada |
 | P5h | NestJS · Publicación definitiva y baja de Firebase y Supabase | En curso. Publicada en https://picture-house-cine.vercel.app desde `main`, y Firebase ya redirige (2026-12-26). Falta la copia y la baja de Supabase (`docs/PUBLICACION.md`) |
 | P6 | Usuarios de demostración con ingreso rápido | Se hace dentro de P5b y P5g |
 | P7 | Reseteo periódico de los datos de demostración (con fechas que se corren) | Se hace dentro de P5g |
 | P8 | Pruebas automáticas, parte 2: reglas del backend (permisos y reglas de negocio) | ✔ Hecha dentro de P5: 159 unitarias y 229 de punta a punta (revisado el 2026-12-27) |
-| P9 | Pruebas automáticas, parte 3: servicios y componentes de Angular | Hecha (2026-12-27): 224 pruebas de la web y 5 recorridos en el navegador. Falta verla correr en el CI |
-| P10 | CI con GitHub Actions | Hecho (2026-12-26). Corre en GitHub en unos 2 minutos, y `main` no se puede borrar ni reescribir (`docs/PUBLICACION.md`, paso 5) |
+| P9 | Pruebas automáticas, parte 3: servicios y componentes de Angular | ✔ Hecha (2026-12-27): 224 pruebas de la web y 5 recorridos en el navegador. En `main`, con el CI en verde |
+| P10 | CI con GitHub Actions | ✔ Hecho (2026-12-26). Corre en GitHub en unos 2 minutos, y `main` no se puede borrar ni reescribir (`docs/PUBLICACION.md`, paso 5) |
 | P11 | Escáner de QR con la cámara | ✔ Hecho (2026-12-26): publicado en `main` con el primer pull request |
-| P12 | README de portfolio | Adelantado (2026-12-26): presentación, demo, capturas, diagrama y decisiones. Badge del CI puesto en P10. Faltan los GIFs y decidir la licencia |
+| P12 | README de portfolio | ✔ Hecho (2026-12-27): GIFs de la compra y del mapa en vivo (`npm run gifs`), versión en inglés y licencia MIT |
 
 **Orden decidido (2026-12-17), por dependencias:**
 - P1 y P2 primero: arreglan lo que se ve y la compra, que es el flujo central. Si se probaran antes los componentes,
@@ -700,3 +700,8 @@ Criterios: ng build y ng test pasan en web/; la API compila y arranca; decime qu
   van en jsdom, que es rápido; lo que cruza la web, la API y la base, en un navegador de verdad, con pocos recorridos. Playwright espera
   solo a que algo aparezca, así que no hacen falta pausas fijas. Y a una prueba también se la prueba: se rompe el código a propósito y
   tiene que fallar.
+  Después aparecieron tres fallas que solo se veían al repetir: una cámara simulada demasiado quieta, todas las personas con la misma IP
+  (la API las frenaba) y salas que se terminaban. Una prueba tiene que dejar las cosas como las encontró.
+- P12: 2026-12-27 — README con GIFs, versión en inglés y licencia MIT. Aprendido: los GIFs se graban con un guion, así que si cambia una
+  pantalla se rehacen con un comando. Sin licencia, un repositorio público se puede leer pero no reutilizar. Y el borde blanco del QR es
+  parte del código: se llevó al ancho que pide el estándar.
